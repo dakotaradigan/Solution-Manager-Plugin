@@ -1,0 +1,50 @@
+---
+name: prioritization-scoring
+description: Use when ranking backlog items or comparing options by cost, time to market and value. Gives the scoring bands, the formula, and the rules the Roadmap and Prototype agents follow.
+---
+
+# Prioritization scoring
+
+Ranks candidates in the funnel. This is feature prioritization, not model evaluation.
+
+## When to use
+
+- The Roadmap agent ranks the backlog into the Outcome Contract.
+- The Prototype agent compares options in the Option Assessment.
+- A person asks "what should we build next?"
+
+## The three criteria
+
+| Criterion | Question | Band 1 | Band 5 |
+|-----------|----------|--------|--------|
+| Cost | What does it take to build and run (people, agents, infrastructure)? | Very low | Very high |
+| Time to market | How soon do users see it, and how soon do we learn if it worked? | Days | Quarters |
+| Value | Expected move in the KPIs (conversion, LTV, churn, strategic fit) | Barely moves a KPI | Moves the main KPI a lot |
+
+Confidence (0 to 1) says how strong the evidence behind the Value band is. Use 0.25 for a guess, 0.5 for one weak source, 0.75 for one strong or two weak sources, 1.0 for measured data.
+
+## Formula
+
+```
+Score = Value x Confidence / (Cost + Time to market)
+```
+
+Round to 2 decimals. Sort highest first. The eval checker (`scripts/check_handoffs.py`) recomputes every score and fails a table that does not match.
+
+## Units
+
+Bands keep teams of any domain comparable. Record the raw numbers beside the band when you have them (for example "€40k" or "3 wk"). A team can set its own band edges in `references/team-context.md` under "Scoring bands". If it has none, use the defaults: Cost in € and Time to market in weeks.
+
+| Band | Cost (default) | Time to market (default) |
+|------|----------------|--------------------------|
+| 1 | under €5k | under 1 wk |
+| 2 | €5k to €25k | 1 to 3 wk |
+| 3 | €25k to €100k | 3 to 8 wk |
+| 4 | €100k to €250k | 2 to 4 months |
+| 5 | over €250k | over 4 months |
+
+## Rules
+
+- Every scored item cites evidence IDs (E-n) from the Evidence Pack. No evidence means Confidence of 0.25 at most.
+- Score shapes the pick, but the Product Lead decides. If the pick is not rank 1, write why in "Picked feature".
+- Tech debt competes on the same scale. Its value is the KPI it unblocks or protects.

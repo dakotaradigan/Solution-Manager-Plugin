@@ -1,0 +1,22 @@
+{
+  "name": "agentic-pm",
+  "version": "2.0.0-alpha.1",
+  "description": "Agentic-PM: run agentic product management in any domain. Seven agents in three lanes (Product Lead, Architect, Engineer), joined by handoff artifacts and two human gates.",
+  "author": {
+    "name": "Dakota Radigan",
+    "url": "https://github.com/dakotaradigan"
+  },
+  "repository": "https://github.com/dakotaradigan/Solution-Manager-Plugin",
+  "license": "MIT",
+  "keywords": [
+    "product-management",
+    "agentic",
+    "agents",
+    "roadmap",
+    "prioritization",
+    "outcomes",
+    "specs",
+    "qa",
+    "analytics"
+  ]
+}

@@ -32,12 +32,12 @@ The single entry point. It finds where each feature is in the funnel and routes 
    |---------------------|-----------|-----|
    | none | `/agentic-pm:research`: build the Evidence Pack | Product Lead lane |
    | evidence-pack.md | `/agentic-pm:roadmap`: score and write the Outcome Contract | Product Lead lane |
-   | outcome-contract.md | prototype-agent: build options, record `Chosen: O-n` | Product Lead lane |
-   | option-assessment.md | spec-design-agent: write the Product Slice for the chosen option | Architect lane |
-   | product-slice.md | **Gate A**: prepare `gate-a-decision.md` with `Decision: PENDING`, then ask the Product Lead | Product Lead (person) |
-   | gate-a-decision.md, PENDING | Waiting on the Product Lead. Show the slice and the decision options. | Product Lead (person) |
+   | outcome-contract.md | `/agentic-pm:prototype`: build options, record `Chosen: O-n` | Product Lead lane |
+   | option-assessment.md | `/agentic-pm:spec`: write the Product Slice for the chosen option | Architect lane |
+   | product-slice.md | **Gate A**: `/agentic-pm:gate-a` prepares the decision as PENDING and asks the Product Lead | Product Lead (person) |
+   | gate-a-decision.md, PENDING | Waiting on the Product Lead: `/agentic-pm:gate-a` | Product Lead (person) |
    | gate-a-decision.md, GO | development-agent: code and tests on a branch, draft PR | Engineer lane |
-   | gate-a-decision.md, REWORK | Rename the gate file to `gate-a-decision-<n>.md` (keep it as the record, never delete it). Read its Conditions. Slice problem: spec-design-agent revises the slice. Option problem: prototype-agent revises the Option Assessment. Then back to Gate A. | Architect or Product Lead lane |
+   | gate-a-decision.md, REWORK | Rename the gate file to `gate-a-decision-<n>.md` (keep it as the record, never delete it). Read its Conditions. Slice problem: `/agentic-pm:spec`. Option problem: `/agentic-pm:prototype`. Then back to Gate A. | Architect or Product Lead lane |
    | delivery-evidence.md, HOLD | development-agent fixes the failed results on the same branch, then qa-agent re-verifies. | Engineer lane |
    | delivery-evidence.md, RELEASE | A person releases. Then analytics-agent prepares `gate-b-review.md` with `Decision: PENDING`. | Engineer, then Product Lead lane |
    | gate-b-review.md, PENDING | Waiting on the Product Lead. Show the KPI and guardrail results. | Product Lead (person) |
@@ -49,6 +49,6 @@ The single entry point. It finds where each feature is in the funnel and routes 
 
 6. **Run the next step** when the user picks one. If its agent is not in this version yet, say so plainly, and offer to fill in the handoff template with the user so the chain keeps moving. Never set a gate decision yourself.
 
-## Agent availability in this version (2.0.0-alpha.2)
+## Agent availability in this version (2.0.0-alpha.3)
 
-Ready: research-agent (`/agentic-pm:research`) and roadmap-agent (`/agentic-pm:roadmap`), plus the handoff templates, gates, scoring and checker. Coming: prototype, spec & design and Gate A (phase 3), development and QA (phase 4), analytics and Gate B (phase 5).
+Ready: research-agent (`/agentic-pm:research`), roadmap-agent (`/agentic-pm:roadmap`), prototype-agent (`/agentic-pm:prototype`), spec-design-agent (`/agentic-pm:spec`) and Gate A (`/agentic-pm:gate-a`), plus the handoff templates, scoring and checker. Coming: development and QA (phase 4), analytics and Gate B (phase 5).

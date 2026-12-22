@@ -9,14 +9,18 @@ This file is for people and agents working on the plugin source. Claude Code doe
 
 ```
 .claude-plugin/plugin.json
-commands/            start, status, help, research, roadmap (more per phase)
-agents/              research-agent, roadmap-agent, theme-extractor, evidence-gap-check (more per phase)
+commands/            start, status, help, research, roadmap, prototype, spec, gate-a (more per phase)
+agents/              research, roadmap, prototype, spec-design agents; workers theme-extractor,
+                     evidence-gap-check, perspective-reviewer (more per phase)
 skills/
   operating-rules/         lanes, chain, gates, hard rules (load first)
   handoff-artifacts/       the chain and its file rules
   prioritization-scoring/  cost / time to market / value
   research-synthesis/      source types, IDs, confidence
   market-sizing/ win-loss-analysis/ codebase-discovery/
+  design-decisions/        option tradeoffs and decision records
+  requirements-generator/ nfr-definition/ canonical-data/ api-contracts/
+  event-integration/ migration-path/ operating-model/
 references/
   handoffs/                7 handoff templates
   gates.md

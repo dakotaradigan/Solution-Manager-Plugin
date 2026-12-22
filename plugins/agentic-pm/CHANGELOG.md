@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0-alpha.3 (unreleased)
+
+Phase 3: from picked feature to an approved slice.
+
+### Added
+- `prototype-agent` (decides Option): builds a throwaway prototype per option under `prototypes/`, scores the options and records `Chosen: O-n`.
+- `spec-design-agent` (decides Spec + design): writes the Product Slice and prepares Gate A as PENDING.
+- `perspective-reviewer`: optional Gate A pre-read from five perspectives, run in parallel.
+- Commands `/agentic-pm:prototype`, `/agentic-pm:spec` and `/agentic-pm:gate-a`. Gate A records only the person's explicit answer and archives the file on REWORK.
+- Skills ported from v1 and made domain-neutral: `requirements-generator`, `nfr-definition`, `canonical-data`, `api-contracts`, `event-integration`, `migration-path`, `operating-model`. New `design-decisions` skill (tradeoffs and decision records).
+- Agent checks and reference outputs for the prototype and spec agents. Live-run cases for both.
+
+
 ## 2.0.0-alpha.2 (unreleased)
 
 Phase 2: the Product Lead lane's first two agents.

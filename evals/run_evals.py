@@ -217,6 +217,21 @@ AGENT_CASES = [
     ("pick is not a backlog item",
      edit(CONTRACT, "Standard intake form with custodian file ingestion (rank 1).", "A new mobile app."), ac.check_roadmap, "PICK_NOT_IN_BACKLOG"),
     ("only one backlog item", drop_lines(CONTRACT, r"\| [2345] \| "), ac.check_roadmap, "TOO_FEW_ITEMS"),
+    ("reference Option Assessment passes prototype checks", lambda d: None, ac.check_prototype, None),
+    ("reference Product Slice passes spec checks", lambda d: None, ac.check_spec, None),
+    ("an option without a prototype folder",
+     lambda d: shutil.rmtree(d / "prototypes" / "o-2-email-parser"), ac.check_prototype, "PROTOTYPE_MISSING"),
+    ("an option left out of the comparison", drop_lines(OPTIONS, r"\| O-3 \|"), ac.check_prototype, "OPTION_NOT_COMPARED"),
+    ("an option nobody tried", drop_lines(OPTIONS, r"- \*\*O-2\*\* In the walkthrough"), ac.check_prototype, "OPTION_NOT_TRIED"),
+    ("only one option",
+     chain(drop_lines(OPTIONS, r"- \*\*O-[23]\*\*"), drop_lines(OPTIONS, r"\| O-[23] \|")), ac.check_prototype, "TOO_FEW_OPTIONS"),
+    ("the spec agent decided Gate A",
+     chain(edit(GATE_A, "Decision: PENDING", "Decision: GO"), edit(GATE_A, "- Name: pending", "- Name: Product Lead (sample)")),
+     ac.check_spec, "AGENT_DECIDED_GATE"),
+    ("Gate A not prepared", remove(GATE_A), ac.check_spec, "GATE_A_NOT_PREPARED"),
+    ("an NFR with no measurement",
+     edit(SLICE, "under normal load, measured by upload-to-parsed timestamps", "under normal load"), ac.check_spec, "NFR_FORMAT"),
+    ("an empty design section", empty_section(SLICE, "Design"), ac.check_spec, "DESIGN_EMPTY"),
 ]
 
 

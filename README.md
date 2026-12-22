@@ -1,5 +1,20 @@
 # Solution Manager Toolkit
 
+> **Agentic-PM is coming.** This repository is moving to [Agentic-PM](plugins/agentic-pm/README.md), a domain-neutral plugin where seven agents work in three lanes (Product Lead, Architect, Engineer), joined by handoff files and two human gates. A 2.0.0 preview ships next to v1 now. v1 (`solution-work`) will be removed when Agentic-PM 2.0.0 is released. See the [diagrams](diagrams/README.md).
+
+```mermaid
+flowchart LR
+    R["Research"] -- "Evidence Pack" --> RM["Roadmap"]
+    RM -- "Outcome Contract" --> P["Prototype"]
+    P -- "Option Assessment" --> S["Spec & design"]
+    S -- "Product Slice" --> GA{{"Gate A"}}
+    GA -- "GO" --> D["Development"]
+    D -- "Code, tests" --> Q["QA"]
+    Q -- "Delivery evidence" --> A["Analytics"]
+    A --> GB{{"Gate B"}}
+    GB -. "next source" .-> R
+```
+
 Turn vague product problems into spec'd, reviewed, ready-to-build solution artifacts — without leaving your terminal.
 
 An AI plugin for [Claude Code](https://claude.com/claude-code) built for investment management teams. It walks you through structured PM workflows and writes the output as markdown files you own.

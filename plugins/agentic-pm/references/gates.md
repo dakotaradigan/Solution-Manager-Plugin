@@ -1,0 +1,26 @@
+# Gates
+
+Two human decisions control the funnel. Agents prepare the input. A person decides. An agent never writes a gate decision on its own.
+
+## Gate A: "Product Lead says go"
+
+- **When:** after the Product Slice is written, before any code.
+- **Who decides:** the Product Lead.
+- **Order:** Option Assessment (prototype-agent records `Chosen: O-n`) → Product Slice (spec-design-agent) → Gate A → development-agent.
+- **Input:** `product-slice.md`, `option-assessment.md`, `outcome-contract.md`. Optional pre-read: a multi-perspective review.
+- **Output:** `gate-a-decision.md` with `Decision: GO`, `NO-GO` or `REWORK`. An agent may prepare the file with `Decision: PENDING`. The chosen option must match the Option Assessment.
+- **Effect:** GO lets development-agent start. REWORK sends the work back to spec-design-agent (slice) or prototype-agent (option). NO-GO closes the feature, and roadmap-agent picks the next backlog item.
+
+## Gate B: outcome review
+
+- **When:** after release, once the KPIs in the Outcome Contract can be measured.
+- **Who decides:** the Product Lead, on the analytics-agent's review.
+- **Input:** `delivery-evidence.md`, `outcome-contract.md`, metric data.
+- **Output:** `gate-b-review.md`. analytics-agent fills in the results and leaves `Decision: PENDING`. The Product Lead sets `CONTINUE`, `PIVOT` or `STOP` and signs "Decided by".
+- **Precondition:** QA gave `Verdict: RELEASE`. There is no Gate B after a HOLD.
+- **Effect:** CONTINUE or PIVOT starts the next cycle in a new feature folder, `<feature-slug>-<n>`. STOP closes the feature. Either way, the learnings go back to research-agent. Metrics become the next source.
+
+## Engineer decisions (not gates, but human)
+
+- **Merge:** development-agent opens a draft PR. A human Engineer merges.
+- **Release:** qa-agent gives a verdict. `RELEASE` needs a pass on every acceptance result, else `HOLD`. A human releases. Agents never deploy. A HOLD goes back to development-agent.

@@ -1,0 +1,41 @@
+# Team context
+
+Fill this in for your team. Every agent reads it. All sections are optional, but outputs get sharper the more you fill in.
+
+## Product and domain
+
+- Product: [what you build, for whom]
+- Domain terms agents should use: [glossary]
+- Rules or regulations that apply: [list, or "none"]
+
+## People in each lane
+
+| Lane | Person or role | Decides |
+|------|----------------|---------|
+| Product Lead | [name] | Sources, Priorities, Option, Gate A, Gate B |
+| Architect | [name] | Spec and design |
+| Engineer | [name] | Merge, Release |
+
+## North-star KPIs
+
+| Metric | Current | Where measured |
+|--------|---------|----------------|
+| [metric] | [value] | [dashboard, query] |
+
+## Scoring bands
+
+Leave empty to use the defaults in the `prioritization-scoring` skill (€ and weeks).
+
+| Band | Cost | Time to market |
+|------|------|----------------|
+| 1 | | |
+| 2 | | |
+| 3 | | |
+| 4 | | |
+| 5 | | |
+
+## Systems and code
+
+- Repositories: [links]
+- Test command: [for example `npm test`]
+- Branch and PR rules: [for example "feature branches, squash merge"]

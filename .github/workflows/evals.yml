@@ -1,0 +1,20 @@
+name: evals
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Agentic-PM evals
+        run: python3 evals/run_evals.py
+      - name: Validate plugin manifests
+        run: |
+          python3 -c "import json; [json.load(open(p)) for p in ['.claude-plugin/marketplace.json', 'plugins/agentic-pm/.claude-plugin/plugin.json']]"

@@ -5,7 +5,7 @@
     "url": "https://github.com/dakotaradigan"
   },
   "metadata": {
-    "description": "Solution management plugins for Claude Code",
+    "description": "Product management plugins for Claude Code",
     "version": "1.1.0"
   },
   "plugins": [
@@ -18,8 +18,32 @@
         "url": "https://github.com/dakotaradigan"
       },
       "homepage": "https://github.com/dakotaradigan/Solution-Manager-Plugin",
-      "tags": ["solution-management", "user-research", "requirements", "product-management", "workshop"],
+      "tags": [
+        "solution-management",
+        "user-research",
+        "requirements",
+        "product-management",
+        "workshop"
+      ],
       "source": "./plugins/solution-manager-toolkit"
+    },
+    {
+      "name": "agentic-pm",
+      "description": "Agentic-PM (v2 preview): agentic product management for any domain. Seven agents in three lanes, handoff artifacts, and two human gates. Run /agentic-pm:start to begin.",
+      "version": "2.0.0-alpha.1",
+      "author": {
+        "name": "Dakota Radigan",
+        "url": "https://github.com/dakotaradigan"
+      },
+      "homepage": "https://github.com/dakotaradigan/Solution-Manager-Plugin",
+      "tags": [
+        "product-management",
+        "agentic",
+        "roadmap",
+        "prioritization",
+        "outcomes"
+      ],
+      "source": "./plugins/agentic-pm"
     }
   ]
 }

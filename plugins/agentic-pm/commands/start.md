@@ -40,8 +40,9 @@ The single entry point. It finds where each feature is in the funnel and routes 
    | delivery-evidence.md, PENDING | `/agentic-pm:qa`: verify every acceptance criterion, give RELEASE or HOLD | Engineer lane |
    | gate-a-decision.md, REWORK | Rename the gate file to `gate-a-decision-<n>.md` (keep it as the record, never delete it). Read its Conditions. Slice problem: `/agentic-pm:spec`. Option problem: `/agentic-pm:prototype`. Then back to Gate A. | Architect or Product Lead lane |
    | delivery-evidence.md, HOLD | `/agentic-pm:develop`: archive the file as `delivery-evidence-<n>.md`, fix the failed results on the same branch, then `/agentic-pm:qa` again. | Engineer lane |
-   | delivery-evidence.md, RELEASE | A person merges the PR and releases, and records their name under `Merged by`. Then analytics-agent prepares `gate-b-review.md` with `Decision: PENDING`. | Engineer, then Product Lead lane |
-   | gate-b-review.md, PENDING | Waiting on the Product Lead. Show the KPI and guardrail results. | Product Lead (person) |
+   | delivery-evidence.md, RELEASE, `Merged by: not merged` (stage `verified`) | A person merges the PR and releases, and records their name under `Merged by`. | Engineer (person) |
+   | delivery-evidence.md, RELEASE, merged (stage `measuring`) | `/agentic-pm:analytics`: measure every KPI and guardrail once there is data, prepare `gate-b-review.md` as PENDING | Product Lead lane |
+   | gate-b-review.md, PENDING | Waiting on the Product Lead: `/agentic-pm:gate-b` | Product Lead (person) |
    | gate-b-review.md, CONTINUE or PIVOT (no next folder yet) | **Next cycle.** Create `product/features/<slug>-<n>/` and run `/agentic-pm:research` with the Gate B review as a product-metrics source. | Product Lead lane |
 
    For closed features, offer only: after NO-GO, `/agentic-pm:roadmap` to pick the next backlog item; after STOP, nothing. Also list the items under "Sources waiting for research" in `funnel.md` as possible new features.
@@ -50,6 +51,6 @@ The single entry point. It finds where each feature is in the funnel and routes 
 
 6. **Run the next step** when the user picks one. If its agent is not in this version yet, say so plainly, and offer to fill in the handoff template with the user so the chain keeps moving. Never set a gate decision yourself.
 
-## Agent availability in this version (2.0.0-alpha.4)
+## Agent availability in this version (2.0.0-alpha.5)
 
-Ready: research-agent (`/agentic-pm:research`), roadmap-agent (`/agentic-pm:roadmap`), prototype-agent (`/agentic-pm:prototype`), spec-design-agent (`/agentic-pm:spec`), Gate A (`/agentic-pm:gate-a`), development-agent (`/agentic-pm:develop`) and qa-agent (`/agentic-pm:qa`), plus the handoff templates, scoring and checker. Coming: analytics and Gate B (phase 5).
+Ready: research-agent (`/agentic-pm:research`), roadmap-agent (`/agentic-pm:roadmap`), prototype-agent (`/agentic-pm:prototype`), spec-design-agent (`/agentic-pm:spec`), Gate A (`/agentic-pm:gate-a`), development-agent (`/agentic-pm:develop`), qa-agent (`/agentic-pm:qa`), analytics-agent (`/agentic-pm:analytics`) and Gate B (`/agentic-pm:gate-b`), plus the handoff templates, scoring and checker. All seven agents are in this version.

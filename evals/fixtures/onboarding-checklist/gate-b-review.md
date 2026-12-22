@@ -9,6 +9,14 @@ status: decided
 
 # Gate B outcome review: Onboarding checklist
 
+## Measurement
+
+- Released: 2026-12-14
+- Data: sample-data/metrics/trial-funnel.csv
+- Baseline: the Outcome Contract baselines
+- Actual: latest full week (2027-03-29)
+- Measured on: 2027-03-31
+
 ## KPI results
 
 | ID | Baseline | Target | Actual | Met |

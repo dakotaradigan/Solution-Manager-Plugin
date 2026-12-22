@@ -23,5 +23,5 @@ Verifies the build and gives the release verdict.
 5. **Show the result.** Print the verdict, the acceptance results table, the test counts, known issues, and the checker result.
 
 6. **Next step.**
-   - RELEASE: "A person reviews and merges the PR, then releases. Record the name under `Merged by`." Analytics and Gate B come in phase 5.
+   - RELEASE: "A person reviews and merges the PR, then releases. Record the name under `Merged by`." Then `/agentic-pm:analytics <slug>` once there is data.
    - HOLD: suggest `/agentic-pm:develop <slug>` to fix the listed items.

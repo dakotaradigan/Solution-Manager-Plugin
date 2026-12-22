@@ -8,6 +8,7 @@ an agent:
     python3 evals/run_agent_evals.py                      # all agents
     python3 evals/run_agent_evals.py research prototype   # some agents
     python3 evals/run_agent_evals.py develop qa qa-hold   # Engineer lane
+    python3 evals/run_agent_evals.py analytics            # Gate B preparation
 
 Each case copies its inputs into a fresh temp project, runs one command
 non-interactively with this repo's plugin loaded, then grades the handoff file
@@ -108,6 +109,23 @@ def grade_qa(expect):
     return grade
 
 
+GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
+GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct", "KPI-2": "invite_by_day3_pct", "G-1": "day1_tickets_per_100"}
+
+
+def analytics_setup(project):
+    """A released feature (the golden fixture without its Gate B review) plus its metrics export."""
+    feature = project / "product" / "features" / GOLDEN.name
+    shutil.copytree(GOLDEN, feature, ignore=shutil.ignore_patterns("gate-b-review.md"))
+    (project / "metrics").mkdir()
+    shutil.copy(ROOT / "sample-data" / "metrics" / "trial-funnel.csv", project / "metrics" / "trial-funnel.csv")
+    return {"feature": feature}
+
+
+def grade_analytics(project, state):
+    return ac.check_analytics(state["feature"], project / "metrics" / "trial-funnel.csv", "week_start", "2026-12-14", GOLDEN_COLUMNS)
+
+
 CASES = {
     "research": {
         "prompt": f"/agentic-pm:research {SLUG} research/ "
@@ -151,6 +169,13 @@ CASES = {
         "grade": grade_qa("HOLD"),
         "needs": SLICE_INPUTS,
         "tools": ENGINEER_TOOLS,
+    },
+    "analytics": {
+        "prompt": f"/agentic-pm:analytics {GOLDEN.name} metrics/trial-funnel.csv "
+                  f"The checklist went live on 2026-12-14 (checklist_live column). {NON_INTERACTIVE} Do not decide Gate B.",
+        "setup": analytics_setup,
+        "grade": grade_analytics,
+        "needs": [],
     },
 }
 

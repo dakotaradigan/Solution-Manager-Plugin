@@ -22,7 +22,7 @@ A view of the whole funnel, plus a health check on every handoff.
    ```
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>
    ```
-   The checker finds missing sections, unfilled placeholders, broken traces, bad bands and score math, gates signed by an agent, RELEASE with failed results, and build work without a Gate A GO.
+   The checker finds missing sections, unfilled placeholders, broken traces, bad bands and score math, gates signed by an agent, RELEASE with failed results, build work without a Gate A GO, a merge by an agent, and Gate B results whose Met or Held does not match the numbers.
 
 4. **Reconcile.** If `funnel.md` disagrees with the files on disk, the files win. Update `funnel.md` and say what changed.
 

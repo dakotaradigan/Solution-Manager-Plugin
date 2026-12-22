@@ -122,6 +122,11 @@ POSITIVE_CASES = [
            edit_all(QA, "| pass |", "| pending |")), edit(QA, "- Branch: feat/onboarding-checklist", "- Branch: n/a: no repository"),
            edit(QA, "- Pull request: https://example.com/pr/101", "- Pull request: n/a: no repository"))),
     ("QA RELEASE before a person merges", chain(remove(GATE_B), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"))),
+    ("KPI where lower is better", edit(GATE_B, "| KPI-1 | 8% | 11% | 10.2% | no |", "| KPI-1 | 72 h | 48 h | 40 h | yes |")),
+    ("Gate B prepared before data arrived",
+     chain(edit(GATE_B, "Decision: CONTINUE", "Decision: PENDING"), edit(GATE_B, "- Name: Product Lead (sample)", "- Name: pending"),
+           edit(GATE_B, "| 10.2% | no |", "| no data yet | unknown |"))),
+    ("guardrail limit in words", edit(GATE_B, "| G-1 | Not above 4 | 3.1 | yes |", "| G-1 | Not above today's rate | 3.1 | yes |")),
 ]
 
 # (name, mutation, expected issue code)
@@ -186,6 +191,13 @@ NEGATIVE_CASES = [
     ("Gate B before QA verified", edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), "GATE_B_AFTER_HOLD"),
     ("KPI not reviewed at Gate B", edit(GATE_B, "| KPI-2 | 38%", "| KPI-3 | 38%"), "KPI_NOT_REVIEWED"),
     ("guardrail not reviewed at Gate B", drop_lines(GATE_B, r"\| G-1 \|"), "GUARDRAIL_NOT_REVIEWED"),
+    # Gate B results
+    ("KPI marked met below target", edit(GATE_B, "| 10.2% | no |", "| 10.2% | yes |"), "MET_MISMATCH"),
+    ("guardrail marked broken while it held", edit(GATE_B, "| 3.1 | yes |", "| 3.1 | no |"), "HELD_MISMATCH"),
+    ("Met is not yes, no or unknown", edit(GATE_B, "| 10.2% | no |", "| 10.2% | almost |"), "BAD_MET"),
+    ("Met unknown despite data", edit(GATE_B, "| 10.2% | no |", "| 10.2% | unknown |"), "BAD_MET"),
+    ("CONTINUE with no new source", empty_section(GATE_B, "New sources for research"), "NO_NEW_SOURCES"),
+    ("Gate B before anyone released", edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"), "GATE_B_BEFORE_RELEASE"),
     # Structure
     ("short table row", edit(OPTIONS, "| O-2 | 1 | 1 | 2 | 0.5 | 0.50 | Users skip it |", "| O-2 | 1 | 1 | 2 | 0.5 |"), "SHORT_ROW"),
     ("required section missing", drop_section("evidence-pack.md", "Gaps and open questions"), "MISSING_SECTION"),
@@ -208,7 +220,9 @@ STAGE_CASES = [
     ("built, waiting for QA", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
            edit(QA, "written_by: qa-agent", "written_by: development-agent"),
            edit_all(QA, "| pass |", "| pending |")), None, "building", False),
-    ("QA RELEASE, not yet measured", remove(GATE_B), None, "verified", False),
+    ("QA RELEASE, not merged yet", chain(remove(GATE_B), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged")),
+     None, "verified", False),
+    ("released, waiting for measurement", remove(GATE_B), None, "measuring", False),
 ]
 
 
@@ -233,6 +247,18 @@ def built(stage):
 
 def develop_check(d):
     return ac.check_develop(d, build_dir=d / "engineer" / "intake-app")
+
+
+GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct", "KPI-2": "invite_by_day3_pct", "G-1": "day1_tickets_per_100"}
+
+
+def analytics_check(d):
+    return ac.check_analytics(d, METRICS, "week_start", "2026-12-14", GOLDEN_COLUMNS)
+
+
+PENDING_GATE_B = chain(edit(GATE_B, "Decision: CONTINUE", "Decision: PENDING"),
+                       edit(GATE_B, "- Name: Product Lead (sample)", "- Name: pending"),
+                       edit(GATE_B, "- Date: 2027-03-31", "- Date: pending"))
 
 
 def research_check(d):
@@ -287,13 +313,22 @@ AGENT_CASES = [
      built("release"), lambda d: ac.check_qa(d, expect="HOLD"), "WRONG_VERDICT"),
     ("QA recorded a merge", chain(built("release"), edit(QA, "- Merged by: not merged", "- Merged by: qa-agent")),
      ac.check_qa, "MERGED"),
+    # Analytics: the golden fixture's Gate B review against sample-data/metrics/trial-funnel.csv.
+    ("golden Gate B review passes analytics checks", PENDING_GATE_B, analytics_check, None, GOLDEN),
+    ("analytics agent decided Gate B", lambda d: None, analytics_check, "AGENT_DECIDED_GATE", GOLDEN),
+    ("an actual that is not in the data",
+     chain(PENDING_GATE_B, edit(GATE_B, "| 10.2% | no |", "| 10.9% | no |")), analytics_check, "ACTUAL_MISMATCH", GOLDEN),
+    ("no release date", chain(PENDING_GATE_B, edit(GATE_B, "- Released: 2026-12-14", "- Released: soon")),
+     analytics_check, "NO_RELEASE_DATE", GOLDEN),
+    ("no new sources", chain(PENDING_GATE_B, empty_section(GATE_B, "New sources for research")),
+     analytics_check, "NO_NEW_SOURCES", GOLDEN),
 ]
 
 
-def run_agent_case(mutate, check):
+def run_agent_case(mutate, check, base=REFERENCE):
     with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp) / REFERENCE.name
-        shutil.copytree(REFERENCE, work)
+        work = Path(tmp) / base.name
+        shutil.copytree(base, work)
         mutate(work)
         return check(work)
 
@@ -373,9 +408,9 @@ def main():
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'}  stage: {name} -> {stage}" + ("" if ok else f" {detail}"))
 
-    for name, mutate, check, expected in AGENT_CASES:
+    for name, mutate, check, expected, *base in AGENT_CASES:
         try:
-            codes = {i.code for i in run_agent_case(mutate, check)}
+            codes = {i.code for i in run_agent_case(mutate, check, *base)}
         except Exception as exc:
             codes = {f"CRASH: {exc!r}"}
         ok = (not codes) if expected is None else (expected in codes)

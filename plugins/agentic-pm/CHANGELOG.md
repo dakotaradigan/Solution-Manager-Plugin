@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0 (2026-12-22)
+
+First stable release. The repository is now Agentic-PM only.
+
+### Removed
+- The 1.x plugin and its sample data (`sample-data/brainstorm`, `sample-data/codebase`). Its last commit on `main` is `a0f66af34d904ca8ac4593c1fe50b5de6ea03e70`, if you need to recover it.
+
+### Changed
+- The marketplace is now named `agentic-pm`. Install with `claude plugin install agentic-pm@agentic-pm`.
+- The 2.0.0-alpha entries below are the phases that built this release.
+
+### Upgrading from 1.x
+- Remove the old marketplace with `claude plugin marketplace remove <old name>` (run `claude plugin marketplace list` to see it), then follow the install steps in the README.
+- Projects keep their files. 1.x project files are not read by Agentic-PM; start a feature with `/agentic-pm:start`.
+
 ## 2.0.0-alpha.5 (unreleased)
 
 Phase 5: measure the outcome and close the loop. All seven agents and both gates are now in.
@@ -38,7 +53,7 @@ Phase 3: from picked feature to an approved slice.
 - `spec-design-agent` (decides Spec + design): writes the Product Slice and prepares Gate A as PENDING.
 - `perspective-reviewer`: optional Gate A pre-read from five perspectives, run in parallel.
 - Commands `/agentic-pm:prototype`, `/agentic-pm:spec` and `/agentic-pm:gate-a`. Gate A records only the person's explicit answer and archives the file on REWORK.
-- Skills ported from v1 and made domain-neutral: `requirements-generator`, `nfr-definition`, `canonical-data`, `api-contracts`, `event-integration`, `migration-path`, `operating-model`. New `design-decisions` skill (tradeoffs and decision records).
+- Skills ported from 1.x and made domain-neutral: `requirements-generator`, `nfr-definition`, `canonical-data`, `api-contracts`, `event-integration`, `migration-path`, `operating-model`. New `design-decisions` skill (tradeoffs and decision records).
 - Agent checks and reference outputs for the prototype and spec agents. Live-run cases for both.
 
 
@@ -50,7 +65,7 @@ Phase 2: the Product Lead lane's first two agents.
 - `research-agent` (decides Sources, writes the Evidence Pack) with workers `theme-extractor` and `evidence-gap-check`.
 - `roadmap-agent` (decides Priorities, writes the Outcome Contract) using the scoring skill.
 - Commands `/agentic-pm:research` and `/agentic-pm:roadmap`.
-- Skills ported from v1 and made domain-neutral: `research-synthesis`, `market-sizing`, `win-loss-analysis`, `codebase-discovery`.
+- Skills ported from 1.x and made domain-neutral: `research-synthesis`, `market-sizing`, `win-loss-analysis`, `codebase-discovery`.
 - `check_handoffs.py --stages`: derives each feature's stage, closed flag and next step from the files. `start` and `status` use it and skip closed features.
 - New checks: failed tests with RELEASE, acceptance criteria without results, story headings without an S-n ID, findings with unknown or no sources, confidence above 0.25 without evidence, feature slug mismatch, duplicate decision lines.
 - Agent evals: `evals/agent_checks.py`, reference outputs for `sample-data/research` in `evals/expected/`, and a live runner `evals/run_agent_evals.py` (needs a signed-in `claude`, not in CI).
@@ -63,7 +78,7 @@ Phase 2: the Product Lead lane's first two agents.
 
 ## 2.0.0-alpha.1 (unreleased)
 
-First preview of Agentic-PM, the successor to `solution-work` v1.
+First preview of Agentic-PM, a rewrite of the 1.x plugin.
 
 ### Added
 - Plugin `agentic-pm` with commands `start`, `status`, `help`.

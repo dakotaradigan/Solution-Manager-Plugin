@@ -1,36 +1,18 @@
 {
-  "name": "solution-manager-plugin",
+  "name": "agentic-pm",
   "owner": {
     "name": "Dakota Radigan",
     "url": "https://github.com/dakotaradigan"
   },
   "metadata": {
-    "description": "Product management plugins for Claude Code",
-    "version": "1.1.0"
+    "description": "Agentic product management for Claude Code",
+    "version": "2.0.0"
   },
   "plugins": [
     {
-      "name": "solution-work",
-      "description": "Solution management for investment management teams. 11 commands, 14 skills, 5 agents from brainstorm through PI Planning. Run /solution-work:start to begin.",
-      "version": "1.1.0",
-      "author": {
-        "name": "Dakota Radigan",
-        "url": "https://github.com/dakotaradigan"
-      },
-      "homepage": "https://github.com/dakotaradigan/Agentic-PM",
-      "tags": [
-        "solution-management",
-        "user-research",
-        "requirements",
-        "product-management",
-        "workshop"
-      ],
-      "source": "./plugins/solution-manager-toolkit"
-    },
-    {
       "name": "agentic-pm",
-      "description": "Agentic-PM (v2 preview): agentic product management for any domain. Seven agents in three lanes, handoff artifacts, and two human gates. Run /agentic-pm:start to begin.",
-      "version": "2.0.0-alpha.5",
+      "description": "Agentic product management for any domain. Seven agents in three lanes, handoff artifacts, and two human gates. Run /agentic-pm:start to begin.",
+      "version": "2.0.0",
       "author": {
         "name": "Dakota Radigan",
         "url": "https://github.com/dakotaradigan"

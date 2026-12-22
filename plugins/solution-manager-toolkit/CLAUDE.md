@@ -115,7 +115,7 @@ agents/          (5 agent files)
 ## Installation
 
 ```bash
-claude plugin marketplace add https://github.com/dakotaradigan/Solution-Manager-Plugin
+claude plugin marketplace add https://github.com/dakotaradigan/Agentic-PM
 claude plugin install solution-work@solution-manager-plugin
 claude plugin enable solution-work@solution-manager-plugin
 ```

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1008" width="720" height="1008" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>The three decisions and where each answer sends the work</title>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7d8590"/></marker></defs>
+<rect width="720" height="1008" rx="16" fill="#0d1117"/>
+<text x="20" y="52" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Do we build this?</text>
+<polygon points="43,150.0 181,150.0 201,191.0 181,232.0 43,232.0 23,191.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
+<text x="112.0" y="185.0" font-size="25" font-weight="700" fill="#1f2328" text-anchor="middle">Gate A</text>
+<text x="112.0" y="215.0" font-size="21" font-weight="400" fill="#1f2328" text-anchor="middle">Product Lead</text>
+<path d="M208 191.0 L230 191.0 L230 117.0 L258 117.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="96.0" width="136" height="42" rx="21" fill="#f0f6fc" stroke="#f0f6fc" stroke-width="2"/>
+<text x="332" y="125.0" font-size="21" font-weight="700" fill="#0d1117" text-anchor="middle">GO</text>
+<text x="416" y="111.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Development builds</text>
+<text x="416" y="138.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">the slice</text>
+<path d="M208 191.0 L230 191.0 L230 191.0 L258 191.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="170.0" width="136" height="42" rx="21" fill="#0d1117" stroke="#f0f6fc" stroke-width="2"/>
+<text x="332" y="199.0" font-size="21" font-weight="700" fill="#f0f6fc" text-anchor="middle">REWORK</text>
+<text x="416" y="185.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Back to Spec &amp; design,</text>
+<text x="416" y="212.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">or back to Prototype</text>
+<path d="M208 191.0 L230 191.0 L230 265.0 L258 265.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="244.0" width="136" height="42" rx="21" fill="#0d1117" stroke="#9198a1" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="332" y="273.0" font-size="21" font-weight="700" fill="#f0f6fc" text-anchor="middle">NO-GO</text>
+<text x="416" y="259.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Feature closed. Roadmap</text>
+<text x="416" y="286.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">picks the next item</text>
+<path d="M112 316 L112 358" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="134" y="345.0" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Built, then QA checks it</text>
+<text x="20" y="404" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Does every check pass?</text>
+<rect x="20" y="462.0" width="184" height="88" rx="12" fill="#107a72"/>
+<text x="112.0" y="500.0" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">QA verdict</text>
+<text x="112.0" y="530.0" font-size="21" font-weight="400" fill="#ffffff" text-anchor="middle">QA agent</text>
+<path d="M208 506.0 L230 506.0 L230 469.0 L258 469.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="448.0" width="136" height="42" rx="21" fill="#f0f6fc" stroke="#f0f6fc" stroke-width="2"/>
+<text x="332" y="477.0" font-size="21" font-weight="700" fill="#0d1117" text-anchor="middle">RELEASE</text>
+<text x="416" y="463.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">An Engineer merges</text>
+<text x="416" y="490.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">and releases</text>
+<path d="M208 506.0 L230 506.0 L230 543.0 L258 543.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="522.0" width="136" height="42" rx="21" fill="#0d1117" stroke="#f0f6fc" stroke-width="2"/>
+<text x="332" y="551.0" font-size="21" font-weight="700" fill="#f0f6fc" text-anchor="middle">HOLD</text>
+<text x="416" y="537.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Back to Development</text>
+<text x="416" y="564.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">to fix the failures</text>
+<path d="M112 594 L112 636" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="134" y="623.0" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Released, then Analytics measures it</text>
+<text x="20" y="682" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Did it move the KPIs?</text>
+<polygon points="43,780.0 181,780.0 201,821.0 181,862.0 43,862.0 23,821.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
+<text x="112.0" y="815.0" font-size="25" font-weight="700" fill="#1f2328" text-anchor="middle">Gate B</text>
+<text x="112.0" y="845.0" font-size="21" font-weight="400" fill="#1f2328" text-anchor="middle">Product Lead</text>
+<path d="M208 821.0 L230 821.0 L230 747.0 L258 747.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="726.0" width="136" height="42" rx="21" fill="#0d1117" stroke="#f0f6fc" stroke-width="2"/>
+<text x="332" y="755.0" font-size="21" font-weight="700" fill="#f0f6fc" text-anchor="middle">CONTINUE</text>
+<text x="416" y="741.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Back to Research: next</text>
+<text x="416" y="768.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">cycle, same direction</text>
+<path d="M208 821.0 L230 821.0 L230 821.0 L258 821.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="800.0" width="136" height="42" rx="21" fill="#0d1117" stroke="#f0f6fc" stroke-width="2"/>
+<text x="332" y="829.0" font-size="21" font-weight="700" fill="#f0f6fc" text-anchor="middle">PIVOT</text>
+<text x="416" y="815.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Back to Research: next</text>
+<text x="416" y="842.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">cycle, new approach</text>
+<path d="M208 821.0 L230 821.0 L230 895.0 L258 895.0" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="264" y="874.0" width="136" height="42" rx="21" fill="#0d1117" stroke="#9198a1" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="332" y="903.0" font-size="21" font-weight="700" fill="#f0f6fc" text-anchor="middle">STOP</text>
+<text x="416" y="889.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Feature closed. Lessons</text>
+<text x="416" y="916.0" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">become new sources</text>
+<path d="M20 942 H700" stroke="#3d444d" stroke-width="2"/>
+<rect x="20" y="962" width="50" height="28" rx="14" fill="#f0f6fc" stroke="#f0f6fc" stroke-width="2"/>
+<text x="82" y="984" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Moves on</text>
+<rect x="240" y="962" width="50" height="28" rx="14" fill="#0d1117" stroke="#f0f6fc" stroke-width="2"/>
+<text x="302" y="984" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Goes back</text>
+<rect x="460" y="962" width="50" height="28" rx="14" fill="#0d1117" stroke="#9198a1" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="522" y="984" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Closes</text>
+</svg>

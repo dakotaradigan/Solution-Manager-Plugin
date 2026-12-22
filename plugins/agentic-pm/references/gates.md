@@ -22,5 +22,5 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 
 ## Engineer decisions (not gates, but human)
 
-- **Merge:** development-agent opens a draft PR. A human Engineer merges.
+- **Merge:** development-agent opens a draft PR and writes `delivery-evidence.md` with `Verdict: PENDING`. A human Engineer merges, only after RELEASE, and records their name under `Merged by`.
 - **Release:** qa-agent gives a verdict. `RELEASE` needs a pass on every acceptance result, else `HOLD`. A human releases. Agents never deploy. A HOLD goes back to development-agent.

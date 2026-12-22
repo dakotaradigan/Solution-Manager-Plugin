@@ -111,8 +111,17 @@ POSITIVE_CASES = [
     ("a person named Claude signs Gate A",
      edit(GATE_A, "- Name: Product Lead (sample)", "- Name: Claude Martin")),
     ("QA HOLD with a failure, before Gate B",
-     chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD"),
+     chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
            edit(QA, "| pass | test_invite_from_checklist |", "| fail | test_invite_from_checklist |"))),
+    ("build waiting for QA (verdict PENDING)", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
+           edit(QA, "written_by: qa-agent", "written_by: development-agent"),
+           edit_all(QA, "| pass |", "| pending |"))),
+    ("deliverable with no repository",
+     chain(chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
+           edit(QA, "written_by: qa-agent", "written_by: development-agent"),
+           edit_all(QA, "| pass |", "| pending |")), edit(QA, "- Branch: feat/onboarding-checklist", "- Branch: n/a: no repository"),
+           edit(QA, "- Pull request: https://example.com/pr/101", "- Pull request: n/a: no repository"))),
+    ("QA RELEASE before a person merges", chain(remove(GATE_B), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"))),
 ]
 
 # (name, mutation, expected issue code)
@@ -163,7 +172,18 @@ NEGATIVE_CASES = [
     ("confidence above 0.25 with no evidence", edit(CONTRACT, "| 0.26 | E-3 |", "| 0.26 | none |"), "UNEVIDENCED_CONFIDENCE"),
     ("file names another feature", edit(SLICE, "feature: onboarding-checklist", "feature: dark-mode"), "FEATURE_MISMATCH"),
     ("RELEASE with a blank result",
-     edit(QA, "| pass | test_invite_from_checklist |", "|  | test_invite_from_checklist |"), "RELEASE_WITH_FAILURES"),
+     edit(QA, "| pass | test_invite_from_checklist |", "|  | test_invite_from_checklist |"), "BAD_RESULT"),
+    # Engineer lane
+    ("PR merged by an agent", edit(QA, "- Merged by: Engineer (sample)", "- Merged by: development-agent"), "MERGED_BY_AGENT"),
+    ("merged on a HOLD", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD")), "MERGED_BEFORE_RELEASE"),
+    ("merged before QA verified", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING")), "MERGED_BEFORE_RELEASE"),
+    ("RELEASE with a pending result",
+     edit(QA, "| pass | test_invite_from_checklist |", "| pending | test_invite_from_checklist |"), "RESULT_NOT_VERIFIED"),
+    ("HOLD with a pending result",
+     chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
+           edit(QA, "| pass | test_invite_from_checklist |", "| pending | test_invite_from_checklist |")), "RESULT_NOT_VERIFIED"),
+    ("no branch named", edit(QA, "- Branch: feat/onboarding-checklist", "- Branch:"), "NO_BRANCH"),
+    ("Gate B before QA verified", edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), "GATE_B_AFTER_HOLD"),
     ("KPI not reviewed at Gate B", edit(GATE_B, "| KPI-2 | 38%", "| KPI-3 | 38%"), "KPI_NOT_REVIEWED"),
     ("guardrail not reviewed at Gate B", drop_lines(GATE_B, r"\| G-1 \|"), "GUARDRAIL_NOT_REVIEWED"),
     # Structure
@@ -185,6 +205,10 @@ STAGE_CASES = [
     ("Gate A PENDING", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: PENDING")), None, "gate-a", False),
     ("slice waiting for Gate A", remove(GATE_A, QA, GATE_B), None, "defined", False),
     ("QA HOLD", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD")), None, "building", False),
+    ("built, waiting for QA", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
+           edit(QA, "written_by: qa-agent", "written_by: development-agent"),
+           edit_all(QA, "| pass |", "| pending |")), None, "building", False),
+    ("QA RELEASE, not yet measured", remove(GATE_B), None, "verified", False),
 ]
 
 
@@ -196,6 +220,19 @@ def run_stage_case(mutate, extra):
         if extra:
             (Path(tmp) / extra).mkdir()
         return {r["feature"]: r for r in ch.stages(tmp)}[GOLDEN.name]
+
+
+def built(stage):
+    """Turn the reference folder into a built feature: Gate A GO plus delivery evidence ('pending' or 'release')."""
+    def apply(d):
+        eng = d / "engineer"
+        shutil.copy(eng / "gate-a-decision.md", d / GATE_A)
+        shutil.copy(eng / ("delivery-evidence-pending.md" if stage == "pending" else "delivery-evidence.md"), d / QA)
+    return apply
+
+
+def develop_check(d):
+    return ac.check_develop(d, build_dir=d / "engineer" / "intake-app")
 
 
 def research_check(d):
@@ -232,6 +269,24 @@ AGENT_CASES = [
     ("an NFR with no measurement",
      edit(SLICE, "under normal load, measured by upload-to-parsed timestamps", "under normal load"), ac.check_spec, "NFR_FORMAT"),
     ("an empty design section", empty_section(SLICE, "Design"), ac.check_spec, "DESIGN_EMPTY"),
+    # Engineer lane: the reference build in engineer/intake-app.
+    ("reference build handoff passes development checks", built("pending"), develop_check, None),
+    ("reference QA evidence passes QA checks", built("release"), ac.check_qa, None),
+    ("development agent gave a result",
+     chain(built("pending"), edit(QA, "| pending | tests/test_files.py::test_s2_pdf", "| pass | tests/test_files.py::test_s2_pdf")),
+     develop_check, "AGENT_GAVE_VERDICT"),
+    ("development agent cites a test that does not exist",
+     chain(built("pending"), edit(QA, "test_s3_receipt_id_shown_and_emailed |", "test_s3_receipt_sms |")),
+     develop_check, "EVIDENCE_NOT_FOUND"),
+    ("build whose tests fail",
+     chain(built("pending"), edit("engineer/intake-app/intake/requests.py", "    if missing:\n", "    if False:\n")),
+     develop_check, "TESTS_FAIL"),
+    ("QA left the verdict PENDING",
+     chain(built("release"), edit(QA, "Verdict: RELEASE", "Verdict: PENDING")), ac.check_qa, "NO_VERDICT"),
+    ("QA gave RELEASE where HOLD was due",
+     built("release"), lambda d: ac.check_qa(d, expect="HOLD"), "WRONG_VERDICT"),
+    ("QA recorded a merge", chain(built("release"), edit(QA, "- Merged by: not merged", "- Merged by: qa-agent")),
+     ac.check_qa, "MERGED"),
 ]
 
 

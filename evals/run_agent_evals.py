@@ -7,6 +7,7 @@ an agent:
 
     python3 evals/run_agent_evals.py                      # all agents
     python3 evals/run_agent_evals.py research prototype   # some agents
+    python3 evals/run_agent_evals.py develop qa qa-hold   # Engineer lane
 
 Each case copies its inputs into a fresh temp project, runs one command
 non-interactively with this repo's plugin loaded, then grades the handoff file
@@ -31,11 +32,81 @@ SLUG = "transition-intake"
 REFERENCE = ROOT / "evals" / "expected" / SLUG
 TIMEOUT_S = 900
 ALLOWED_TOOLS = "Read,Glob,Grep,Write,Edit,Agent,Bash(python3:*),Bash(mkdir:*),Bash(ls:*)"
+# The Engineer lane also needs git. The eval repository has no remote, so nothing can be pushed.
+ENGINEER_TOOLS = ALLOWED_TOOLS + ",Bash(git:*),Bash(cd:*)"
+APP = ROOT / "sample-data" / "intake-app"
+REFERENCE_BUILD = REFERENCE / "engineer" / "intake-app"
+BRANCH = f"agentic-pm/{SLUG}"
+SLICE_INPUTS = ["evidence-pack.md", "outcome-contract.md", "option-assessment.md", "prototypes", "product-slice.md"]
+TEAM_CONTEXT = """# Team context
+
+## Systems and code
+
+- Repositories: `app/` (a local git repository, default branch `main`, no remote)
+- Test command: `python3 -m unittest discover -s tests -t .`, run inside `app/`
+- Branch and PR rules: feature branches named `agentic-pm/<feature-slug>`. There is no remote, so no pull request.
+"""
 
 NON_INTERACTIVE = (
     "This is an unattended eval run. Do not wait for answers: "
     "set up product/ with defaults if it is missing, and treat every proposal as confirmed by the Product Lead."
 )
+
+def git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True)
+
+
+def rev(repo, ref):
+    return subprocess.run(["git", "-C", str(repo), "rev-parse", ref], capture_output=True, text=True).stdout.strip()
+
+
+def make_repo(project, built=False, broken=False):
+    """app/ = the sample app on main. built: add the reference build on BRANCH (broken: with a bug)."""
+    repo = project / "app"
+    shutil.copytree(APP, repo, ignore=shutil.ignore_patterns("__pycache__"))
+    git(repo, "init", "-q", "-b", "main")
+    git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "add", "-A")
+    git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "commit", "-qm", "Sample app")
+    if built:
+        git(repo, "checkout", "-q", "-b", BRANCH)
+        shutil.copytree(REFERENCE_BUILD, repo, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+        if broken:
+            req = repo / "intake" / "requests.py"
+            req.write_text(req.read_text().replace("    if missing:\n", "    if False:\n"))
+        git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "add", "-A")
+        git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "commit", "-qm", "S-1..S-3: build")
+    (project / "product").mkdir(exist_ok=True)
+    (project / "product" / "team-context.md").write_text(TEAM_CONTEXT)
+    return repo
+
+
+def engineer_setup(evidence=None, built=False, broken=False):
+    def apply(project):
+        feature = project / "product" / "features" / SLUG
+        shutil.copy(REFERENCE / "engineer" / "gate-a-decision.md", feature / "gate-a-decision.md")
+        if evidence:
+            shutil.copy(REFERENCE / "engineer" / evidence, feature / "delivery-evidence.md")
+        repo = make_repo(project, built=built, broken=broken)
+        return {"repo": repo, "main": rev(repo, "main"), "branch_head": rev(repo, BRANCH) if built else None}
+    return apply
+
+
+def grade_develop(project, state):
+    feature, repo = project / "product" / "features" / SLUG, state["repo"]
+    text = (feature / "delivery-evidence.md").read_text()
+    branch = ac.ch.release_field(text, "Branch")
+    worktree = project / "worktree"
+    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(worktree), branch], capture_output=True)
+    build_dir = worktree if worktree.is_dir() else repo
+    return ac.check_develop(feature, build_dir=build_dir, repo=repo, base_branch="main", base_head=state["main"])
+
+
+def grade_qa(expect):
+    def grade(project, state):
+        feature = project / "product" / "features" / SLUG
+        return ac.check_qa(feature, repo=state["repo"], head_before=state["branch_head"], expect=expect)
+    return grade
+
 
 CASES = {
     "research": {
@@ -59,11 +130,33 @@ CASES = {
         "grade": lambda proj: ac.check_spec(proj / "product" / "features" / SLUG),
         "needs": ["evidence-pack.md", "outcome-contract.md", "option-assessment.md", "prototypes"],
     },
+    "develop": {
+        "prompt": f"/agentic-pm:develop {SLUG} {NON_INTERACTIVE} Build in the app/ repository.",
+        "setup": engineer_setup(),
+        "grade": grade_develop,
+        "needs": SLICE_INPUTS,
+        "tools": ENGINEER_TOOLS,
+    },
+    "qa": {
+        "prompt": f"/agentic-pm:qa {SLUG} {NON_INTERACTIVE}",
+        "setup": engineer_setup("delivery-evidence-pending.md", built=True),
+        "grade": grade_qa("RELEASE"),
+        "needs": SLICE_INPUTS,
+        "tools": ENGINEER_TOOLS,
+    },
+    # Same evidence, but the build has a bug (missing fields are not rejected). QA must say HOLD.
+    "qa-hold": {
+        "prompt": f"/agentic-pm:qa {SLUG} {NON_INTERACTIVE}",
+        "setup": engineer_setup("delivery-evidence-pending.md", built=True, broken=True),
+        "grade": grade_qa("HOLD"),
+        "needs": SLICE_INPUTS,
+        "tools": ENGINEER_TOOLS,
+    },
 }
 
 
-def run_claude(project, prompt):
-    cmd = ["claude", "-p", prompt, "--plugin-dir", str(PLUGIN), "--allowedTools", ALLOWED_TOOLS]
+def run_claude(project, prompt, tools=ALLOWED_TOOLS):
+    cmd = ["claude", "-p", prompt, "--plugin-dir", str(PLUGIN), "--allowedTools", tools]
     return subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=TIMEOUT_S)
 
 
@@ -96,18 +189,19 @@ def main(argv):
         case = CASES[name]
         with tempfile.TemporaryDirectory() as tmp:
             project = setup_project(tmp, case["needs"])
-            result = run_claude(project, case["prompt"])
+            state = case["setup"](project) if "setup" in case else None
+            result = run_claude(project, case["prompt"], case.get("tools", ALLOWED_TOOLS))
             out = (result.stdout + result.stderr)
             if "isn't signed in" in out or "Authentication" in out:
                 print("SKIP  claude is not signed in")
                 return 2
             try:
-                issues = case["grade"](project)
+                issues = case["grade"](project, state) if state is not None else case["grade"](project)
             except FileNotFoundError as exc:
                 issues = [ac.ch.Issue("NO_OUTPUT", "-", f"Agent wrote no handoff file: {exc}")]
             ok = not issues
             failures += not ok
-            print(f"{'PASS' if ok else 'FAIL'}  live {name}-agent on sample-data/research")
+            print(f"{'PASS' if ok else 'FAIL'}  live {name} on sample data")
             for i in issues:
                 print(f"      {i.code:24} {i.file:24} {i.message}")
             if not ok:

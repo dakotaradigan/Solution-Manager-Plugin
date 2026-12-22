@@ -10,7 +10,7 @@ user-invocable: true
 Load the `operating-rules` skill, then print this guide.
 
 ```
-Agentic-PM 2.0.0-alpha.3
+Agentic-PM 2.0.0-alpha.4
 Agents handle the research and the backlog. Your team decides what to build.
 
 COMMANDS
@@ -21,6 +21,8 @@ COMMANDS
   /agentic-pm:prototype Product Lead: prototype and score options, choose one.
   /agentic-pm:spec     Architect: write the Product Slice, prepare Gate A.
   /agentic-pm:gate-a   Product Lead decides GO / NO-GO / REWORK on the slice.
+  /agentic-pm:develop  Engineer: build on a branch, tests, draft PR.
+  /agentic-pm:qa       Engineer: verify the build, RELEASE or HOLD.
   /agentic-pm:help     This guide.
 
 LANES AND AGENTS                          DECIDES               WRITES
@@ -32,13 +34,14 @@ LANES AND AGENTS                          DECIDES               WRITES
   Architect
     spec-design-agent      ready          Spec + design         Product Slice
   Engineer
-    development-agent      (phase 4)      Merge (human)         Code, tests, draft PR
-    qa-agent               (phase 4)      Release (human)       Delivery evidence
+    development-agent      ready          Prepares Merge        Code, tests, draft PR
+    qa-agent               ready          Prepares Release      Delivery evidence
 
 GATES (a human decides)
   Gate A   after the Product Slice, before code   GO / NO-GO / REWORK
   Gate B   after release (needs RELEASE)          CONTINUE / PIVOT / STOP
   Agents may prepare a gate file with Decision: PENDING. Only a person decides.
+  Agents never merge or deploy. A person merges the PR and releases.
 
 FLOW
   Evidence Pack -> Outcome Contract -> Option Assessment -> Product Slice

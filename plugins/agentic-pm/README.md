@@ -4,7 +4,7 @@ Agents handle the research and the backlog. Your team decides what to build.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
 
-> **Status: 2.0.0-alpha.3 preview.** Ready: the research, roadmap, prototype and spec & design agents, Gate A, handoff templates, scoring and checker. Development, QA, analytics and Gate B arrive in phases 4 and 5. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
+> **Status: 2.0.0-alpha.4 preview.** Ready: the research, roadmap, prototype, spec & design, development and QA agents, Gate A, handoff templates, scoring and checker. Analytics and Gate B arrive in phase 5. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
 
 ## How it works
 
@@ -34,6 +34,8 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:prototype` | Product Lead: prototype and score options, record the chosen one. |
 | `/agentic-pm:spec` | Architect: write the Product Slice and prepare Gate A. |
 | `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
+| `/agentic-pm:develop` | Engineer: build the slice on a branch with tests, open a draft PR. |
+| `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give RELEASE or HOLD. |
 | `/agentic-pm:help` | Lanes, agents, gates and commands. |
 
 ## Install
@@ -63,6 +65,27 @@ cp -r ../Agentic-PM/sample-data/research research
 ```
 
 Compare your output with `evals/expected/transition-intake/`.
+
+To try the Engineer lane after a GO, copy the sample app in as a git repository and name it in `product/team-context.md` under "Systems and code":
+
+```bash
+cp -r ../Agentic-PM/sample-data/intake-app app && (cd app && git init -q -b main && git add -A && git commit -qm "Sample app")
+# in Claude Code:
+/agentic-pm:develop transition-intake
+/agentic-pm:qa transition-intake
+```
+
+## Safety: agents never merge or deploy
+
+development-agent and qa-agent are told never to merge, approve, push to the default branch or deploy, and the checker flags a merge by an agent or before RELEASE. Claude Code ignores hooks and permission modes in plugin agents, so to enforce it, add deny rules to your project's `.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "deny": ["Bash(gh pr merge *)", "Bash(gh pr ready *)", "Bash(git push --force *)", "Bash(git push origin main)", "Bash(git push origin main *)"]
+  }
+}
+```
 
 ## Check your handoffs
 

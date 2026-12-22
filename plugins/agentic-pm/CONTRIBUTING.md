@@ -1,6 +1,6 @@
-# Agentic-PM: notes for contributors
+# Contributing to Agentic-PM
 
-Claude Code does not load this file when the plugin is installed. It is for people and agents working on the plugin source.
+This file is for people and agents working on the plugin source. Claude Code does not load it at runtime.
 
 - The runtime rules live in `skills/operating-rules/SKILL.md`. Every command loads that skill first. Change rules there, not here.
 - Plugin name: `agentic-pm`. Commands are `/agentic-pm:<command>`.
@@ -9,12 +9,14 @@ Claude Code does not load this file when the plugin is installed. It is for peop
 
 ```
 .claude-plugin/plugin.json
-commands/            start, status, help (more per phase)
-agents/              the 7 agents (from phase 2)
+commands/            start, status, help, research, roadmap (more per phase)
+agents/              research-agent, roadmap-agent, theme-extractor, evidence-gap-check (more per phase)
 skills/
   operating-rules/         lanes, chain, gates, hard rules (load first)
   handoff-artifacts/       the chain and its file rules
   prioritization-scoring/  cost / time to market / value
+  research-synthesis/      source types, IDs, confidence
+  market-sizing/ win-loss-analysis/ codebase-discovery/
 references/
   handoffs/                7 handoff templates
   gates.md
@@ -27,6 +29,8 @@ scripts/check_handoffs.py  handoff checker (stdlib Python)
 ## Evals
 
 Run `python3 evals/run_evals.py` from the repository root before every PR. CI runs it too. When you change a rule, add an eval case that proves the checker enforces it.
+
+After changing an agent, run `python3 evals/run_agent_evals.py` with a signed-in `claude`. It runs the agents live on `sample-data/research` and grades their output. It uses model calls, so it is not in CI.
 
 ## Versioning
 

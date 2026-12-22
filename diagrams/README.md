@@ -119,7 +119,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    P0["Phase 0-1<br/>Contracts, gates,<br/>scoring, evals"] --> P2["Phase 2<br/>Research +<br/>Roadmap agents"]
+    P0["Phase 0-1 ✓<br/>Contracts, gates,<br/>scoring, evals"] --> P2["Phase 2 ✓<br/>Research +<br/>Roadmap agents"]
     P2 --> P3["Phase 3<br/>Prototype,<br/>Spec & design, Gate A"]
     P3 --> P4["Phase 4<br/>Development +<br/>QA agents"]
     P4 --> P5["Phase 5<br/>Analytics +<br/>Gate B"]

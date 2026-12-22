@@ -4,11 +4,16 @@
 Usage:
     check_handoffs.py <feature-dir> [--json]
     check_handoffs.py --lint-templates
+    check_handoffs.py --stages <features-dir> [--json]
 
 A feature dir holds the handoff files for one feature, for example
 product/features/onboarding-checklist/. Every file is optional, but a file
 that is present must be complete, must trace to its upstream files, and must
 respect the gates. Exit code is 0 when there are no issues, 1 otherwise.
+
+--stages reads every feature folder and reports its stage, whether it is
+closed, and the next step. It derives everything from the files, so
+product/funnel.md can be rebuilt from it at any time.
 
 Standard library only, so it runs anywhere Python 3.9+ runs.
 """
@@ -41,6 +46,8 @@ DECISIONS = {
 GATES = ("gate-a-decision", "gate-b-review")
 
 SCORE_TOLERANCE = 0.01
+NO_EVIDENCE_MAX_CONFIDENCE = 0.25
+FEATURE_SLUG = None  # set per check_feature call
 BAND_MIN, BAND_MAX = 1, 5
 
 
@@ -159,8 +166,13 @@ def check_structure(name, text, issues):
             issues.append(Issue("MISSING_SECTION", fname, f"Section '## {title}' is missing."))
     if "{{" in text:
         issues.append(Issue("PLACEHOLDER", fname, "Template placeholders '{{...}}' are not filled in."))
+    if fm.get("feature") and FEATURE_SLUG and fm.get("feature") != FEATURE_SLUG:
+        issues.append(Issue("FEATURE_MISMATCH", fname,
+                            f"Front matter says feature '{fm.get('feature')}', the folder is '{FEATURE_SLUG}'."))
     if name in DECISIONS:
         label, allowed = DECISIONS[name]
+        if len(re.findall(r"^" + label + r":", text, re.M)) > 1:
+            issues.append(Issue("DUPLICATE_DECISION", fname, f"More than one '{label}:' line."))
         value = decision_value(text, label)
         if value not in allowed:
             issues.append(Issue("BAD_DECISION", fname, f"'{label}:' must be one of {sorted(allowed)}, got {value!r}."))
@@ -204,6 +216,10 @@ def check_score_table(text, title, fname, issues, label_col, ranked):
             bad = True
         if bad:
             continue
+        evidence_cell = column(header, row, "Evidence")
+        if evidence_cell is not None and not ids(r"E-\d+", evidence_cell) and conf > NO_EVIDENCE_MAX_CONFIDENCE:
+            issues.append(Issue("UNEVIDENCED_CONFIDENCE", fname,
+                                f"'{label}': no evidence cited, so Confidence can be at most {NO_EVIDENCE_MAX_CONFIDENCE}."))
         expected = value * conf / (cost + ttm)
         if abs(expected - score) > SCORE_TOLERANCE:
             issues.append(Issue("SCORE_MISMATCH", fname, f"'{label}': score {score} but formula gives {expected:.2f}."))
@@ -262,12 +278,28 @@ def check_signatures(docs, issues):
         who = match.group(1).strip() if match else ""
         if not who or who.lower() == "pending":
             issues.append(Issue("GATE_UNSIGNED", fname, "A decision is set but 'Decided by' names no person."))
-        elif re.search(r"agent|claude", who, re.I):
+        elif re.search(r"-agent\b", who, re.I) or who.strip().lower() in {"claude", "agent", "ai"}:
             issues.append(Issue("GATE_SIGNED_BY_AGENT", fname, f"Only a person can decide a gate, not '{who}'."))
 
 
 def check_traces(docs, issues):
     evidence = ids(r"\*\*(E-\d+)\*\*", section(docs.get("evidence-pack", ""), "Findings"))
+    if "evidence-pack" in docs:
+        pack = docs["evidence-pack"]
+        sources = {row[0] for row in parse_table(section(pack, "Sources"))[1] if row}
+        if not sources:
+            issues.append(Issue("NO_SOURCES", "evidence-pack.md", "The Evidence Pack lists no sources."))
+        if not evidence:
+            issues.append(Issue("NO_FINDINGS", "evidence-pack.md", "The Evidence Pack has no findings."))
+        for line in section(pack, "Findings").splitlines():
+            fid = re.search(r"\*\*(E-\d+)\*\*", line)
+            if not fid:
+                continue
+            cited = ids(r"SRC-\d+", line)
+            if not cited:
+                issues.append(Issue("FINDING_NO_SOURCE", "evidence-pack.md", f"{fid.group(1)} cites no source."))
+            for ref in sorted(cited - sources):
+                issues.append(Issue("UNKNOWN_SOURCE", "evidence-pack.md", f"{fid.group(1)} cites {ref}, not in Sources."))
     contract = docs.get("outcome-contract", "")
     kpis = {row[0] for row in parse_table(section(contract, "KPIs"))[1] if row}
     guardrails = {row[0] for row in parse_table(section(contract, "Guardrails"))[1] if row}
@@ -284,7 +316,12 @@ def check_traces(docs, issues):
     if "product-slice" in docs:
         body = section(docs["product-slice"], "Stories")
         for chunk in re.split(r"^### ", body, flags=re.M)[1:]:
-            sid = chunk.split()[0]
+            match = re.match(r"\s*(S-\d+)\b", chunk)
+            if not match:
+                issues.append(Issue("STORY_NO_ID", "product-slice.md",
+                                    f"Story heading '{chunk.splitlines()[0].strip()}' does not start with an S-n ID."))
+                continue
+            sid = match.group(1)
             stories[sid] = chunk
             traces = re.search(r"Traces to:(.*)", chunk)
             ev = re.search(r"Evidence:(.*)", chunk)
@@ -306,10 +343,23 @@ def check_traces(docs, issues):
     if "delivery-evidence" in docs:
         text = docs["delivery-evidence"]
         header, rows = parse_table(section(text, "Acceptance results"))
-        tested = {row[0] for row in rows if row}
-        for sid in sorted(set(stories) - tested):
-            issues.append(Issue("STORY_NOT_VERIFIED", "delivery-evidence.md", f"{sid} has no acceptance result."))
+        tested = {}
+        for row in rows:
+            match = re.match(r"\s*(S-\d+)\b", row[0]) if row else None
+            if match:
+                tested[match.group(1)] = tested.get(match.group(1), 0) + 1
+        for sid in sorted(stories):
+            criteria = len(re.findall(r"- \[[ xX]\] ", stories[sid]))
+            if sid not in tested:
+                issues.append(Issue("STORY_NOT_VERIFIED", "delivery-evidence.md", f"{sid} has no acceptance result."))
+            elif tested[sid] < criteria:
+                issues.append(Issue("CRITERION_NOT_VERIFIED", "delivery-evidence.md",
+                                    f"{sid} has {criteria} acceptance criteria but {tested[sid]} results."))
         if decision_value(text, "Verdict") == "RELEASE":
+            for failed in re.findall(r"(\d+)\s+failed", section(text, "Test results")):
+                if int(failed) > 0:
+                    issues.append(Issue("RELEASE_WITH_FAILURES", "delivery-evidence.md",
+                                        f"Verdict is RELEASE but Test results report {failed} failed."))
             for row in rows:
                 result = (column(header, row, "Result") or "").strip().lower()
                 if result != "pass":
@@ -342,7 +392,9 @@ def check_gates(docs, issues):
 
 
 def check_feature(feature_dir):
+    global FEATURE_SLUG
     feature_dir = Path(feature_dir)
+    FEATURE_SLUG = feature_dir.name
     docs = {}
     issues = []
     for name in CHAIN:
@@ -362,6 +414,63 @@ def check_feature(feature_dir):
     check_traces(docs, issues)
     check_gates(docs, issues)
     return issues
+
+
+NEXT_STEP = {
+    None: ("new", "research-agent: build the Evidence Pack"),
+    "evidence-pack": ("sensed", "roadmap-agent: score and write the Outcome Contract"),
+    "outcome-contract": ("framed", "prototype-agent: build options, record Chosen: O-n"),
+    "option-assessment": ("compared", "spec-design-agent: write the Product Slice"),
+    "product-slice": ("defined", "Gate A: prepare gate-a-decision.md as PENDING, ask the Product Lead"),
+    ("gate-a-decision", "PENDING"): ("gate-a", "Waiting on the Product Lead (Gate A)"),
+    ("gate-a-decision", "GO"): ("building", "development-agent: code and tests on a branch, draft PR"),
+    ("gate-a-decision", "REWORK"): ("defined", "Archive the gate file as gate-a-decision-<n>.md, then rework the slice or option"),
+    ("gate-a-decision", "NO-GO"): ("closed", "Closed at Gate A. roadmap-agent can pick the next backlog item"),
+    ("delivery-evidence", "HOLD"): ("building", "development-agent: fix the failed results, then qa-agent re-verifies"),
+    ("delivery-evidence", "RELEASE"): ("measuring", "A person releases, then analytics-agent prepares Gate B"),
+    ("gate-b-review", "PENDING"): ("gate-b", "Waiting on the Product Lead (Gate B)"),
+    ("gate-b-review", "CONTINUE"): ("gate-b", "Start the next cycle folder"),
+    ("gate-b-review", "PIVOT"): ("gate-b", "Start the next cycle folder"),
+    ("gate-b-review", "STOP"): ("closed", "Closed at Gate B. Learnings go to Sources waiting for research"),
+}
+
+
+def next_cycle_name(slug):
+    match = re.fullmatch(r"(.*)-(\d+)", slug)
+    base, n = (match.group(1), int(match.group(2))) if match else (slug, 1)
+    return f"{base}-{n + 1}"
+
+
+def feature_stage(feature_dir):
+    """Derive a feature's stage, closed flag and next step from its files alone."""
+    feature_dir = Path(feature_dir)
+    last, decision = None, None
+    for name in CHAIN:
+        path = feature_dir / f"{name}.md"
+        if path.exists():
+            last = name
+            if name in DECISIONS:
+                decision = decision_value(path.read_text(), DECISIONS[name][0])
+            else:
+                decision = None
+    key = (last, decision) if last in DECISIONS else last
+    stage, step = NEXT_STEP.get(key, ("unknown", f"Fix {last}.md: its decision line is missing or invalid"))
+    closed = stage == "closed"
+    if last == "gate-b-review" and decision in ("CONTINUE", "PIVOT"):
+        nxt = next_cycle_name(feature_dir.name)
+        if (feature_dir.parent / nxt).is_dir():
+            closed, stage, step = True, "closed", f"Continued in {nxt}"
+        else:
+            step = f"Next cycle: create product/features/{nxt}/ and run research-agent with this Gate B review as a source"
+    return {"feature": feature_dir.name, "last_file": last, "decision": decision,
+            "stage": stage, "closed": closed, "next_step": step}
+
+
+def stages(features_dir):
+    root = Path(features_dir)
+    if not root.is_dir():
+        return []
+    return [feature_stage(d) for d in sorted(root.iterdir()) if d.is_dir()]
 
 
 def lint_templates():
@@ -387,6 +496,15 @@ def lint_templates():
 def main(argv):
     as_json = "--json" in argv
     args = [a for a in argv if a != "--json"]
+    if len(args) == 2 and args[0] == "--stages":
+        rows = stages(args[1])
+        if as_json:
+            print(json.dumps(rows, indent=2))
+        else:
+            for r in rows:
+                mark = "closed" if r["closed"] else r["stage"]
+                print(f"{r['feature']:32} {mark:10} {r['next_step']}")
+        return 0
     if args == ["--lint-templates"]:
         issues = lint_templates()
     elif len(args) == 1:

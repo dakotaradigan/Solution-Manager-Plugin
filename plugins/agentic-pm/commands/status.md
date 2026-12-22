@@ -13,9 +13,12 @@ A view of the whole funnel, plus a health check on every handoff.
 
 1. **Load the rules.** Load the `operating-rules` skill.
 
-2. **Read** `product/funnel.md` and list the folders in `product/features/`.
+2. **Read** `product/funnel.md`. Get every feature's stage from the files:
+   ```
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py --stages product/features --json
+   ```
 
-3. **Check each feature.** Run:
+3. **Check each open feature.** Skip closed ones. Run:
    ```
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>
    ```

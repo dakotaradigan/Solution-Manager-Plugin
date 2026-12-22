@@ -4,7 +4,7 @@ Agents handle the research and the backlog. Your team decides what to build.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
 
-> **Status: 2.0.0-alpha.4 preview.** Ready: the research, roadmap, prototype, spec & design, development and QA agents, Gate A, handoff templates, scoring and checker. Analytics and Gate B arrive in phase 5. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
+> **Status: 2.0.0-alpha.5 preview.** All seven agents and both gates are ready, with handoff templates, scoring and the checker. v1 is removed and 2.0.0 released in phase 6. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
 
 ## How it works
 
@@ -36,6 +36,8 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
 | `/agentic-pm:develop` | Engineer: build the slice on a branch with tests, open a draft PR. |
 | `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give RELEASE or HOLD. |
+| `/agentic-pm:analytics` | Product Lead: after release, measure every KPI and guardrail and prepare Gate B. |
+| `/agentic-pm:gate-b` | Product Lead: decide CONTINUE, PIVOT or STOP; start the next cycle. |
 | `/agentic-pm:help` | Lanes, agents, gates and commands. |
 
 ## Install
@@ -73,6 +75,17 @@ cp -r ../Agentic-PM/sample-data/intake-app app && (cd app && git init -q -b main
 # in Claude Code:
 /agentic-pm:develop transition-intake
 /agentic-pm:qa transition-intake
+```
+
+To try the analytics agent and Gate B, use the released sample feature and its metrics:
+
+```bash
+mkdir -p product/features metrics
+cp -r ../Agentic-PM/evals/fixtures/onboarding-checklist product/features/ && rm product/features/onboarding-checklist/gate-b-review.md
+cp ../Agentic-PM/sample-data/metrics/trial-funnel.csv metrics/
+# in Claude Code:
+/agentic-pm:analytics onboarding-checklist metrics/trial-funnel.csv
+/agentic-pm:gate-b onboarding-checklist
 ```
 
 ## Safety: agents never merge or deploy

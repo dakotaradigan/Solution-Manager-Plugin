@@ -404,6 +404,63 @@ def check_traces(docs, issues):
         held = {row[0] for row in parse_table(section(text, "Guardrail results"))[1] if row}
         for g in sorted(guardrails - held):
             issues.append(Issue("GUARDRAIL_NOT_REVIEWED", "gate-b-review.md", f"{g} from the Outcome Contract has no result."))
+        check_gate_b_results(text, issues)
+
+
+GUARD_MAX = re.compile(r"(not above|at most|max(?:imum)?|no more than|<=|≤|below|under)\s*(-?\d+(?:\.\d+)?)", re.I)
+GUARD_MIN = re.compile(r"(not below|at least|min(?:imum)?|no less than|>=|≥|above|over)\s*(-?\d+(?:\.\d+)?)", re.I)
+
+
+def check_gate_b_results(text, issues):
+    """Met and Held must agree with the numbers, and use yes, no or unknown."""
+    fname = "gate-b-review.md"
+    header, rows = parse_table(section(text, "KPI results"))
+    for row in rows:
+        met = (column(header, row, "Met") or "").strip().lower()
+        actual = first_number(column(header, row, "Actual"))
+        if met not in ("yes", "no", "unknown"):
+            issues.append(Issue("BAD_MET", fname, f"{row[0]}: Met is '{met or 'blank'}'. Use yes, no or unknown."))
+            continue
+        if met == "unknown":
+            if actual is not None:
+                issues.append(Issue("BAD_MET", fname, f"{row[0]} has an actual value but Met is 'unknown'."))
+            continue
+        base, target = first_number(column(header, row, "Baseline")), first_number(column(header, row, "Target"))
+        if actual is None or target is None:
+            continue
+        higher_better = base is None or target >= base
+        expected = actual >= target if higher_better else actual <= target
+        if expected != (met == "yes"):
+            issues.append(Issue("MET_MISMATCH", fname,
+                                f"{row[0]}: actual {actual:g} vs target {target:g} means Met is {'yes' if expected else 'no'}, not {met}."))
+    header, rows = parse_table(section(text, "Guardrail results"))
+    for row in rows:
+        held = (column(header, row, "Held") or "").strip().lower()
+        if held not in ("yes", "no", "unknown"):
+            issues.append(Issue("BAD_MET", fname, f"{row[0]}: Held is '{held or 'blank'}'. Use yes, no or unknown."))
+            continue
+        limit = column(header, row, "Limit") or ""
+        actual = first_number(column(header, row, "Actual"))
+        if held == "unknown" or actual is None:
+            continue
+        hi, lo = GUARD_MAX.search(limit), GUARD_MIN.search(limit)
+        if hi:
+            expected = actual <= float(hi.group(2))
+        elif lo:
+            expected = actual >= float(lo.group(2))
+        elif first_number(limit) is not None and re.fullmatch(r"\s*-?\d+(?:\.\d+)?\s*", limit):
+            expected = actual <= first_number(limit)
+        else:
+            continue  # a limit in words ("not above today's rate"): a person judges it
+        if expected != (held == "yes"):
+            issues.append(Issue("HELD_MISMATCH", fname,
+                                f"{row[0]}: actual {actual:g} against '{limit.strip()}' means Held is {'yes' if expected else 'no'}, not {held}."))
+    if decision_value(text, "Decision") in ("CONTINUE", "PIVOT"):
+        bullets = [l for l in section(text, "New sources for research").splitlines()
+                   if l.strip().startswith("- ") and len(l.strip()) > 3]
+        if not bullets:
+            issues.append(Issue("NO_NEW_SOURCES", fname,
+                                "CONTINUE or PIVOT needs at least one new source for the next cycle's research."))
 
 
 def check_gates(docs, issues):
@@ -416,9 +473,13 @@ def check_gates(docs, issues):
             issues.append(Issue("GATE_A_NOT_GO", "gate-a-decision.md",
                                 "Build work exists but Gate A did not say GO."))
     if "gate-b-review" in docs and "delivery-evidence" in docs:
-        if decision_value(docs["delivery-evidence"], "Verdict") != "RELEASE":
+        evidence = docs["delivery-evidence"]
+        if decision_value(evidence, "Verdict") != "RELEASE":
             issues.append(Issue("GATE_B_AFTER_HOLD", "gate-b-review.md",
                                 "A Gate B review exists but QA did not give a RELEASE verdict."))
+        elif release_field(evidence, "Merged by").lower() in ("", "not merged"):
+            issues.append(Issue("GATE_B_BEFORE_RELEASE", "gate-b-review.md",
+                                "A Gate B review exists but delivery-evidence.md says nobody merged and released it."))
 
 
 def check_feature(feature_dir):
@@ -458,7 +519,8 @@ NEXT_STEP = {
     ("gate-a-decision", "NO-GO"): ("closed", "Closed at Gate A. roadmap-agent can pick the next backlog item"),
     ("delivery-evidence", "PENDING"): ("building", "qa-agent: verify every acceptance criterion and give the release verdict"),
     ("delivery-evidence", "HOLD"): ("building", "development-agent: archive as delivery-evidence-<n>.md, fix the failed results, then qa-agent re-verifies"),
-    ("delivery-evidence", "RELEASE"): ("verified", "A person merges and releases, then analytics-agent prepares Gate B"),
+    ("delivery-evidence", "RELEASE"): ("verified", "A person merges and releases, and records their name under 'Merged by'"),
+    ("delivery-evidence", "RELEASED"): ("measuring", "analytics-agent: measure the KPIs and guardrails, prepare Gate B (/agentic-pm:analytics)"),
     ("gate-b-review", "PENDING"): ("gate-b", "Waiting on the Product Lead (Gate B)"),
     ("gate-b-review", "CONTINUE"): ("gate-b", "Start the next cycle folder"),
     ("gate-b-review", "PIVOT"): ("gate-b", "Start the next cycle folder"),
@@ -485,6 +547,10 @@ def feature_stage(feature_dir):
             else:
                 decision = None
     key = (last, decision) if last in DECISIONS else last
+    if key == ("delivery-evidence", "RELEASE"):
+        merged = release_field((feature_dir / "delivery-evidence.md").read_text(), "Merged by").lower()
+        if merged not in ("", "not merged"):
+            key = ("delivery-evidence", "RELEASED")
     stage, step = NEXT_STEP.get(key, ("unknown", f"Fix {last}.md: its decision line is missing or invalid"))
     closed = stage == "closed"
     if last == "gate-b-review" and decision in ("CONTINUE", "PIVOT"):

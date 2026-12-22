@@ -17,7 +17,8 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 - **Who decides:** the Product Lead, on the analytics-agent's review.
 - **Input:** `delivery-evidence.md`, `outcome-contract.md`, metric data.
 - **Output:** `gate-b-review.md`. analytics-agent fills in the results and leaves `Decision: PENDING`. The Product Lead sets `CONTINUE`, `PIVOT` or `STOP` and signs "Decided by".
-- **Precondition:** QA gave `Verdict: RELEASE`. There is no Gate B after a HOLD.
+- **Precondition:** QA gave `Verdict: RELEASE` and a person merged and released it (`Merged by` names them). There is no Gate B after a HOLD.
+- **Commands:** `/agentic-pm:analytics` prepares the review; `/agentic-pm:gate-b` presents it and records the person's answer. CONTINUE or PIVOT creates the next cycle folder.
 - **Effect:** CONTINUE or PIVOT starts the next cycle in a new feature folder, `<feature-slug>-<n>`. STOP closes the feature. Either way, the learnings go back to research-agent. Metrics become the next source.
 
 ## Engineer decisions (not gates, but human)

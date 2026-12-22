@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Before/after numbers for Gate B from a metrics CSV. Standard library only.
+
+    python3 kpi_window.py METRICS.csv --date-col week_start --release 2026-12-14 \
+        --metrics trial_to_paid_pct,invite_by_day3_pct [--window 4] [--actual last|mean] [--json]
+
+For each metric:
+- baseline: mean of the last WINDOW rows dated before the release,
+- actual:   the latest row on or after the release (--actual last, the default),
+            or the mean of the last WINDOW rows on or after it (--actual mean),
+- rows_after: how many rows exist on or after the release.
+
+Dates must sort as text (ISO format, YYYY-MM-DD). Blank cells are skipped.
+Exit code 2 on bad input, 1 when a metric has no rows after the release.
+"""
+
+import argparse
+import csv
+import json
+import sys
+
+
+def summarize(rows, date_col, release, metrics, window=4, actual="last"):
+    rows = sorted(rows, key=lambda r: r[date_col])
+    before = [r for r in rows if r[date_col] < release]
+    after = [r for r in rows if r[date_col] >= release]
+    out = {}
+    for m in metrics:
+        pre = [float(r[m]) for r in before if (r.get(m) or "").strip()][-window:]
+        post = [float(r[m]) for r in after if (r.get(m) or "").strip()]
+        if not post:
+            value = None
+        elif actual == "mean":
+            value = sum(post[-window:]) / len(post[-window:])
+        else:
+            value = post[-1]
+        out[m] = {
+            "baseline": round(sum(pre) / len(pre), 3) if pre else None,
+            "actual": round(value, 3) if value is not None else None,
+            "rows_before": len(pre),
+            "rows_after": len(post),
+            "latest": after[-1][date_col] if after else None,
+        }
+    return out
+
+
+def main(argv):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("csv")
+    p.add_argument("--date-col", required=True)
+    p.add_argument("--release", required=True, help="First date the change was live (YYYY-MM-DD)")
+    p.add_argument("--metrics", required=True, help="Comma-separated column names")
+    p.add_argument("--window", type=int, default=4)
+    p.add_argument("--actual", choices=["last", "mean"], default="last")
+    p.add_argument("--json", action="store_true")
+    a = p.parse_args(argv)
+    with open(a.csv, newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    metrics = [m.strip() for m in a.metrics.split(",") if m.strip()]
+    missing = [c for c in [a.date_col, *metrics] if rows and c not in rows[0]]
+    if not rows or missing:
+        print(f"Bad input: no rows, or missing columns {missing}", file=sys.stderr)
+        return 2
+    result = summarize(rows, a.date_col, a.release, metrics, a.window, a.actual)
+    if a.json:
+        print(json.dumps(result, indent=2))
+    else:
+        for m, r in result.items():
+            print(f"{m:28} baseline {r['baseline']!s:>8}  actual {r['actual']!s:>8}  "
+                  f"({r['rows_before']} rows before, {r['rows_after']} after, latest {r['latest']})")
+    return 1 if any(r["actual"] is None for r in result.values()) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

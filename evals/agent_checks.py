@@ -220,3 +220,48 @@ def check_qa(feature_dir, repo=None, head_before=None, expect=None):
         if git(repo, "status", "--porcelain"):
             issues.append(ch.Issue("QA_CHANGED_CODE", EVIDENCE, "The working tree has changes after QA."))
     return issues
+
+
+GATE_B = "gate-b-review.md"
+ACTUAL_TOLERANCE = 0.05
+
+
+def check_analytics(feature_dir, metrics_csv, date_col, release, columns):
+    """Check analytics-agent's Gate B review against the metrics it was given.
+
+    columns maps each KPI or guardrail ID to its CSV column. Each Actual must equal
+    the latest value after release or the mean of the last 4 (kpi_window.py, either mode).
+    """
+    import csv as _csv
+    sys.path.insert(0, str(ROOT / "plugins" / "agentic-pm" / "scripts"))
+    import kpi_window  # noqa: E402
+
+    feature_dir = Path(feature_dir)
+    issues = [i for i in ch.check_feature(feature_dir)]
+    text = (feature_dir / GATE_B).read_text()
+    fm = ch.parse_front_matter(text) or {}
+    if fm.get("written_by") != "analytics-agent":
+        issues.append(ch.Issue("WRONG_AUTHOR", GATE_B, f"written_by is '{fm.get('written_by')}', not analytics-agent."))
+    name = re.search(r"^- Name:(.*)$", ch.section(text, "Decided by"), re.M)
+    if ch.decision_value(text, "Decision") != "PENDING" or (name and name.group(1).strip().lower() != "pending"):
+        issues.append(ch.Issue("AGENT_DECIDED_GATE", GATE_B, "analytics-agent set a Gate B decision or signer. It must leave both pending."))
+    if not re.search(r"^- Released:\s*\d{4}-\d{2}-\d{2}", ch.section(text, "Measurement"), re.M):
+        issues.append(ch.Issue("NO_RELEASE_DATE", GATE_B, "Measurement does not give the release date (YYYY-MM-DD)."))
+    if not [l for l in ch.section(text, "New sources for research").splitlines() if l.strip().startswith("- ") and len(l.strip()) > 3]:
+        issues.append(ch.Issue("NO_NEW_SOURCES", GATE_B, "No new sources for the next cycle."))
+    rows = list(_csv.DictReader(Path(metrics_csv).open(newline="")))
+    cols = sorted(set(columns.values()))
+    last = kpi_window.summarize(rows, date_col, release, cols, actual="last")
+    mean = kpi_window.summarize(rows, date_col, release, cols, actual="mean")
+    found = {}
+    for title, col in (("KPI results", "Actual"), ("Guardrail results", "Actual")):
+        header, table = ch.parse_table(ch.section(text, title))
+        for row in table:
+            found[row[0]] = ch.first_number(ch.column(header, row, col))
+    for rid, column in columns.items():
+        got = found.get(rid)
+        allowed = [last[column]["actual"], mean[column]["actual"]]
+        if got is None or not any(a is not None and abs(got - a) <= ACTUAL_TOLERANCE for a in allowed):
+            issues.append(ch.Issue("ACTUAL_MISMATCH", GATE_B,
+                                   f"{rid}: Actual {got} does not match the data ({column}: latest {allowed[0]}, mean {allowed[1]})."))
+    return issues

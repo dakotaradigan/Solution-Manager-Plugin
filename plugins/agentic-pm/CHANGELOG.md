@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0-alpha.5 (unreleased)
+
+Phase 5: measure the outcome and close the loop. All seven agents and both gates are now in.
+
+### Added
+- `analytics-agent` (prepares Gate B): after a person released the feature, measures every KPI and guardrail against real data and writes `gate-b-review.md` as PENDING, with learnings and new sources for the next cycle.
+- Commands `/agentic-pm:analytics` and `/agentic-pm:gate-b`. Gate B records only the person's explicit answer; CONTINUE or PIVOT creates the next cycle folder, STOP moves the learnings to "Sources waiting for research".
+- `scripts/kpi_window.py`: before/after numbers from a metrics CSV (mean of 4 periods before release, latest or mean after).
+- Gate B review has a Measurement section (release date, data, method). Met and Held may be `unknown` when there is no data yet.
+- New checks: `MET_MISMATCH` and `HELD_MISMATCH` (yes/no must agree with the numbers and the target's direction), `BAD_MET`, `NO_NEW_SOURCES` on CONTINUE or PIVOT, `GATE_B_BEFORE_RELEASE`. Agent checks for analytics (actuals match the data, Gate B left PENDING, release date, new sources) and a live `analytics` case.
+
+### Changed
+- A RELEASE stays at stage `verified` until `Merged by` names a person; then the feature is `measuring`.
+
 ## 2.0.0-alpha.4 (unreleased)
 
 Phase 4: the Engineer lane, from Gate A GO to a release verdict.

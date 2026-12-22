@@ -4,7 +4,7 @@ Agents handle the research and the backlog. Your team decides what to build.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
 
-> **Status: 2.0.0-alpha.2 preview.** Ready: the research and roadmap agents, handoff templates, gates, scoring and checker. The other agents arrive in phases. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
+> **Status: 2.0.0-alpha.3 preview.** Ready: the research, roadmap, prototype and spec & design agents, Gate A, handoff templates, scoring and checker. Development, QA, analytics and Gate B arrive in phases 4 and 5. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
 
 ## How it works
 
@@ -31,12 +31,15 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:status` | Funnel view plus a check of every handoff file. |
 | `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your inputs. |
 | `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. |
+| `/agentic-pm:prototype` | Product Lead: prototype and score options, record the chosen one. |
+| `/agentic-pm:spec` | Architect: write the Product Slice and prepare Gate A. |
+| `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
 | `/agentic-pm:help` | Lanes, agents, gates and commands. |
 
 ## Install
 
 ```bash
-claude plugin marketplace add https://github.com/dakotaradigan/Solution-Manager-Plugin
+claude plugin marketplace add https://github.com/dakotaradigan/Agentic-PM
 claude plugin install agentic-pm@solution-manager-plugin
 claude plugin enable agentic-pm@solution-manager-plugin
 # Restart Claude Code
@@ -50,10 +53,13 @@ Run `/agentic-pm:start`. On first run it creates `product/` in your project with
 
 ```bash
 mkdir try-agentic-pm && cd try-agentic-pm
-cp -r ../Solution-Manager-Plugin/sample-data/research research
+cp -r ../Agentic-PM/sample-data/research research
 # in Claude Code:
 /agentic-pm:research transition-intake research/
 /agentic-pm:roadmap transition-intake
+/agentic-pm:prototype transition-intake
+/agentic-pm:spec transition-intake
+/agentic-pm:gate-a transition-intake
 ```
 
 Compare your output with `evals/expected/transition-intake/`.

@@ -5,8 +5,8 @@ This calls Claude Code for real, so it uses model calls and needs a signed-in
 `claude` CLI. It is not part of CI. Run it before a release or after changing
 an agent:
 
-    python3 evals/run_agent_evals.py            # all agents
-    python3 evals/run_agent_evals.py research   # one agent
+    python3 evals/run_agent_evals.py                      # all agents
+    python3 evals/run_agent_evals.py research prototype   # some agents
 
 Each case copies its inputs into a fresh temp project, runs one command
 non-interactively with this repo's plugin loaded, then grades the handoff file
@@ -28,6 +28,7 @@ import agent_checks as ac  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 SLUG = "transition-intake"
+REFERENCE = ROOT / "evals" / "expected" / SLUG
 TIMEOUT_S = 900
 ALLOWED_TOOLS = "Read,Glob,Grep,Write,Edit,Agent,Bash(python3:*),Bash(mkdir:*),Bash(ls:*)"
 
@@ -46,8 +47,17 @@ CASES = {
     "roadmap": {
         "prompt": f"/agentic-pm:roadmap {SLUG} {NON_INTERACTIVE}",
         "grade": lambda proj: ac.check_roadmap(proj / "product" / "features" / SLUG),
-        # Starts from the reference Evidence Pack, so a research failure does not mask roadmap results.
-        "needs": [("evals/expected/transition-intake/evidence-pack.md", f"product/features/{SLUG}/evidence-pack.md")],
+        "needs": ["evidence-pack.md"],
+    },
+    "prototype": {
+        "prompt": f"/agentic-pm:prototype {SLUG} {NON_INTERACTIVE}",
+        "grade": lambda proj: ac.check_prototype(proj / "product" / "features" / SLUG),
+        "needs": ["evidence-pack.md", "outcome-contract.md"],
+    },
+    "spec": {
+        "prompt": f"/agentic-pm:spec {SLUG} {NON_INTERACTIVE} Do not decide Gate A.",
+        "grade": lambda proj: ac.check_spec(proj / "product" / "features" / SLUG),
+        "needs": ["evidence-pack.md", "outcome-contract.md", "option-assessment.md", "prototypes"],
     },
 }
 
@@ -58,14 +68,21 @@ def run_claude(project, prompt):
 
 
 def setup_project(tmp, needs):
+    """Copy the sample research, plus reference handoffs so each agent starts from a known-good input.
+
+    Starting from references means one agent's failure does not hide the next agent's results.
+    """
     project = Path(tmp) / "project"
     shutil.copytree(ROOT / "sample-data" / "research", project / "research")
-    for src, dst in needs:
-        target = project / dst
-        target.parent.mkdir(parents=True, exist_ok=True)
-        text = (ROOT / src).read_text()
-        # Paths in the reference point at sample-data/research; the temp project uses research/.
-        target.write_text(text.replace("sample-data/research/", "research/"))
+    feature = project / "product" / "features" / SLUG
+    feature.mkdir(parents=True, exist_ok=True)
+    for name in needs:
+        src = REFERENCE / name
+        if src.is_dir():
+            shutil.copytree(src, feature / name)
+        else:
+            # Paths in the reference point at sample-data/research; the temp project uses research/.
+            (feature / name).write_text(src.read_text().replace("sample-data/research/", "research/"))
     return project
 
 

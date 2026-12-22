@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>O-1 Smart intake form (prototype)</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;line-height:1.5}fieldset{margin:1rem 0}label{display:block;margin:.5rem 0}.err{color:#b00020}</style></head>
+<body>
+<h1>New transition request</h1>
+<form id="f">
+  <label>Household name <input name="household" required></label>
+  <fieldset><legend>Account 1</legend>
+    <label>Account type <select name="type" required><option value="">Choose</option><option>Taxable</option><option>IRA</option><option>Trust</option></select></label>
+    <label>Tax ID <input name="taxid" required></label>
+    <label>Custodian file (CSV or PDF) <input type="file" name="file" accept=".csv,.pdf" required></label>
+    <label><input type="checkbox" name="basis"> Cost basis is included in the file</label>
+  </fieldset>
+  <button type="button" onclick="alert('Add another account (prototype only)')">Add account</button>
+  <button type="submit">Submit</button>
+  <p id="msg" class="err" role="alert"></p>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const missing = [...e.target.querySelectorAll('[required]')].filter(el => !el.value).map(el => el.name);
+  document.getElementById('msg').textContent = missing.length
+    ? 'Missing: ' + missing.join(', ')
+    : 'Submitted. Request ID TR-0001. The analyst queue has it now.';
+});
+</script>
+</body>
+</html>

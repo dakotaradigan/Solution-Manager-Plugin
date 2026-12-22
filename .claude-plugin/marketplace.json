@@ -17,7 +17,7 @@
         "name": "Dakota Radigan",
         "url": "https://github.com/dakotaradigan"
       },
-      "homepage": "https://github.com/dakotaradigan/Solution-Manager-Plugin",
+      "homepage": "https://github.com/dakotaradigan/Agentic-PM",
       "tags": [
         "solution-management",
         "user-research",
@@ -30,12 +30,12 @@
     {
       "name": "agentic-pm",
       "description": "Agentic-PM (v2 preview): agentic product management for any domain. Seven agents in three lanes, handoff artifacts, and two human gates. Run /agentic-pm:start to begin.",
-      "version": "2.0.0-alpha.2",
+      "version": "2.0.0-alpha.3",
       "author": {
         "name": "Dakota Radigan",
         "url": "https://github.com/dakotaradigan"
       },
-      "homepage": "https://github.com/dakotaradigan/Solution-Manager-Plugin",
+      "homepage": "https://github.com/dakotaradigan/Agentic-PM",
       "tags": [
         "product-management",
         "agentic",

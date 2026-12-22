@@ -22,4 +22,4 @@ Turns an Evidence Pack into a ranked, scored Outcome Contract.
 
 5. **Show the result.** Print the KPIs, the top 3 backlog rows with scores, the pick and the path. Show the checker result.
 
-6. **Next step.** The prototype agent arrives in phase 3. Until then, offer to fill in the Option Assessment template with the user.
+6. **Next step.** Suggest `/agentic-pm:prototype <slug>`.

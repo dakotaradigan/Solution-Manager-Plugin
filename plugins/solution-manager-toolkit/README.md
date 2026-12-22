@@ -58,7 +58,7 @@ You don't have to follow the chain. Jump to any command directly if you know wha
 ## Install
 
 ```bash
-claude plugin marketplace add https://github.com/dakotaradigan/Solution-Manager-Plugin
+claude plugin marketplace add https://github.com/dakotaradigan/Agentic-PM
 claude plugin install solution-work@solution-manager-plugin
 claude plugin enable solution-work@solution-manager-plugin
 # Restart Claude Code
@@ -107,8 +107,8 @@ Commands still work without team context — you just get more specific outputs 
 The repo includes sample data so you can test without your own files.
 
 ```bash
-git clone https://github.com/dakotaradigan/Solution-Manager-Plugin.git
-cd Solution-Manager-Plugin/sample-data
+git clone https://github.com/dakotaradigan/Agentic-PM.git
+cd Agentic-PM/sample-data
 ```
 
 **Brainstorm a problem** — A forwarded email from an RM about a $50M prospect transitioning into direct indexing, plus a Slack thread debating tax budgets and wash sales.

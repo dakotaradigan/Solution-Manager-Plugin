@@ -15,16 +15,16 @@ python3 evals/run_evals.py
 5. **Break cases.** The runner breaks the golden fixture in one known way per case and expects a specific issue code. The cases cover the gates (code without GO, a gate signed by an agent, Gate B after HOLD), options (unknown or mismatched chosen option, wrong option score), scoring (bands outside 1 to 5, confidence above 1, an empty backlog, cost 0 plus time 0), traceability (unknown KPI or evidence, unverified story, RELEASE with a failed or blank result, missing KPI or guardrail at Gate B) and structure (short rows, missing sections, placeholders).
 
 6. **Stages.** `--stages` derives the right stage and closed flag for each gate outcome (NO-GO, REWORK, HOLD, STOP, next cycle).
-7. **Agent checks.** Hand-written reference outputs for `sample-data/research` (`expected/transition-intake/`) must pass the research and roadmap agent checks, and known breaks must fail them (an input not listed as a source, a missing source path, an unused source, a pick that is not a backlog item, too few items).
+7. **Agent checks.** Hand-written reference outputs for `sample-data/research` (`expected/transition-intake/`, from Evidence Pack to a PENDING Gate A, with prototypes) must pass the research, roadmap, prototype and spec agent checks, and known breaks must fail them. Examples: an input not listed as a source, a pick that is not a backlog item, an option without a prototype or left out of the comparison, an NFR with no measurement, and a spec agent that decided Gate A itself.
 
 ## Live agent runs
 
 ```bash
-python3 evals/run_agent_evals.py            # research and roadmap
-python3 evals/run_agent_evals.py research   # one agent
+python3 evals/run_agent_evals.py                      # research, roadmap, prototype, spec
+python3 evals/run_agent_evals.py research prototype   # some agents
 ```
 
-This runs the real agents through a signed-in `claude` CLI in a temp project with the sample research, then grades the output with the same checks. It uses model calls, so it is not in CI. It exits 2 (skipped) when `claude` is missing or not signed in.
+This runs the real agents through a signed-in `claude` CLI in a temp project with the sample research, then grades the output with the same checks. Each agent starts from the reference handoffs before it, so one failure does not hide the next. It uses model calls, so it is not in CI. It exits 2 (skipped) when `claude` is missing or not signed in.
 
 ## How it grows
 

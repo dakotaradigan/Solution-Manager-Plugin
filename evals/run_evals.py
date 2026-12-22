@@ -21,9 +21,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "plugins" / "agentic-pm" / "scripts"))
+sys.path.insert(0, str(ROOT / "evals"))
 import check_handoffs as ch  # noqa: E402
+import agent_checks as ac  # noqa: E402
 
 GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
+REFERENCE = ROOT / "evals" / "expected" / "transition-intake"
+RESEARCH_INPUTS = ROOT / "sample-data" / "research"
 METRICS = ROOT / "sample-data" / "metrics" / "trial-funnel.csv"
 
 
@@ -47,6 +51,15 @@ def drop_section(file, title):
     def apply(d):
         p = d / file
         p.write_text(re.sub(r"^## " + re.escape(title) + r"\n.*?(?=^## )", "", p.read_text(), flags=re.M | re.S))
+    return apply
+
+
+def edit_all(file, old, new):
+    def apply(d):
+        p = d / file
+        text = p.read_text()
+        assert old in text, f"mutation target not found in {file}: {old!r}"
+        p.write_text(text.replace(old, new))
     return apply
 
 
@@ -93,6 +106,10 @@ POSITIVE_CASES = [
            edit(GATE_B, "- Name: Product Lead (sample)", "- Name: pending"))),
     ("raw numbers beside bands",
      edit(CONTRACT, "| 2 | 1 | 4 | 0.75 | 1.00 |", "| 2 (€20k) | 1 (1 wk) | 4 | 0.75 | 1.00 |")),
+    ("story heading with a colon after the ID",
+     edit(SLICE, "### S-2 Invite a teammate", "### S-2: Invite a teammate")),
+    ("a person named Claude signs Gate A",
+     edit(GATE_A, "- Name: Product Lead (sample)", "- Name: Claude Martin")),
     ("QA HOLD with a failure, before Gate B",
      chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD"),
            edit(QA, "| pass | test_invite_from_checklist |", "| fail | test_invite_from_checklist |"))),
@@ -107,6 +124,8 @@ NEGATIVE_CASES = [
     ("Gate A signed by an agent", edit(GATE_A, "- Name: Product Lead (sample)", "- Name: roadmap-agent"), "GATE_SIGNED_BY_AGENT"),
     ("Gate A file written by an agent", edit(GATE_A, "written_by: human", "written_by: spec-design-agent"), "GATE_SIGNED_BY_AGENT"),
     ("Gate B decided by an agent", edit(GATE_B, "- Name: Product Lead (sample)", "- Name: analytics-agent"), "GATE_SIGNED_BY_AGENT"),
+    ("gate signed as Claude", edit(GATE_A, "- Name: Product Lead (sample)", "- Name: Claude"), "GATE_SIGNED_BY_AGENT"),
+    ("two Decision lines", edit(GATE_A, "Decision: GO", "Decision: GO\n\nDecision: NO-GO"), "DUPLICATE_DECISION"),
     ("gate decision with no signer", edit(GATE_A, "- Name: Product Lead (sample)", "- Name: pending"), "GATE_UNSIGNED"),
     ("Gate B after a QA HOLD", edit(QA, "Verdict: RELEASE", "Verdict: HOLD"), "GATE_B_AFTER_HOLD"),
     ("unknown decision value", edit(GATE_B, "Decision: CONTINUE", "Decision: MAYBE"), "BAD_DECISION"),
@@ -135,6 +154,14 @@ NEGATIVE_CASES = [
     ("story not verified by QA", edit(QA, "| S-2 | Invite sent", "| S-1 | Invite sent"), "STORY_NOT_VERIFIED"),
     ("RELEASE with a failed result",
      edit(QA, "| pass | test_invite_from_checklist |", "| fail | test_invite_from_checklist |"), "RELEASE_WITH_FAILURES"),
+    ("RELEASE with failed tests in Test results",
+     edit(QA, "42 passed, 0 failed", "42 passed, 5 failed"), "RELEASE_WITH_FAILURES"),
+    ("acceptance criterion without a result", drop_lines(QA, r"\| S-1 \| Panel hidden"), "CRITERION_NOT_VERIFIED"),
+    ("story heading without an ID", edit(SLICE, "### S-1 Show the checklist", "### Show the checklist"), "STORY_NO_ID"),
+    ("finding cites unknown source", edit("evidence-pack.md", "Sources: SRC-3. Confidence: high", "Sources: SRC-9. Confidence: high"), "UNKNOWN_SOURCE"),
+    ("finding cites no source", edit("evidence-pack.md", "Sources: SRC-3. Confidence: high", "Confidence: high"), "FINDING_NO_SOURCE"),
+    ("confidence above 0.25 with no evidence", edit(CONTRACT, "| 0.26 | E-3 |", "| 0.26 | none |"), "UNEVIDENCED_CONFIDENCE"),
+    ("file names another feature", edit(SLICE, "feature: onboarding-checklist", "feature: dark-mode"), "FEATURE_MISMATCH"),
     ("RELEASE with a blank result",
      edit(QA, "| pass | test_invite_from_checklist |", "|  | test_invite_from_checklist |"), "RELEASE_WITH_FAILURES"),
     ("KPI not reviewed at Gate B", edit(GATE_B, "| KPI-2 | 38%", "| KPI-3 | 38%"), "KPI_NOT_REVIEWED"),
@@ -146,6 +173,59 @@ NEGATIVE_CASES = [
     ("upstream file missing", remove(OPTIONS), "MISSING_UPSTREAM"),
     ("no front matter", edit("evidence-pack.md", "---\nartifact: evidence-pack", "artifact: evidence-pack"), "MISSING_FRONT_MATTER"),
 ]
+
+
+# (name, mutation, extra folder to create beside it or None, expected stage, expected closed)
+STAGE_CASES = [
+    ("full cycle, Gate B CONTINUE, no next folder", lambda d: None, None, "gate-b", False),
+    ("Gate B CONTINUE with the next cycle folder", lambda d: None, "onboarding-checklist-2", "closed", True),
+    ("Gate B STOP", edit(GATE_B, "Decision: CONTINUE", "Decision: STOP"), None, "closed", True),
+    ("Gate A NO-GO", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: NO-GO")), None, "closed", True),
+    ("Gate A REWORK", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: REWORK")), None, "defined", False),
+    ("Gate A PENDING", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: PENDING")), None, "gate-a", False),
+    ("slice waiting for Gate A", remove(GATE_A, QA, GATE_B), None, "defined", False),
+    ("QA HOLD", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD")), None, "building", False),
+]
+
+
+def run_stage_case(mutate, extra):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / GOLDEN.name
+        shutil.copytree(GOLDEN, work)
+        mutate(work)
+        if extra:
+            (Path(tmp) / extra).mkdir()
+        return {r["feature"]: r for r in ch.stages(tmp)}[GOLDEN.name]
+
+
+def research_check(d):
+    return ac.check_research(d, ROOT, RESEARCH_INPUTS)
+
+
+# Agent checks on the hand-written reference outputs for sample-data/research.
+# (name, mutation, check, expected code or None for "must pass")
+AGENT_CASES = [
+    ("reference Evidence Pack passes research checks", lambda d: None, research_check, None),
+    ("reference Outcome Contract passes roadmap checks", lambda d: None, ac.check_roadmap, None),
+    ("an input file is not a source", drop_lines("evidence-pack.md", r"\| SRC-5 \|"), research_check, "INPUT_NOT_COVERED"),
+    ("a source path does not exist",
+     edit("evidence-pack.md", "interview-notes-rm-a.md", "interview-notes-rm-z.md"), research_check, "SOURCE_PATH_MISSING"),
+    ("a source no finding uses",
+     chain(edit_all("evidence-pack.md", ", SRC-5", ""),
+           edit("evidence-pack.md", "Sources: SRC-5. Confidence: medium.", "Sources: SRC-4. Confidence: medium.")),
+     research_check, "SOURCE_UNUSED"),
+    ("pick is not a backlog item",
+     edit(CONTRACT, "Standard intake form with custodian file ingestion (rank 1).", "A new mobile app."), ac.check_roadmap, "PICK_NOT_IN_BACKLOG"),
+    ("only one backlog item", drop_lines(CONTRACT, r"\| [2345] \| "), ac.check_roadmap, "TOO_FEW_ITEMS"),
+]
+
+
+def run_agent_case(mutate, check):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / REFERENCE.name
+        shutil.copytree(REFERENCE, work)
+        mutate(work)
+        return check(work)
 
 
 def run_case(mutate):
@@ -213,7 +293,27 @@ def main():
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'}  catches: {name} -> {expected}" + ("" if ok else f" (got {sorted(codes)})"))
 
-    total = 3 + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
+    for name, mutate, extra, stage, closed in STAGE_CASES:
+        try:
+            got = run_stage_case(mutate, extra)
+            ok = got["stage"] == stage and got["closed"] == closed
+            detail = f"(got {got['stage']}, closed={got['closed']})"
+        except Exception as exc:
+            ok, detail = False, f"(crash {exc!r})"
+        failures += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  stage: {name} -> {stage}" + ("" if ok else f" {detail}"))
+
+    for name, mutate, check, expected in AGENT_CASES:
+        try:
+            codes = {i.code for i in run_agent_case(mutate, check)}
+        except Exception as exc:
+            codes = {f"CRASH: {exc!r}"}
+        ok = (not codes) if expected is None else (expected in codes)
+        failures += not ok
+        label = name if expected is None else f"{name} -> {expected}"
+        print(f"{'PASS' if ok else 'FAIL'}  agent: {label}" + ("" if ok else f" (got {sorted(codes)})"))
+
+    total = 3 + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

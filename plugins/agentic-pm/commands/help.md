@@ -10,18 +10,20 @@ user-invocable: true
 Load the `operating-rules` skill, then print this guide.
 
 ```
-Agentic-PM 2.0.0-alpha.1
+Agentic-PM 2.0.0-alpha.2
 Agents handle the research and the backlog. Your team decides what to build.
 
 COMMANDS
   /agentic-pm:start    Start here. Finds the next step for each feature.
   /agentic-pm:status   Funnel view plus a check of every handoff file.
+  /agentic-pm:research Product Lead: build a feature's Evidence Pack.
+  /agentic-pm:roadmap  Product Lead: KPIs, scored backlog, Outcome Contract.
   /agentic-pm:help     This guide.
 
 LANES AND AGENTS                          DECIDES               WRITES
   Product Lead
-    research-agent         (phase 2)      Sources               Evidence Pack
-    roadmap-agent          (phase 2)      Priorities            Outcome Contract
+    research-agent         ready          Sources               Evidence Pack
+    roadmap-agent          ready          Priorities            Outcome Contract
     prototype-agent        (phase 3)      Option                Option Assessment
     analytics-agent        (phase 5)      Prepares Gate B       Gate B review (PENDING)
   Architect

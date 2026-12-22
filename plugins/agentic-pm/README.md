@@ -4,7 +4,7 @@ Agents handle the research and the backlog. Your team decides what to build.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
 
-> **Status: 2.0.0-alpha.1 preview.** The handoff templates, gates, scoring and checker are ready. The agents arrive in phases. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
+> **Status: 2.0.0-alpha.2 preview.** Ready: the research and roadmap agents, handoff templates, gates, scoring and checker. The other agents arrive in phases. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
 
 ## How it works
 
@@ -29,6 +29,8 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 |---------|--------------|
 | `/agentic-pm:start` | Start here. Finds the next step for each feature. |
 | `/agentic-pm:status` | Funnel view plus a check of every handoff file. |
+| `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your inputs. |
+| `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. |
 | `/agentic-pm:help` | Lanes, agents, gates and commands. |
 
 ## Install
@@ -43,6 +45,18 @@ claude plugin enable agentic-pm@solution-manager-plugin
 ## Set up for your team
 
 Run `/agentic-pm:start`. On first run it creates `product/` in your project with a funnel file and a team context file. Fill in the lane owners, your north-star KPIs, and (optional) your own scoring bands.
+
+## Try it on sample data
+
+```bash
+mkdir try-agentic-pm && cd try-agentic-pm
+cp -r ../Solution-Manager-Plugin/sample-data/research research
+# in Claude Code:
+/agentic-pm:research transition-intake research/
+/agentic-pm:roadmap transition-intake
+```
+
+Compare your output with `evals/expected/transition-intake/`.
 
 ## Check your handoffs
 

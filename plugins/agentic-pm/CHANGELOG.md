@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.0-alpha.2 (unreleased)
+
+Phase 2: the Product Lead lane's first two agents.
+
+### Added
+- `research-agent` (decides Sources, writes the Evidence Pack) with workers `theme-extractor` and `evidence-gap-check`.
+- `roadmap-agent` (decides Priorities, writes the Outcome Contract) using the scoring skill.
+- Commands `/agentic-pm:research` and `/agentic-pm:roadmap`.
+- Skills ported from v1 and made domain-neutral: `research-synthesis`, `market-sizing`, `win-loss-analysis`, `codebase-discovery`.
+- `check_handoffs.py --stages`: derives each feature's stage, closed flag and next step from the files. `start` and `status` use it and skip closed features.
+- New checks: failed tests with RELEASE, acceptance criteria without results, story headings without an S-n ID, findings with unknown or no sources, confidence above 0.25 without evidence, feature slug mismatch, duplicate decision lines.
+- Agent evals: `evals/agent_checks.py`, reference outputs for `sample-data/research` in `evals/expected/`, and a live runner `evals/run_agent_evals.py` (needs a signed-in `claude`, not in CI).
+
+### Changed
+- Gate signer check flags names ending in `-agent` or exactly "Claude", so a person named Claude can sign.
+- Story IDs are read as `S-n` even with a colon after them.
+- On Gate A REWORK, the old gate file is archived as `gate-a-decision-<n>.md`, never deleted.
+
+
 ## 2.0.0-alpha.1 (unreleased)
 
 First preview of Agentic-PM, the successor to `solution-work` v1.

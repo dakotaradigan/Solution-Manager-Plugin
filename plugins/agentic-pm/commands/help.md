@@ -10,7 +10,7 @@ user-invocable: true
 Load the `operating-rules` skill, then print this guide.
 
 ```
-Agentic-PM 2.0.0-alpha.5
+Agentic-PM 2.0.0
 Agents handle the research and the backlog. Your team decides what to build.
 
 COMMANDS

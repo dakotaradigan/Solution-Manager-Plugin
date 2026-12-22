@@ -124,5 +124,5 @@ flowchart LR
     P2 --> P3["Phase 3 ✓<br/>Prototype,<br/>Spec & design, Gate A"]
     P3 --> P4["Phase 4 ✓<br/>Development +<br/>QA agents"]
     P4 --> P5["Phase 5 ✓<br/>Analytics +<br/>Gate B"]
-    P5 --> P6["Phase 6<br/>Delete v1,<br/>release 2.0.0"]
+    P5 --> P6["Phase 6 ✓<br/>Old plugin removed,<br/>2.0.0 released"]
 ```

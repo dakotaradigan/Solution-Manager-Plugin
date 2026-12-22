@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0-alpha.4 (unreleased)
+
+Phase 4: the Engineer lane, from Gate A GO to a release verdict.
+
+### Added
+- `development-agent` (prepares Merge): builds the slice on a branch with one test per acceptance criterion, opens a draft PR, and writes `delivery-evidence.md` with `Verdict: PENDING`. Never merges or deploys. Works without a repository too, under the feature's `build/` folder.
+- `qa-agent` (prepares Release): reruns the tests itself, verifies every criterion, NFR and guardrail, and gives RELEASE or HOLD. Never changes code.
+- Commands `/agentic-pm:develop` and `/agentic-pm:qa`. Skill `acceptance-tests` (criterion to test to evidence row).
+- `sample-data/intake-app`: a tiny runnable Python app to try the Engineer lane on, plus a reference build in `evals/expected/transition-intake/engineer/`.
+- New checks: `NO_BRANCH`, `MERGED_BY_AGENT`, `MERGED_BEFORE_RELEASE`, `BAD_RESULT`, `RESULT_NOT_VERIFIED`. Agent checks for development (evidence left pending, cited tests exist and pass, default branch untouched) and QA (a verdict, no code changed, nothing merged). Live cases `develop`, `qa` and `qa-hold` (a buggy build QA must hold).
+
+### Changed
+- Delivery evidence has a `PENDING` verdict and `pending` results while QA has not verified. A RELEASE moves the feature to stage `verified`; it reaches `measuring` once a person releases.
+- A HOLD archives the evidence as `delivery-evidence-<n>.md` before the fix.
+
 ## 2.0.0-alpha.3 (unreleased)
 
 Phase 3: from picked feature to an approved slice.

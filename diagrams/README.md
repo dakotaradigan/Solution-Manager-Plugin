@@ -88,10 +88,11 @@ stateDiagram-v2
     gate_a --> defined: REWORK slice
     gate_a --> compared: REWORK option
     gate_a --> closed: NO-GO
-    building --> qa: development-agent opens draft PR, human merges
+    building --> qa: development-agent opens draft PR, Verdict PENDING
     state qa <<choice>>
-    qa --> measuring: RELEASE, every result pass, human releases
+    qa --> verified: RELEASE, every result pass
     qa --> building: HOLD
+    verified --> measuring: human merges and releases
     measuring --> gate_b: analytics-agent writes review, Decision PENDING
     state gate_b <<choice>>
     gate_b --> sensed: CONTINUE or PIVOT, next cycle folder
@@ -121,7 +122,7 @@ flowchart TB
 flowchart LR
     P0["Phase 0-1 ✓<br/>Contracts, gates,<br/>scoring, evals"] --> P2["Phase 2 ✓<br/>Research +<br/>Roadmap agents"]
     P2 --> P3["Phase 3 ✓<br/>Prototype,<br/>Spec & design, Gate A"]
-    P3 --> P4["Phase 4<br/>Development +<br/>QA agents"]
+    P3 --> P4["Phase 4 ✓<br/>Development +<br/>QA agents"]
     P4 --> P5["Phase 5<br/>Analytics +<br/>Gate B"]
     P5 --> P6["Phase 6<br/>Delete v1,<br/>release 2.0.0"]
 ```

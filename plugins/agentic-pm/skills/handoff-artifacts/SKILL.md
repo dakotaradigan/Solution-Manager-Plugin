@@ -16,7 +16,7 @@ Agents never pass work in chat. Each agent reads one handoff file and writes the
 | 3 | `option-assessment.md` | prototype-agent | Product Lead | spec-design-agent |
 | 4 | `product-slice.md` | spec-design-agent | Architect | Gate A, development-agent, qa-agent |
 | 5 | `gate-a-decision.md` | human (Product Lead) | Product Lead | development-agent |
-| 6 | `delivery-evidence.md` | qa-agent | Engineer | analytics-agent |
+| 6 | `delivery-evidence.md` | development-agent (Verdict PENDING), then qa-agent (RELEASE or HOLD) | Engineer | analytics-agent |
 | 7 | `gate-b-review.md` | analytics-agent prepares, human decides | Product Lead | research-agent (next cycle) |
 
 ## Where files go

@@ -30,7 +30,7 @@
     {
       "name": "agentic-pm",
       "description": "Agentic-PM (v2 preview): agentic product management for any domain. Seven agents in three lanes, handoff artifacts, and two human gates. Run /agentic-pm:start to begin.",
-      "version": "2.0.0-alpha.3",
+      "version": "2.0.0-alpha.4",
       "author": {
         "name": "Dakota Radigan",
         "url": "https://github.com/dakotaradigan"

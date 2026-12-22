@@ -39,7 +39,7 @@ CHAIN = [
 
 DECISIONS = {
     "gate-a-decision": ("Decision", {"PENDING", "GO", "NO-GO", "REWORK"}),
-    "delivery-evidence": ("Verdict", {"RELEASE", "HOLD"}),
+    "delivery-evidence": ("Verdict", {"PENDING", "RELEASE", "HOLD"}),
     "gate-b-review": ("Decision", {"PENDING", "CONTINUE", "PIVOT", "STOP"}),
 }
 
@@ -262,6 +262,15 @@ def check_options(docs, issues):
                                 f"Gate A names {sorted(named) or 'no option'}, the Option Assessment chose {chosen}."))
 
 
+def is_agent_name(who):
+    return bool(re.search(r"-agent\b", who, re.I)) or who.strip().lower() in {"claude", "agent", "ai"}
+
+
+def release_field(text, label):
+    match = re.search(r"^- " + label + r":(.*)$", section(text, "Release"), re.M)
+    return match.group(1).strip() if match else ""
+
+
 def check_signatures(docs, issues):
     for name in GATES:
         text = docs.get(name)
@@ -278,7 +287,7 @@ def check_signatures(docs, issues):
         who = match.group(1).strip() if match else ""
         if not who or who.lower() == "pending":
             issues.append(Issue("GATE_UNSIGNED", fname, "A decision is set but 'Decided by' names no person."))
-        elif re.search(r"-agent\b", who, re.I) or who.strip().lower() in {"claude", "agent", "ai"}:
+        elif is_agent_name(who):
             issues.append(Issue("GATE_SIGNED_BY_AGENT", fname, f"Only a person can decide a gate, not '{who}'."))
 
 
@@ -355,14 +364,35 @@ def check_traces(docs, issues):
             elif tested[sid] < criteria:
                 issues.append(Issue("CRITERION_NOT_VERIFIED", "delivery-evidence.md",
                                     f"{sid} has {criteria} acceptance criteria but {tested[sid]} results."))
-        if decision_value(text, "Verdict") == "RELEASE":
+        verdict = decision_value(text, "Verdict")
+        if not release_field(text, "Branch"):
+            issues.append(Issue("NO_BRANCH", "delivery-evidence.md",
+                                "'- Branch:' is empty. Name the branch, or 'n/a: <reason>' when there is no repository."))
+        merged_by = release_field(text, "Merged by")
+        if merged_by and merged_by.lower() != "not merged":
+            if is_agent_name(merged_by):
+                issues.append(Issue("MERGED_BY_AGENT", "delivery-evidence.md",
+                                    f"Only a person merges, not '{merged_by}'."))
+            elif verdict != "RELEASE":
+                issues.append(Issue("MERGED_BEFORE_RELEASE", "delivery-evidence.md",
+                                    f"Merged by '{merged_by}' but the verdict is {verdict}, not RELEASE."))
+        for row in rows:
+            result = (column(header, row, "Result") or "").strip().lower()
+            label = row[0] if row else "?"
+            if result not in ("pass", "fail", "pending"):
+                issues.append(Issue("BAD_RESULT", "delivery-evidence.md",
+                                    f"{label} has result '{result or 'blank'}'. Use pass, fail or pending."))
+            elif result == "pending" and verdict in ("RELEASE", "HOLD"):
+                issues.append(Issue("RESULT_NOT_VERIFIED", "delivery-evidence.md",
+                                    f"Verdict is {verdict} but {label} is still pending."))
+        if verdict == "RELEASE":
             for failed in re.findall(r"(\d+)\s+failed", section(text, "Test results")):
                 if int(failed) > 0:
                     issues.append(Issue("RELEASE_WITH_FAILURES", "delivery-evidence.md",
                                         f"Verdict is RELEASE but Test results report {failed} failed."))
             for row in rows:
                 result = (column(header, row, "Result") or "").strip().lower()
-                if result != "pass":
+                if result == "fail":
                     issues.append(Issue("RELEASE_WITH_FAILURES", "delivery-evidence.md",
                                         f"Verdict is RELEASE but {row[0] if row else '?'} has result '{result or 'blank'}'."))
 
@@ -426,8 +456,9 @@ NEXT_STEP = {
     ("gate-a-decision", "GO"): ("building", "development-agent: code and tests on a branch, draft PR"),
     ("gate-a-decision", "REWORK"): ("defined", "Archive the gate file as gate-a-decision-<n>.md, then rework the slice or option"),
     ("gate-a-decision", "NO-GO"): ("closed", "Closed at Gate A. roadmap-agent can pick the next backlog item"),
-    ("delivery-evidence", "HOLD"): ("building", "development-agent: fix the failed results, then qa-agent re-verifies"),
-    ("delivery-evidence", "RELEASE"): ("measuring", "A person releases, then analytics-agent prepares Gate B"),
+    ("delivery-evidence", "PENDING"): ("building", "qa-agent: verify every acceptance criterion and give the release verdict"),
+    ("delivery-evidence", "HOLD"): ("building", "development-agent: archive as delivery-evidence-<n>.md, fix the failed results, then qa-agent re-verifies"),
+    ("delivery-evidence", "RELEASE"): ("verified", "A person merges and releases, then analytics-agent prepares Gate B"),
     ("gate-b-review", "PENDING"): ("gate-b", "Waiting on the Product Lead (Gate B)"),
     ("gate-b-review", "CONTINUE"): ("gate-b", "Start the next cycle folder"),
     ("gate-b-review", "PIVOT"): ("gate-b", "Start the next cycle folder"),

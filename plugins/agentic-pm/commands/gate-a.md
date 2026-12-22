@@ -35,7 +35,7 @@ The Product Lead's go / no-go on the finished Product Slice. You prepare the dec
    Run the checker. Fix any format issue without changing their decision.
 
 7. **Route.**
-   - **GO:** next is development-agent (phase 4). Until it ships, the Engineer builds from the slice.
+   - **GO:** next is `/agentic-pm:develop <slug>` (Engineer lane).
    - **REWORK:** ask whether the slice or the option needs work, and note it in Conditions. Then rename the file to `gate-a-decision-<n>.md` (the next free number), so the record is kept. Suggest `/agentic-pm:spec <slug>` (slice) or `/agentic-pm:prototype <slug>` (option).
    - **NO-GO:** the feature is closed. Suggest `/agentic-pm:roadmap` to pick the next backlog item.
 

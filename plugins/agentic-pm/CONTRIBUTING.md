@@ -9,8 +9,8 @@ This file is for people and agents working on the plugin source. Claude Code doe
 
 ```
 .claude-plugin/plugin.json
-commands/            start, status, help, research, roadmap, prototype, spec, gate-a (more per phase)
-agents/              research, roadmap, prototype, spec-design agents; workers theme-extractor,
+commands/            start, status, help, research, roadmap, prototype, spec, gate-a, develop, qa
+agents/              research, roadmap, prototype, spec-design, development, qa agents; workers theme-extractor,
                      evidence-gap-check, perspective-reviewer (more per phase)
 skills/
   operating-rules/         lanes, chain, gates, hard rules (load first)

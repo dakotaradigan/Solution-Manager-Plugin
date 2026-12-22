@@ -39,7 +39,7 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 ## Install
 
 ```bash
-claude plugin marketplace add https://github.com/dakotaradigan/Solution-Manager-Plugin
+claude plugin marketplace add https://github.com/dakotaradigan/Agentic-PM
 claude plugin install agentic-pm@solution-manager-plugin
 claude plugin enable agentic-pm@solution-manager-plugin
 # Restart Claude Code
@@ -53,7 +53,7 @@ Run `/agentic-pm:start`. On first run it creates `product/` in your project with
 
 ```bash
 mkdir try-agentic-pm && cd try-agentic-pm
-cp -r ../Solution-Manager-Plugin/sample-data/research research
+cp -r ../Agentic-PM/sample-data/research research
 # in Claude Code:
 /agentic-pm:research transition-intake research/
 /agentic-pm:roadmap transition-intake

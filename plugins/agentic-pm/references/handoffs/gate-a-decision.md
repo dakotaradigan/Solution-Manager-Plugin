@@ -3,23 +3,25 @@ artifact: gate-a-decision
 feature: {{feature-slug}}
 written_by: human
 lane: product-lead
-upstream: [option-assessment.md]
-status: decided
+upstream: [product-slice.md, option-assessment.md]
+status: {{pending | decided}}
 ---
 
 # Gate A decision record: {{feature name}}
 
+The Product Lead approves the finished Product Slice before any code is written. An agent may prepare this file with `Decision: PENDING`, but only a person sets the decision.
+
 ## Decision
 
-Decision: {{GO | NO-GO | REWORK}}
+Decision: {{PENDING | GO | NO-GO | REWORK}}
 
 ## Chosen option
 
-{{O-n and its short name}}
+{{O-n and its short name. Must match "Chosen:" in the Option Assessment.}}
 
 ## Rationale
 
-{{Why. Point to KPIs, evidence and the comparison.}}
+{{Why. Point to KPIs, evidence, the option comparison and the slice.}}
 
 ## Conditions
 
@@ -27,10 +29,11 @@ Decision: {{GO | NO-GO | REWORK}}
 
 ## Decided by
 
-- Name: {{Product Lead name}}
-- Date: {{YYYY-MM-DD}}
+- Name: {{Product Lead name, or "pending"}}
+- Date: {{YYYY-MM-DD, or "pending"}}
 
 ## Handoff
 
-- On GO: spec-design-agent writes the Product Slice, then development-agent builds it.
-- On NO-GO or REWORK: back to prototype-agent or roadmap-agent.
+- On GO: development-agent builds the Product Slice on a branch and opens a draft PR.
+- On REWORK: back to spec-design-agent (slice) or prototype-agent (option). Say which in Conditions.
+- On NO-GO: the feature closes. roadmap-agent picks the next backlog item.

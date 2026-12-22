@@ -21,24 +21,27 @@ from pathlib import Path
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "references" / "handoffs"
 
-# The handoff chain, in pipeline order.
+# The handoff chain, in pipeline order. Gate A approves the finished slice.
 CHAIN = [
     "evidence-pack",
     "outcome-contract",
     "option-assessment",
-    "gate-a-decision",
     "product-slice",
+    "gate-a-decision",
     "delivery-evidence",
     "gate-b-review",
 ]
 
 DECISIONS = {
-    "gate-a-decision": ("Decision", {"GO", "NO-GO", "REWORK"}),
+    "gate-a-decision": ("Decision", {"PENDING", "GO", "NO-GO", "REWORK"}),
     "delivery-evidence": ("Verdict", {"RELEASE", "HOLD"}),
-    "gate-b-review": ("Decision", {"CONTINUE", "PIVOT", "STOP"}),
+    "gate-b-review": ("Decision", {"PENDING", "CONTINUE", "PIVOT", "STOP"}),
 }
 
+GATES = ("gate-a-decision", "gate-b-review")
+
 SCORE_TOLERANCE = 0.01
+BAND_MIN, BAND_MAX = 1, 5
 
 
 @dataclass
@@ -85,18 +88,46 @@ def section(text, title):
     return rest[: nxt.start()] if nxt else rest
 
 
-def table_rows(body):
-    """Return table rows (as lists of cells), skipping header and divider."""
-    rows = []
+def split_cells(line):
+    """Split a table line on pipes that are not escaped as '\\|'."""
+    inner = line.strip()[1:]
+    if inner.endswith("|") and not inner.endswith("\\|"):
+        inner = inner[:-1]
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", inner)]
+
+
+def parse_table(body):
+    """Return (header, rows) for the first table in body. Rows are lists of cells."""
+    header, rows = None, []
     for line in body.splitlines():
-        line = line.strip()
-        if not line.startswith("|"):
+        if not line.strip().startswith("|"):
+            if header is not None:
+                break
             continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if all(re.fullmatch(r":?-+:?", c) for c in cells if c):
+        cells = split_cells(line)
+        if any(cells) and all(re.fullmatch(r":?-+:?", c) for c in cells if c):
             continue
-        rows.append(cells)
-    return rows[1:] if rows else []  # drop header row
+        if header is None:
+            header = cells
+        else:
+            rows.append(cells)
+    return header or [], rows
+
+
+def column(header, row, name):
+    try:
+        i = header.index(name)
+    except ValueError:
+        return None
+    return row[i] if i < len(row) else None
+
+
+def first_number(cell):
+    """Leading number of a cell, so '2 (€20k)' reads as 2. None if absent."""
+    if cell is None:
+        return None
+    match = re.match(r"\s*(-?\d+(?:\.\d+)?)", cell)
+    return float(match.group(1)) if match else None
 
 
 def ids(pattern, text):
@@ -133,6 +164,13 @@ def check_structure(name, text, issues):
         value = decision_value(text, label)
         if value not in allowed:
             issues.append(Issue("BAD_DECISION", fname, f"'{label}:' must be one of {sorted(allowed)}, got {value!r}."))
+    # Every table row must have as many cells as its header.
+    for title in headings(text):
+        header, rows = parse_table(section(text, title))
+        for row in rows:
+            if len(row) < len(header):
+                issues.append(Issue("SHORT_ROW", fname,
+                                    f"A row in '## {title}' has {len(row)} cells, the header has {len(header)}."))
 
 
 def check_upstream(name, text, present, issues):
@@ -142,36 +180,105 @@ def check_upstream(name, text, present, issues):
             issues.append(Issue("MISSING_UPSTREAM", f"{name}.md", f"Upstream file '{up}' does not exist."))
 
 
-def check_scores(text, issues, fname):
-    rows = table_rows(section(text, "Ranked backlog"))
+def check_score_table(text, title, fname, issues, label_col, ranked):
+    """Check bands, confidence and score math in a scoring table. Return the row count."""
+    header, rows = parse_table(section(text, title))
     scores = []
-    for cells in rows:
-        if len(cells) < 8:
-            continue
-        try:
-            cost, ttm, value, conf, score = (float(cells[i]) for i in (3, 4, 5, 6, 7))
-        except ValueError:
-            issues.append(Issue("SCORE_MISMATCH", fname, f"Row '{cells[1]}' has a non-numeric score field."))
+    for row in rows:
+        label = column(header, row, label_col) or "?"
+        cost = first_number(column(header, row, "Cost"))
+        ttm = first_number(column(header, row, "Time to market"))
+        value = first_number(column(header, row, "Value"))
+        conf = first_number(column(header, row, "Confidence"))
+        score = first_number(column(header, row, "Score"))
+        bad = False
+        for crit, band in (("Cost", cost), ("Time to market", ttm), ("Value", value)):
+            if band is None or not BAND_MIN <= band <= BAND_MAX:
+                issues.append(Issue("BAD_BAND", fname, f"'{label}': {crit} must be a band from 1 to 5, got {band}."))
+                bad = True
+        if conf is None or not 0 <= conf <= 1:
+            issues.append(Issue("BAD_CONFIDENCE", fname, f"'{label}': Confidence must be from 0 to 1, got {conf}."))
+            bad = True
+        if score is None:
+            issues.append(Issue("SCORE_MISMATCH", fname, f"'{label}': Score is not a number."))
+            bad = True
+        if bad:
             continue
         expected = value * conf / (cost + ttm)
         if abs(expected - score) > SCORE_TOLERANCE:
-            issues.append(Issue("SCORE_MISMATCH", fname,
-                                f"Row '{cells[1]}': score {score} but formula gives {expected:.2f}."))
+            issues.append(Issue("SCORE_MISMATCH", fname, f"'{label}': score {score} but formula gives {expected:.2f}."))
         scores.append(score)
-    if scores != sorted(scores, reverse=True):
+    if ranked and scores != sorted(scores, reverse=True):
         issues.append(Issue("RANK_ORDER", fname, "Ranked backlog is not sorted by score, highest first."))
+    return len(rows)
+
+
+def check_contract(text, issues):
+    fname = "outcome-contract.md"
+    if not parse_table(section(text, "KPIs"))[1]:
+        issues.append(Issue("NO_KPIS", fname, "The Outcome Contract has no KPIs."))
+    if not parse_table(section(text, "Guardrails"))[1]:
+        issues.append(Issue("NO_GUARDRAILS", fname, "The Outcome Contract has no guardrails."))
+    if check_score_table(text, "Ranked backlog", fname, issues, "Item", ranked=True) == 0:
+        issues.append(Issue("EMPTY_BACKLOG", fname, "The ranked backlog has no items."))
+
+
+def chosen_option(text):
+    match = re.search(r"^Chosen:\s*(O-\d+)", section(text, "Chosen option"), re.M)
+    return match.group(1) if match else None
+
+
+def check_options(docs, issues):
+    fname = "option-assessment.md"
+    text = docs["option-assessment"]
+    options = ids(r"\*\*(O-\d+)\*\*", section(text, "Options"))
+    if not options:
+        issues.append(Issue("NO_OPTIONS", fname, "The Option Assessment lists no options."))
+    check_score_table(text, "Comparison", fname, issues, "Option", ranked=False)
+    chosen = chosen_option(text)
+    if chosen is None or chosen not in options:
+        issues.append(Issue("UNKNOWN_OPTION", fname, f"'Chosen:' names {chosen!r}, which is not a listed option."))
+    gate = docs.get("gate-a-decision")
+    if gate and chosen:
+        named = ids(r"O-\d+", section(gate, "Chosen option"))
+        if named != {chosen}:
+            issues.append(Issue("OPTION_MISMATCH", "gate-a-decision.md",
+                                f"Gate A names {sorted(named) or 'no option'}, the Option Assessment chose {chosen}."))
+
+
+def check_signatures(docs, issues):
+    for name in GATES:
+        text = docs.get(name)
+        if text is None:
+            continue
+        fname = f"{name}.md"
+        fm = parse_front_matter(text) or {}
+        if name == "gate-a-decision" and fm.get("written_by") != "human":
+            issues.append(Issue("GATE_SIGNED_BY_AGENT", fname,
+                                f"Gate A must be written by a human, not '{fm.get('written_by')}'."))
+        if decision_value(text, "Decision") in (None, "PENDING"):
+            continue
+        match = re.search(r"^- Name:(.*)$", section(text, "Decided by"), re.M)
+        who = match.group(1).strip() if match else ""
+        if not who or who.lower() == "pending":
+            issues.append(Issue("GATE_UNSIGNED", fname, "A decision is set but 'Decided by' names no person."))
+        elif re.search(r"agent|claude", who, re.I):
+            issues.append(Issue("GATE_SIGNED_BY_AGENT", fname, f"Only a person can decide a gate, not '{who}'."))
 
 
 def check_traces(docs, issues):
     evidence = ids(r"\*\*(E-\d+)\*\*", section(docs.get("evidence-pack", ""), "Findings"))
-    kpis = {row[0] for row in table_rows(section(docs.get("outcome-contract", ""), "KPIs")) if row}
+    contract = docs.get("outcome-contract", "")
+    kpis = {row[0] for row in parse_table(section(contract, "KPIs"))[1] if row}
+    guardrails = {row[0] for row in parse_table(section(contract, "Guardrails"))[1] if row}
 
     if "outcome-contract" in docs and "evidence-pack" in docs:
-        for cells in table_rows(section(docs["outcome-contract"], "Ranked backlog")):
-            for ref in ids(r"E-\d+", cells[-1] if cells else ""):
+        header, rows = parse_table(section(contract, "Ranked backlog"))
+        for row in rows:
+            for ref in ids(r"E-\d+", column(header, row, "Evidence") or ""):
                 if ref not in evidence:
                     issues.append(Issue("UNKNOWN_EVIDENCE", "outcome-contract.md",
-                                        f"Backlog item '{cells[1]}' cites {ref}, which is not in the Evidence Pack."))
+                                        f"Backlog item '{column(header, row, 'Item')}' cites {ref}, not in the Evidence Pack."))
 
     stories = {}
     if "product-slice" in docs:
@@ -193,28 +300,45 @@ def check_traces(docs, issues):
                     issues.append(Issue("UNKNOWN_EVIDENCE", "product-slice.md", f"{sid} cites {ref}, not in the Evidence Pack."))
             if not re.search(r"- \[[ xX]\] ", chunk):
                 issues.append(Issue("STORY_NO_AC", "product-slice.md", f"{sid} has no acceptance criteria."))
+        if not stories:
+            issues.append(Issue("NO_STORIES", "product-slice.md", "The Product Slice has no stories."))
 
-    if "delivery-evidence" in docs and stories:
-        tested = {row[0] for row in table_rows(section(docs["delivery-evidence"], "Acceptance results")) if row}
+    if "delivery-evidence" in docs:
+        text = docs["delivery-evidence"]
+        header, rows = parse_table(section(text, "Acceptance results"))
+        tested = {row[0] for row in rows if row}
         for sid in sorted(set(stories) - tested):
             issues.append(Issue("STORY_NOT_VERIFIED", "delivery-evidence.md", f"{sid} has no acceptance result."))
+        if decision_value(text, "Verdict") == "RELEASE":
+            for row in rows:
+                result = (column(header, row, "Result") or "").strip().lower()
+                if result != "pass":
+                    issues.append(Issue("RELEASE_WITH_FAILURES", "delivery-evidence.md",
+                                        f"Verdict is RELEASE but {row[0] if row else '?'} has result '{result or 'blank'}'."))
 
-    if "gate-b-review" in docs and kpis:
-        reviewed = {row[0] for row in table_rows(section(docs["gate-b-review"], "KPI results")) if row}
+    if "gate-b-review" in docs:
+        text = docs["gate-b-review"]
+        reviewed = {row[0] for row in parse_table(section(text, "KPI results"))[1] if row}
         for kpi in sorted(kpis - reviewed):
             issues.append(Issue("KPI_NOT_REVIEWED", "gate-b-review.md", f"{kpi} from the Outcome Contract has no result."))
+        held = {row[0] for row in parse_table(section(text, "Guardrail results"))[1] if row}
+        for g in sorted(guardrails - held):
+            issues.append(Issue("GUARDRAIL_NOT_REVIEWED", "gate-b-review.md", f"{g} from the Outcome Contract has no result."))
 
 
 def check_gates(docs, issues):
-    build_started = any(n in docs for n in ("product-slice", "delivery-evidence"))
-    if build_started:
+    if "delivery-evidence" in docs:
         gate = docs.get("gate-a-decision")
         if gate is None:
             issues.append(Issue("GATE_A_MISSING", "gate-a-decision.md",
-                                "A Product Slice exists but there is no Gate A decision record."))
+                                "Delivery evidence exists but there is no Gate A decision record."))
         elif decision_value(gate, "Decision") != "GO":
             issues.append(Issue("GATE_A_NOT_GO", "gate-a-decision.md",
                                 "Build work exists but Gate A did not say GO."))
+    if "gate-b-review" in docs and "delivery-evidence" in docs:
+        if decision_value(docs["delivery-evidence"], "Verdict") != "RELEASE":
+            issues.append(Issue("GATE_B_AFTER_HOLD", "gate-b-review.md",
+                                "A Gate B review exists but QA did not give a RELEASE verdict."))
 
 
 def check_feature(feature_dir):
@@ -231,7 +355,10 @@ def check_feature(feature_dir):
         check_structure(name, text, issues)
         check_upstream(name, text, docs, issues)
     if "outcome-contract" in docs:
-        check_scores(docs["outcome-contract"], issues, "outcome-contract.md")
+        check_contract(docs["outcome-contract"], issues)
+    if "option-assessment" in docs:
+        check_options(docs, issues)
+    check_signatures(docs, issues)
     check_traces(docs, issues)
     check_gates(docs, issues)
     return issues
@@ -250,6 +377,10 @@ def lint_templates():
             issues.append(Issue("WRONG_ARTIFACT", path.name, "Front matter 'artifact' must match the file name."))
         if not headings(text):
             issues.append(Issue("MISSING_SECTION", path.name, "Template has no '## ' sections."))
+        for up in (fm or {}).get("upstream", []) or []:
+            stem = up.removesuffix(".md")
+            if stem not in CHAIN or CHAIN.index(stem) >= CHAIN.index(name):
+                issues.append(Issue("BAD_UPSTREAM", path.name, f"Upstream '{up}' must be an earlier file in the chain."))
     return issues
 
 
@@ -267,7 +398,7 @@ def main(argv):
         print(json.dumps([asdict(i) for i in issues], indent=2))
     elif issues:
         for i in issues:
-            print(f"{i.code:20} {i.file:24} {i.message}")
+            print(f"{i.code:24} {i.file:24} {i.message}")
     else:
         print("OK: no issues found.")
     return 1 if issues else 0

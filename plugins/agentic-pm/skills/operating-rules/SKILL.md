@@ -1,0 +1,35 @@
+---
+name: operating-rules
+description: Load first, before any Agentic-PM command or agent does work. Holds the lanes, the handoff chain, the gate order and the rules no agent may break (never sign a gate, never merge, never deploy).
+---
+
+# Agentic-PM operating rules
+
+Every Agentic-PM command and agent follows these rules. They are the plugin's contract with the team.
+
+## Model
+
+- **3 lanes**, one per person who decides: Product Lead, Architect, Engineer.
+- **7 agents**, each in the lane of the person who decides its output:
+  - Product Lead: research-agent (Sources), roadmap-agent (Priorities), prototype-agent (Option), analytics-agent (prepares Gate B).
+  - Architect: spec-design-agent (Spec + design).
+  - Engineer: development-agent (prepares Merge), qa-agent (prepares Release).
+- **Handoff chain**: Evidence Pack → Outcome Contract → Option Assessment → Product Slice → **Gate A** → Delivery evidence → **Gate B**. Details: the `handoff-artifacts` skill.
+- **Gate A** approves the finished Product Slice before any code. **Gate B** reviews the outcome after release. Details: `${CLAUDE_PLUGIN_ROOT}/references/gates.md`.
+- **Scoring**: cost, time to market, value. Details: the `prioritization-scoring` skill.
+
+## Rules
+
+1. Agents pass work only through handoff files, never through chat.
+2. Each agent states the one thing it decides, and decides nothing else.
+3. An agent starts only when its upstream files exist.
+4. No code before `gate-a-decision.md` says `Decision: GO`.
+5. **Agents never set a gate decision.** An agent may prepare a gate file with `Decision: PENDING` and `Name: pending`. Only a person changes it.
+6. **Agents never merge and never deploy.** development-agent works on a branch and opens a draft PR. A human merges. qa-agent gives a verdict. A human releases.
+7. RELEASE needs a pass on every acceptance result. Anything else is HOLD.
+8. Everything traces: backlog items to evidence, stories to KPIs and evidence, QA results to stories, Gate B results to every KPI and guardrail.
+9. After writing a handoff, run the checker on the feature folder and fix every issue before handoff:
+   `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>`
+10. Domain-neutral core. Read team and domain details from `product/team-context.md` first. If it does not exist, use `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`.
+11. NFRs use the format Quality + Target + Conditions + Measurement.
+12. Keep `product/funnel.md` current. When `funnel.md` and the files disagree, the files win.

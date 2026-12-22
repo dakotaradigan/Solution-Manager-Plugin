@@ -1,11 +1,11 @@
 ---
 name: handoff-artifacts
-description: Use when an Agentic-PM agent reads or writes a handoff file (Evidence Pack, Outcome Contract, Option Assessment, Gate A decision, Product Slice, Delivery evidence, Gate B review). Gives the chain, the file locations and the rules every handoff must meet.
+description: Use when an Agentic-PM agent reads or writes a handoff file (Evidence Pack, Outcome Contract, Option Assessment, Product Slice, Gate A decision, Delivery evidence, Gate B review). Gives the chain, the file locations and the rules every handoff must meet.
 ---
 
 # Handoff artifacts
 
-Agents never pass work in chat. Each agent reads one handoff file and writes the next one. The templates are in `references/handoffs/`.
+Agents never pass work in chat. Each agent reads one handoff file and writes the next one. The templates are in `${CLAUDE_PLUGIN_ROOT}/references/handoffs/`.
 
 ## The chain
 
@@ -13,11 +13,11 @@ Agents never pass work in chat. Each agent reads one handoff file and writes the
 |---|------|-----------|------|---------|
 | 1 | `evidence-pack.md` | research-agent | Product Lead | roadmap-agent |
 | 2 | `outcome-contract.md` | roadmap-agent | Product Lead | prototype-agent, analytics-agent |
-| 3 | `option-assessment.md` | prototype-agent | Product Lead | Gate A, spec-design-agent |
-| 4 | `gate-a-decision.md` | human (Product Lead) | Product Lead | spec-design-agent, development-agent |
-| 5 | `product-slice.md` | spec-design-agent | Architect | development-agent, qa-agent |
+| 3 | `option-assessment.md` | prototype-agent | Product Lead | spec-design-agent |
+| 4 | `product-slice.md` | spec-design-agent | Architect | Gate A, development-agent, qa-agent |
+| 5 | `gate-a-decision.md` | human (Product Lead) | Product Lead | development-agent |
 | 6 | `delivery-evidence.md` | qa-agent | Engineer | analytics-agent |
-| 7 | `gate-b-review.md` | analytics-agent, decided by human | Product Lead | research-agent (next cycle) |
+| 7 | `gate-b-review.md` | analytics-agent prepares, human decides | Product Lead | research-agent (next cycle) |
 
 ## Where files go
 
@@ -34,9 +34,10 @@ product/
 1. Start from the template. Keep every `##` section, even if the content is "None".
 2. Fill every `{{...}}` placeholder.
 3. Use IDs: SRC-n for sources, E-n for findings, KPI-n and G-n for metrics, O-n for options, S-n for stories.
-4. Trace down the chain. Every backlog item cites E-n. Every story cites a KPI-n and an E-n. QA reports on every S-n. Gate B reports on every KPI-n.
-5. An agent only starts when its upstream file exists.
-6. No build work before `gate-a-decision.md` says `Decision: GO`.
-7. After writing a file, run the checker and fix every issue before handoff:
+4. Trace down the chain. Every backlog item cites E-n. The Option Assessment records `Chosen: O-n` before the spec starts. Every story cites a KPI-n and an E-n. QA reports on every S-n. Gate B reports on every KPI-n and G-n.
+5. An agent only starts when its upstream files exist.
+6. No code before `gate-a-decision.md` says `Decision: GO`. Gate files are prepared with `Decision: PENDING`. Only a person sets the decision.
+7. Score bands are 1 to 5 and confidence is 0 to 1. A raw number may follow a band, for example `2 (€20k)`.
+8. After writing a file, run the checker and fix every issue before handoff:
    `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>`
-8. Update `product/funnel.md` with the new stage.
+9. Update `product/funnel.md` with the new stage.

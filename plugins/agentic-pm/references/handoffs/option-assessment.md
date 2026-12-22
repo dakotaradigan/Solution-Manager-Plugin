@@ -25,11 +25,13 @@ status: {{draft | handed-off}}
 |--------|------|----------------|-------|------------|-------|-----------|
 | O-1 | {{1-5}} | {{1-5}} | {{1-5}} | {{0-1}} | {{score}} | {{risk}} |
 
-## Recommendation
+## Chosen option
 
-{{The option we recommend, and why. Name the KPIs it moves.}}
+Chosen: {{O-n}}
+
+{{Why this option. Name the KPIs it moves. If it is not the top score, say why.}}
 
 ## Handoff
 
-- Next agent: spec-design-agent, after Gate A
-- Decision this assessment supports: Gate A (go / no-go / rework)
+- Next agent: spec-design-agent (writes the Product Slice for the chosen option)
+- Decision this assessment records: Option

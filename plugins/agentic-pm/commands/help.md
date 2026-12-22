@@ -7,7 +7,7 @@ user-invocable: true
 
 # Help
 
-Print this guide.
+Load the `operating-rules` skill, then print this guide.
 
 ```
 Agentic-PM 2.0.0-alpha.1
@@ -23,7 +23,7 @@ LANES AND AGENTS                          DECIDES               WRITES
     research-agent         (phase 2)      Sources               Evidence Pack
     roadmap-agent          (phase 2)      Priorities            Outcome Contract
     prototype-agent        (phase 3)      Option                Option Assessment
-    analytics-agent        (phase 5)      Continue/pivot/stop   Gate B review
+    analytics-agent        (phase 5)      Prepares Gate B       Gate B review (PENDING)
   Architect
     spec-design-agent      (phase 3)      Spec + design         Product Slice
   Engineer
@@ -31,8 +31,13 @@ LANES AND AGENTS                          DECIDES               WRITES
     qa-agent               (phase 4)      Release (human)       Delivery evidence
 
 GATES (a human decides)
-  Gate A   after the Option Assessment   GO / NO-GO / REWORK
-  Gate B   after release                 CONTINUE / PIVOT / STOP
+  Gate A   after the Product Slice, before code   GO / NO-GO / REWORK
+  Gate B   after release (needs RELEASE)          CONTINUE / PIVOT / STOP
+  Agents may prepare a gate file with Decision: PENDING. Only a person decides.
+
+FLOW
+  Evidence Pack -> Outcome Contract -> Option Assessment -> Product Slice
+  -> Gate A -> code + Delivery evidence -> Gate B -> next cycle
 
 SCORING
   Score = Value x Confidence / (Cost + Time to market)

@@ -26,11 +26,13 @@ status: handed-off
 | O-1 | 2 | 1 | 4 | 0.75 | 1.00 | Panel feels cluttered on small screens |
 | O-2 | 1 | 1 | 2 | 0.5 | 0.50 | Users skip it |
 
-## Recommendation
+## Chosen option
 
-O-1, the side-panel checklist. It moves KPI-2 directly and, through it, KPI-1.
+Chosen: O-1
+
+The side-panel checklist. It has the top score and moves KPI-2 directly and, through it, KPI-1.
 
 ## Handoff
 
-- Next agent: spec-design-agent, after Gate A
-- Decision this assessment supports: Gate A (go / no-go / rework)
+- Next agent: spec-design-agent (writes the Product Slice for the chosen option)
+- Decision this assessment records: Option

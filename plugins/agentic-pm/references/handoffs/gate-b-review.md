@@ -4,10 +4,12 @@ feature: {{feature-slug}}
 written_by: analytics-agent
 lane: product-lead
 upstream: [delivery-evidence.md, outcome-contract.md]
-status: decided
+status: {{pending | decided}}
 ---
 
 # Gate B outcome review: {{feature name}}
+
+analytics-agent writes the results and leaves `Decision: PENDING`. Only the Product Lead sets the decision.
 
 ## KPI results
 
@@ -23,7 +25,7 @@ status: decided
 
 ## Decision
 
-Decision: {{CONTINUE | PIVOT | STOP}}
+Decision: {{PENDING | CONTINUE | PIVOT | STOP}}
 
 ## Learnings
 
@@ -35,5 +37,10 @@ Decision: {{CONTINUE | PIVOT | STOP}}
 
 ## Decided by
 
-- Name: {{Product Lead name}}
-- Date: {{YYYY-MM-DD}}
+- Name: {{Product Lead name, or "pending"}}
+- Date: {{YYYY-MM-DD, or "pending"}}
+
+## Handoff
+
+- On CONTINUE or PIVOT: start the next cycle in `product/features/<feature-slug>-<n>/`. Its Evidence Pack lists this review as a product-metrics source.
+- On STOP: the feature closes. The learnings go to "Sources waiting for research" in `product/funnel.md`.

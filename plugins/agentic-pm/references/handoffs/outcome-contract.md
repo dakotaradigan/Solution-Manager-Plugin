@@ -29,7 +29,7 @@ Metrics that must not get worse.
 
 ## Ranked backlog
 
-Scored with the `prioritization-scoring` skill. Score = Value x Confidence / (Cost + Time to market). Cost, Time to market and Value are bands from 1 to 5. Confidence is from 0 to 1.
+Scored with the `prioritization-scoring` skill. Score = Value x Confidence / (Cost + Time to market). Cost, Time to market and Value are bands from 1 to 5. Confidence is from 0 to 1. You may add the raw number after a band, for example `2 (€20k)`.
 
 | Rank | Item | Type | Cost | Time to market | Value | Confidence | Score | Evidence |
 |------|------|------|------|----------------|-------|------------|-------|----------|

@@ -3,7 +3,7 @@ artifact: delivery-evidence
 feature: {{feature-slug}}
 written_by: qa-agent
 lane: engineer
-upstream: [product-slice.md]
+upstream: [product-slice.md, gate-a-decision.md]
 status: {{draft | handed-off}}
 ---
 
@@ -33,7 +33,9 @@ status: {{draft | handed-off}}
 
 Verdict: {{RELEASE | HOLD}}
 
+RELEASE needs a pass on every acceptance result.
+
 ## Handoff
 
-- Next agent: analytics-agent
-- Decision this evidence supports: Release, then Gate B
+- On RELEASE (every result is pass): a human releases, then analytics-agent measures.
+- On HOLD: back to development-agent with the failed results and known issues.

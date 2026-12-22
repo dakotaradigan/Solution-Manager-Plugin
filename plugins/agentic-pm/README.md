@@ -2,7 +2,7 @@
 
 Agents handle the research and the backlog. Your team decides what to build.
 
-Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files, and two human gates control what gets built and what continues.
+Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
 
 > **Status: 2.0.0-alpha.1 preview.** The handoff templates, gates, scoring and checker are ready. The agents arrive in phases. See the [rollout plan](../../diagrams/README.md#5-rollout-plan).
 
@@ -12,9 +12,9 @@ Agentic-PM is a Claude Code plugin for agentic product management in any domain.
 flowchart LR
     R["Research agent"] -- "Evidence Pack" --> RM["Roadmap agent"]
     RM -- "Outcome Contract" --> P["Prototype agent"]
-    P -- "Option Assessment" --> GA{{"Gate A"}}
-    GA -- "GO" --> S["Spec & design agent"]
-    S -- "Product Slice" --> D["Development agent"]
+    P -- "Option Assessment" --> S["Spec & design agent"]
+    S -- "Product Slice" --> GA{{"Gate A"}}
+    GA -- "GO" --> D["Development agent"]
     D -- "Code, tests, draft PR" --> Q["QA agent"]
     Q -- "Delivery evidence" --> A["Analytics agent"]
     A --> GB{{"Gate B"}}

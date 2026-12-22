@@ -38,3 +38,8 @@ Decision: CONTINUE
 
 - Name: Product Lead (sample)
 - Date: 2027-03-31
+
+## Handoff
+
+- On CONTINUE or PIVOT: start the next cycle in `product/features/onboarding-checklist-2/`. Its Evidence Pack lists this review as a product-metrics source.
+- On STOP: the feature closes. The learnings go to "Sources waiting for research" in `product/funnel.md`.

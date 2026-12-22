@@ -3,7 +3,7 @@ artifact: delivery-evidence
 feature: onboarding-checklist
 written_by: qa-agent
 lane: engineer
-upstream: [product-slice.md]
+upstream: [product-slice.md, gate-a-decision.md]
 status: handed-off
 ---
 
@@ -37,5 +37,5 @@ Verdict: RELEASE
 
 ## Handoff
 
-- Next agent: analytics-agent
-- Decision this evidence supports: Release, then Gate B
+- On RELEASE (every result is pass): a human releases, then analytics-agent measures.
+- On HOLD: back to development-agent with the failed results and known issues.

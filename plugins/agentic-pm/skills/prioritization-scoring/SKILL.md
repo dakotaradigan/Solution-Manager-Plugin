@@ -33,7 +33,7 @@ Round to 2 decimals. Sort highest first. The eval checker (`scripts/check_handof
 
 ## Units
 
-Bands keep teams of any domain comparable. Record the raw numbers beside the band when you have them (for example "€40k" or "3 wk"). A team can set its own band edges in `references/team-context.md` under "Scoring bands". If it has none, use the defaults: Cost in € and Time to market in weeks.
+Bands keep teams of any domain comparable. Write the raw number after the band when you have it, for example `3 (€40k)` or `2 (3 wk)`. The checker reads the leading band number. A team can set its own band edges under "Scoring bands" in its team context. Read `product/team-context.md` first. If it does not exist or has no filled-in bands, read `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`. If neither has bands, use the defaults below: Cost in € and Time to market in weeks.
 
 | Band | Cost (default) | Time to market (default) |
 |------|----------------|--------------------------|

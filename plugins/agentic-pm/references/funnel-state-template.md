@@ -2,7 +2,9 @@
 
 Copy to `product/funnel.md` in your project. Every agent updates its row when it writes a handoff.
 
-Stages, in order: `sensed`, `framed`, `compared`, `gate-a`, `defined`, `building`, `verified`, `measuring`, `gate-b`, `closed`.
+Stages, in order: `sensed`, `framed`, `compared`, `defined`, `gate-a`, `building`, `verified`, `measuring`, `gate-b`, `closed`.
+
+A second cycle after Gate B (CONTINUE or PIVOT) is a new row with its own folder, `<feature-slug>-2`. Close the old row.
 
 | Feature | Stage | Last handoff | Gate A | Gate B | Next step | Updated |
 |---------|-------|--------------|--------|--------|-----------|---------|

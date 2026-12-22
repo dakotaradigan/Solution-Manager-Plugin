@@ -6,9 +6,9 @@
 flowchart LR
     R["Research"] -- "Evidence Pack" --> RM["Roadmap"]
     RM -- "Outcome Contract" --> P["Prototype"]
-    P -- "Option Assessment" --> GA{{"Gate A"}}
-    GA -- "GO" --> S["Spec & design"]
-    S -- "Product Slice" --> D["Development"]
+    P -- "Option Assessment" --> S["Spec & design"]
+    S -- "Product Slice" --> GA{{"Gate A"}}
+    GA -- "GO" --> D["Development"]
     D -- "Code, tests" --> Q["QA"]
     Q -- "Delivery evidence" --> A["Analytics"]
     A --> GB{{"Gate B"}}

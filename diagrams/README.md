@@ -13,7 +13,7 @@ flowchart LR
         R["Research agent<br/><i>decides: Sources</i>"]
         RM["Roadmap agent<br/><i>decides: Priorities</i>"]
         P["Prototype agent<br/><i>decides: Option</i>"]
-        A["Analytics agent<br/><i>decides: Continue / pivot / stop</i>"]
+        A["Analytics agent<br/><i>prepares: Outcome review</i>"]
     end
     subgraph AR["Architect lane: architecture and specifications"]
         S["Spec & design agent<br/><i>decides: Spec + design</i>"]
@@ -25,12 +25,12 @@ flowchart LR
 
     R -- "Evidence Pack" --> RM
     RM -- "Outcome Contract" --> P
-    P -- "Option Assessment" --> GA{{"Gate A<br/>Product Lead says go"}}
-    GA -- "GO" --> S
-    S -- "Product Slice" --> D
+    P -- "Option Assessment" --> S
+    S -- "Product Slice" --> GA{{"Gate A<br/>Product Lead says go"}}
+    GA -- "GO" --> D
     D -- "Code, tests, draft PR" --> Q
     Q -- "Delivery evidence" --> A
-    A --> GB{{"Gate B<br/>Outcome review"}}
+    A --> GB{{"Gate B<br/>Outcome review<br/>Product Lead decides"}}
     GB -. "metrics become the next source" .-> R
 ```
 
@@ -80,32 +80,37 @@ Scoring that shrinks the funnel:
 stateDiagram-v2
     [*] --> sensed: research-agent writes Evidence Pack
     sensed --> framed: roadmap-agent writes Outcome Contract
-    framed --> compared: prototype-agent writes Option Assessment
-    compared --> gate_a
+    framed --> compared: prototype-agent writes Option Assessment (Chosen O-n)
+    compared --> defined: spec-design-agent writes Product Slice
+    defined --> gate_a: Decision PENDING
     state gate_a <<choice>>
-    gate_a --> defined: GO
-    gate_a --> framed: REWORK
+    gate_a --> building: GO
+    gate_a --> defined: REWORK slice
+    gate_a --> compared: REWORK option
     gate_a --> closed: NO-GO
-    defined --> building: spec-design-agent writes Product Slice
-    building --> verified: human merges, qa-agent writes Delivery evidence
-    verified --> measuring: human releases
-    measuring --> gate_b
+    building --> qa: development-agent opens draft PR, human merges
+    state qa <<choice>>
+    qa --> measuring: RELEASE, every result pass, human releases
+    qa --> building: HOLD
+    measuring --> gate_b: analytics-agent writes review, Decision PENDING
     state gate_b <<choice>>
-    gate_b --> sensed: CONTINUE or PIVOT, learnings feed research
+    gate_b --> sensed: CONTINUE or PIVOT, next cycle folder
     gate_b --> closed: STOP
     closed --> [*]
 ```
+
+Only a person moves a gate out of PENDING. Agents never merge or deploy.
 
 ## 4. Traceability: what the checker enforces
 
 ```mermaid
 flowchart TB
-    E["Evidence Pack<br/>E-1, E-2 ..."] --> OC["Outcome Contract<br/>KPI-1 ... and backlog items citing E-n"]
-    OC --> OA["Option Assessment<br/>O-1, O-2 ..."]
-    OA --> GA["Gate A decision<br/>Decision: GO"]
-    GA --> PS["Product Slice<br/>S-n traces to KPI-n and E-n"]
-    PS --> DE["Delivery evidence<br/>a result for every S-n"]
-    DE --> GB["Gate B review<br/>a result for every KPI-n"]
+    E["Evidence Pack<br/>E-1, E-2 ..."] --> OC["Outcome Contract<br/>KPI-n, G-n, scored backlog citing E-n"]
+    OC --> OA["Option Assessment<br/>O-n scored, Chosen: O-n"]
+    OA --> PS["Product Slice<br/>S-n traces to KPI-n and E-n"]
+    PS --> GA["Gate A decision<br/>same O-n, signed by a person, GO"]
+    GA --> DE["Delivery evidence<br/>a result for every S-n, RELEASE only if all pass"]
+    DE --> GB["Gate B review<br/>a result for every KPI-n and G-n, signed by a person"]
 ```
 
 `plugins/agentic-pm/scripts/check_handoffs.py` checks these links. `evals/run_evals.py` proves it catches each kind of break.
@@ -115,7 +120,7 @@ flowchart TB
 ```mermaid
 flowchart LR
     P0["Phase 0-1<br/>Contracts, gates,<br/>scoring, evals"] --> P2["Phase 2<br/>Research +<br/>Roadmap agents"]
-    P2 --> P3["Phase 3<br/>Prototype, Gate A,<br/>Spec & design"]
+    P2 --> P3["Phase 3<br/>Prototype,<br/>Spec & design, Gate A"]
     P3 --> P4["Phase 4<br/>Development +<br/>QA agents"]
     P4 --> P5["Phase 5<br/>Analytics +<br/>Gate B"]
     P5 --> P6["Phase 6<br/>Delete v1,<br/>release 2.0.0"]

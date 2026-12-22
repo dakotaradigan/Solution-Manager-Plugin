@@ -11,17 +11,19 @@ A view of the whole funnel, plus a health check on every handoff.
 
 ## Steps
 
-1. **Read** `product/funnel.md` and list the folders in `product/features/`.
+1. **Load the rules.** Load the `operating-rules` skill.
 
-2. **Check each feature.** Run:
+2. **Read** `product/funnel.md` and list the folders in `product/features/`.
+
+3. **Check each feature.** Run:
    ```
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>
    ```
-   The checker finds missing sections, unfilled placeholders, stories that do not trace to a KPI or evidence, score math errors, and build work without a Gate A GO.
+   The checker finds missing sections, unfilled placeholders, broken traces, bad bands and score math, gates signed by an agent, RELEASE with failed results, and build work without a Gate A GO.
 
-3. **Reconcile.** If `funnel.md` disagrees with the files on disk, the files win. Update `funnel.md` and say what changed.
+4. **Reconcile.** If `funnel.md` disagrees with the files on disk, the files win. Update `funnel.md` and say what changed.
 
-4. **Report** in this shape:
+5. **Report** in this shape:
 
    ```
    FUNNEL
@@ -34,4 +36,4 @@ A view of the whole funnel, plus a health check on every handoff.
    - <feature>: Gate A / Gate B / Merge / Release
    ```
 
-5. **Suggest one next step**, the one closest to a gate.
+6. **Suggest one next step**, the one closest to a gate.

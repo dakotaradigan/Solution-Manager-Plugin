@@ -3,7 +3,7 @@ artifact: product-slice
 feature: {{feature-slug}}
 written_by: spec-design-agent
 lane: architect
-upstream: [gate-a-decision.md, option-assessment.md, outcome-contract.md]
+upstream: [option-assessment.md, outcome-contract.md]
 status: {{draft | handed-off}}
 ---
 
@@ -40,5 +40,5 @@ Format: Quality + Target + Conditions + Measurement.
 
 ## Handoff
 
-- Next agent: development-agent
-- Decision this slice supports: Merge
+- Next step: Gate A. The Product Lead approves this slice before any code.
+- After GO: development-agent builds it.

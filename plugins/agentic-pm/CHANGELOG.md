@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.1 (2026-12-22)
+
+### Fixed
+- The seven lane agents can now load skills. In 2.0.0 their tool lists left out the `Skill` tool, so no agent could load a skill, not even `operating-rules`. The skills an agent always needs are now in its context from the start. It loads the others when it needs them.
+- research-agent now uses `win-loss-analysis` and `codebase-discovery` when a source calls for them. Before, no agent named `win-loss-analysis`.
+
+### Added
+- A rule that agents never run an `/agentic-pm:` command. Only a person starts one.
+- Evals that fail if an agent cannot reach a skill it names, and `evals/run_skill_evals.py`, which checks this in the real Claude Code without a sign-in.
+
 ## 2.0.0 (2026-12-22)
 
 First stable release. The repository is now Agentic-PM only.

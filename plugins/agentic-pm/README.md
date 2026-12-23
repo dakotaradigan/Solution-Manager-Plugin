@@ -4,7 +4,7 @@ Agents handle the research and the backlog. Your team decides what to build.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
 
-> **Version 2.0.0.** All seven agents and both gates, with handoff templates, scoring and the checker. See the [changelog](CHANGELOG.md).
+> **Version 2.0.1.** All seven agents and both gates, with handoff templates, scoring and the checker. See the [changelog](CHANGELOG.md).
 
 ## How it works
 

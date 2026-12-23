@@ -35,7 +35,11 @@ scripts/check_handoffs.py  handoff checker (stdlib Python)
 
 Run `python3 evals/run_evals.py` from the repository root before every PR. CI runs it too. When you change a rule, add an eval case that proves the checker enforces it.
 
-After changing an agent, run `python3 evals/run_agent_evals.py` with a signed-in `claude`. It runs the agents live on `sample-data/research` and grades their output. It uses model calls, so it is not in CI.
+After changing an agent or a skill, run `python3 evals/run_skill_evals.py`. It starts each agent in the real Claude Code with a fake model and checks that its skills arrive. It needs the `claude` CLI, but no sign-in.
+
+An agent that uses a skill needs `Skill` in its `tools:` line. List the skills it always needs under `skills:`, so that they are in its context from the start. Name the others in its instructions.
+
+After changing an agent, also run `python3 evals/run_agent_evals.py` with a signed-in `claude`. It runs the agents live on `sample-data/research` and grades their output. It uses model calls, so it is not in CI.
 
 ## Versioning
 

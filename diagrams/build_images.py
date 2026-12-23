@@ -178,7 +178,7 @@ def timeline(theme):
 # lane, name, command, what happens, skills always loaded, skills loaded when needed, output
 STEPS = [
     ("lead", "Research", "research", "Reads your inputs and finds the evidence.",
-     ["research-synthesis"], [], "Evidence Pack"),
+     ["research-synthesis"], ["win-loss-analysis", "codebase-discovery"], "Evidence Pack"),
     ("lead", "Roadmap", "roadmap", "Proposes KPIs and scores the backlog.",
      ["prioritization-scoring"], ["market-sizing"], "Outcome Contract"),
     ("lead", "Prototype", "prototype", "Tries 2 to 4 options. You confirm the choice.",

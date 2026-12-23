@@ -17,6 +17,17 @@ python3 evals/run_evals.py
 6. **Stages.** `--stages` derives the right stage and closed flag for each gate outcome (NO-GO, REWORK, HOLD, STOP, next cycle).
 7. **Agent checks.** Hand-written reference outputs for `sample-data/research` (`expected/transition-intake/`, from Evidence Pack to a PENDING Gate A, with prototypes) must pass the research, roadmap, prototype and spec agent checks, and known breaks must fail them. Examples: an input not listed as a source, a pick that is not a backlog item, an option without a prototype or left out of the comparison, an NFR with no measurement, and a spec agent that decided Gate A itself. For the Engineer lane, `expected/transition-intake/engineer/` holds a Gate A GO, the development handoff (PENDING), the QA handoff (RELEASE) and a reference build of `sample-data/intake-app` whose tests the runner executes. Breaks include a developer who gave a result, a cited test that does not exist, failing tests, and a QA verdict left PENDING. For analytics, the golden Gate B review (set to PENDING) must match `sample-data/metrics/trial-funnel.csv`; breaks include an actual not in the data, a decided gate, no release date and no new sources.
 
+8. **Agent skills.** Every agent can load each skill it names, every skill is used by an agent, and the README picture shows the same skills. Breaks include an agent without the `Skill` tool, an unknown skill and an old picture.
+
+## Skill checks in the real Claude Code
+
+```bash
+python3 evals/run_skill_evals.py              # every lane agent
+python3 evals/run_skill_evals.py qa-agent     # some agents
+```
+
+This starts each agent in the installed `claude` CLI, with a small fake model on your computer. It checks that the skills arrive in the agent's context and that the agent can load the others. It needs no sign-in and makes no model calls. It exits 2 (skipped) when `claude` is missing.
+
 ## Live agent runs
 
 ```bash

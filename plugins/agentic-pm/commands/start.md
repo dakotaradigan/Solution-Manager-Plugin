@@ -51,6 +51,6 @@ The single entry point. It finds where each feature is in the funnel and routes 
 
 6. **Run the next step** when the user picks one. If its agent is not in this version yet, say so plainly, and offer to fill in the handoff template with the user so the chain keeps moving. Never set a gate decision yourself.
 
-## Agent availability in this version (2.0.0)
+## Agent availability in this version (2.0.1)
 
 Ready: research-agent (`/agentic-pm:research`), roadmap-agent (`/agentic-pm:roadmap`), prototype-agent (`/agentic-pm:prototype`), spec-design-agent (`/agentic-pm:spec`), Gate A (`/agentic-pm:gate-a`), development-agent (`/agentic-pm:develop`), qa-agent (`/agentic-pm:qa`), analytics-agent (`/agentic-pm:analytics`) and Gate B (`/agentic-pm:gate-b`), plus the handoff templates, scoring and checker. All seven agents are in this version.

@@ -7,6 +7,7 @@
    raw numbers beside bands): each must still pass.
 4. Break the golden fixture in known ways: each break must be caught with the
    expected issue code. This proves the checker catches what it claims to.
+5. Check that every agent can load the skills it names, and break that too.
 
 Usage: python3 evals/run_evals.py
 Exit code is 0 when every case behaves as expected.
@@ -24,7 +25,9 @@ sys.path.insert(0, str(ROOT / "plugins" / "agentic-pm" / "scripts"))
 sys.path.insert(0, str(ROOT / "evals"))
 import check_handoffs as ch  # noqa: E402
 import agent_checks as ac  # noqa: E402
+import skill_checks as sc  # noqa: E402
 
+PLUGIN = ROOT / "plugins" / "agentic-pm"
 GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
 REFERENCE = ROOT / "evals" / "expected" / "transition-intake"
 RESEARCH_INPUTS = ROOT / "sample-data" / "research"
@@ -325,6 +328,21 @@ AGENT_CASES = [
 ]
 
 
+def skills_check(d):
+    return sc.check_agent_skills(d) + sc.check_picture(d)
+
+
+# The plugin's own agent files. (name, mutation, expected code or None for "must pass")
+SKILL_CASES = [
+    ("every agent can load the skills it names", lambda d: None, None),
+    ("an agent without the Skill tool", edit("agents/qa-agent.md", ", Skill\n", "\n"), "SKILL_TOOL_MISSING"),
+    ("an agent that preloads an unknown skill", edit("agents/qa-agent.md", "  - nfr-definition", "  - nfr-definitions"), "UNKNOWN_SKILL"),
+    ("an agent told that a skill is loaded when it is not", edit("agents/qa-agent.md", "  - nfr-definition\n", ""), "SKILL_NOT_PRELOADED"),
+    ("a skill that no agent uses", edit("agents/research-agent.md", "`win-loss-analysis`", "win/loss"), "SKILL_UNUSED"),
+    ("a README picture with old skills", edit("agents/analytics-agent.md", "  - handoff-artifacts\n", "  - handoff-artifacts\n  - market-sizing\n"), "PICTURE_OUTDATED"),
+]
+
+
 def run_agent_case(mutate, check, base=REFERENCE):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / base.name
@@ -418,7 +436,16 @@ def main():
         label = name if expected is None else f"{name} -> {expected}"
         print(f"{'PASS' if ok else 'FAIL'}  agent: {label}" + ("" if ok else f" (got {sorted(codes)})"))
 
-    total = 3 + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
+    for name, mutate, expected in SKILL_CASES:
+        issues = run_agent_case(mutate, skills_check, PLUGIN)
+        codes = {i.code for i in issues}
+        ok = (not codes) if expected is None else (expected in codes)
+        failures += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  skills: {name}" + (f" -> {expected}" if expected else ""))
+        for i in issues if not ok else []:
+            print(f"      {i.code} {i.file}: {i.message}")
+
+    total = 3 + len(SKILL_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

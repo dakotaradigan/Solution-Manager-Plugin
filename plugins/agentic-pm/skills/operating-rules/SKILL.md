@@ -33,3 +33,4 @@ Every Agentic-PM command and agent follows these rules. They are the plugin's co
 10. Domain-neutral core. Read team and domain details from `product/team-context.md` first. If it does not exist, use `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`.
 11. NFRs use the format Quality + Target + Conditions + Measurement.
 12. Keep `product/funnel.md` current. When `funnel.md` and the files disagree, the files win.
+13. Agents use the Skill tool only to load knowledge. An agent never runs an `/agentic-pm:` command. Only a person, or the main session when the person asks, runs one.

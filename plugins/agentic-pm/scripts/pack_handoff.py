@@ -5,7 +5,7 @@
 
 It checks that Gate B said HAND-OFF and that the branch still is the commit that QA
 verified. Then it writes handoff/<feature-slug>.bundle, one file that holds the branch
-for another computer, and prints the commits, the size and the commands for the engineer.
+for another computer, and prints the commits, the size, the company skills and the commands for the engineer.
 Exit code 1 means that the branch is not ready to hand over.
 """
 
@@ -51,10 +51,11 @@ def pack(feature, repo, base=None):
     if state["last_file"] != "gate-b-decision" or state["decision"] != "HAND-OFF":
         raise NotReady(f"Gate B has not said HAND-OFF, or the handoff exists. Next: {state['next_step']}")
     evidence = ch.read(feature / "delivery-evidence.md")
+    skills = ch.company_skills(evidence)
     branch, commit = (ch.field(evidence, "Build", label).strip("`") for label in ("Branch", "Commit"))
     if branch.lower().startswith("n/a"):
         return {"repository": branch, "branch": branch, "commit": commit, "base": "n/a: no repository", "bundle": "n/a: no repository",
-                "take": f"Take the files in {feature / 'build'}", "commits": [], "size": "", "warnings": []}
+                "take": f"Take the files in {feature / 'build'}", "commits": [], "size": "", "skills": skills, "warnings": []}
     if repo is None:
         raise NotReady("The build is on a branch. Name its repository.")
 
@@ -92,7 +93,7 @@ def pack(feature, repo, base=None):
         "take": f"git fetch {bundle.name} {branch}:{branch}",
         "push": f"git push -u origin {branch}",
         "open": f'gh pr create --base {target} --head {branch} --title "<title>" --body-file {pr_text}',
-        "commits": commits, "size": git(repo, "diff", "--shortstat", start, branch), "warnings": warnings,
+        "commits": commits, "size": git(repo, "diff", "--shortstat", start, branch), "skills": skills, "warnings": warnings,
     }
 
 

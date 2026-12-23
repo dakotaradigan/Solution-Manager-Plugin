@@ -43,6 +43,8 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 
 You confirm the KPIs, the option and both gates. At the end, your engineers get a finished branch with tests and the text for the PR. Stop at any time: `/agentic-pm:start` finds your place again from the files.
 
+Does your company have its own Claude skills or plugins, or data in Datadog, Jira or Notion? `/agentic-pm:setup` lets the agents [use them](plugins/agentic-pm/README.md#use-your-companys-skills-plugins-and-data).
+
 No notes yet? [Try it on sample data](plugins/agentic-pm/README.md#try-it-on-sample-data).
 
 ## Update
@@ -81,7 +83,7 @@ Each step has one command. The command starts an agent, and the agent loads the 
 | [`plugins/agentic-pm/`](plugins/agentic-pm/README.md) | The plugin: commands, agents, skills, handoff templates and the handoff checker. Start with its README. |
 | [`diagrams/`](diagrams/README.md) | The pictures above, plus lanes, funnel, gate states and traceability as Mermaid diagrams. |
 | [`evals/`](evals/README.md) | The eval harness. `python3 evals/run_evals.py` runs in CI; `evals/run_skill_evals.py` checks that each agent gets its skills. `evals/run_agent_evals.py` runs the agents live. |
-| `sample-data/` | Research notes, a metrics export and a tiny app to try every lane on. |
+| `sample-data/` | Research notes, a metrics export, a tiny app and sample company skills to try every lane on. |
 
 ## License
 

@@ -4,6 +4,7 @@ feature: {{feature-slug}}
 written_by: research-agent
 lane: product-lead
 upstream: []
+company_skills: []
 status: {{draft | handed-off}}
 ---
 

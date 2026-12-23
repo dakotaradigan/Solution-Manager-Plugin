@@ -41,3 +41,14 @@ Leave empty to use the defaults in the `prioritization-scoring` skill (€ and w
 - Test command: [for example `npm test`]
 - Feature switches: [how your team turns a feature on, for example LaunchDarkly or an environment variable]
 - Branch and PR rules: [for example "feature branches, squash merge"]
+
+## Company skills and connectors
+
+Your own skills, other plugins and data connectors that Agentic-PM uses. `/agentic-pm:setup` fills this in. With no rows, the agents use only their own skills.
+
+- Step: `analytics`, `research`, `roadmap`, `prototype`, `spec`, `develop` or `qa`.
+- Type: `skill` (an agent follows it) or `connector` (`analytics` and `research` only read from it).
+- Required: `yes` stops the step when the skill or connector is not there.
+
+| Step | Name | Type | Required | Use it for |
+|------|------|------|----------|------------|

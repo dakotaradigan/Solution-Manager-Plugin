@@ -131,13 +131,14 @@ def recheck_waits_for_qa(tmp):
 def pack_works(tmp):
     feature = feature_at_gate_b(tmp)
     remote, repo = built_repo(tmp, feature)
+    replace(feature / "delivery-evidence.md", "status: handed-off", "company_skills: [acme-code-style]\nstatus: handed-off")
     before = git(repo, "status", "--porcelain", "--branch")
     out = script("pack_handoff.py", feature, repo, "--json")
     if out.returncode:
         return out.stderr
     result = json.loads(out.stdout)
-    if len(result["commits"]) != 2 or result["warnings"]:
-        return f"commits {result['commits']}, warnings {result['warnings']}"
+    if len(result["commits"]) != 2 or result["warnings"] or result["skills"] != ["acme-code-style"]:
+        return f"commits {result['commits']}, warnings {result['warnings']}, skills {result['skills']}"
     if git(repo, "status", "--porcelain", "--branch") != before or git(remote, "branch", "--list", "agentic-pm/*"):
         return "it changed the repository or the remote"
     # The engineer's side: a fresh clone, the command from the script, then a push.
@@ -198,7 +199,7 @@ def pack_without_repository(tmp):
 
 
 def hook(command, agent):
-    out = script("block_push.py", stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}, **agent}))
+    out = script("block_push.py", stdin=json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}, **agent}))
     return '"deny"' in out.stdout
 
 
@@ -209,12 +210,50 @@ def hook_only_our_agents(_tmp):
         return "it blocks a person or another plugin"
 
 
+def hook_covers_helpers(tmp):
+    """The events that Claude Code sends when our agent loads a skill that runs in a helper."""
+    def send(kind, tool="", **event):
+        event = {"session_id": "s1", "hook_event_name": kind, "tool_name": tool, **event}
+        out = subprocess.run([sys.executable, str(SCRIPTS / "block_push.py")], input=json.dumps(event), capture_output=True, text=True,
+                             env={**os.environ, "TMPDIR": tmp})
+        return '"deny"' in out.stdout
+
+    def push(agent):
+        return send("PreToolUse", "Bash", agent_id=agent, agent_type="general-purpose", tool_input={"command": "git push"})
+
+    ours = {"agent_id": "a1", "agent_type": "agentic-pm:qa-agent"}
+    send("SubagentStart", agent_id="before", agent_type="general-purpose")
+    send("PreToolUse", "Skill", tool_use_id="t1", tool_input={"skill": "x"}, **ours)
+    send("SubagentStart", agent_id="helper", agent_type="general-purpose")
+    send("PreToolUse", "Agent", tool_use_id="t2", agent_id="helper", agent_type="general-purpose")
+    send("SubagentStart", agent_id="helper-of-helper", agent_type="general-purpose")
+    send("PostToolUse", "Agent", tool_use_id="t2", agent_id="helper", agent_type="general-purpose")
+    send("PostToolUseFailure", "Skill", tool_use_id="t1", **ours)
+    send("SubagentStart", agent_id="after", agent_type="general-purpose")
+    got = {agent: push(agent) for agent in ("before", "helper", "helper-of-helper", "after")}
+    if got != {"before": False, "helper": True, "helper-of-helper": True, "after": False}:
+        return f"stopped: {got}"
+
+
 def hook_table(_tmp):
     sys.path.insert(0, str(SCRIPTS))
     from block_push import find_blocked
     wrong = [c for c in BLOCKED if not find_blocked(c)] + [c for c in ALLOWED if find_blocked(c)]
     if wrong:
         return f"wrong answer for {wrong}"
+
+
+def code_style_check(tmp):
+    """The check that the live develop run uses for the sample company skill."""
+    from skill_checks import check_code_style
+    app, build = ROOT / "sample-data" / "intake-app", Path(tmp) / "build"
+    shutil.copytree(app, build)
+    (build / "new.py").write_text('"""Parse files.\n\nOwner: Transition Desk\n"""\n')
+    if check_code_style(build, app):
+        return "it refuses a file that names its owner"
+    (build / "new.py").write_text('"""Parse files."""\n')
+    if [i.code for i in check_code_style(build, app)] != ["COMPANY_SKILL_NOT_FOLLOWED"]:
+        return "it accepts a file that names no owner"
 
 
 CASES = [
@@ -230,6 +269,8 @@ CASES = [
     ("a handoff with no repository", pack_without_repository),
     (f"the push block knows {len(BLOCKED)} commands to stop and {len(ALLOWED)} to allow", hook_table),
     ("the push block stops only our agents", hook_only_our_agents),
+    ("the live check knows if a build followed the sample company skill", code_style_check),
+    ("the push block also covers the helpers that our agents start", hook_covers_helpers),
 ]
 
 

@@ -17,7 +17,7 @@ You propose the KPI targets and the pick. The Product Lead confirms them after y
 ## Before you start
 
 1. Follow the `operating-rules`, `handoff-artifacts` and `prioritization-scoring` skills. They are already in your context. If one is missing, load it with the Skill tool. Load `market-sizing` with the Skill tool when an item claims a large new market.
-2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the north-star KPIs and any scoring bands.
+2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the north-star KPIs and any scoring bands. Load the company skills that the team context lists for the step `roadmap`.
 3. Read `product/features/<feature-slug>/evidence-pack.md`. If it is missing, stop and say research-agent must run first.
 
 ## Steps

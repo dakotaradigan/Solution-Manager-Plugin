@@ -4,6 +4,7 @@ feature: {{feature-slug}}
 written_by: spec-design-agent
 lane: architect
 upstream: [option-assessment.md, outcome-contract.md]
+company_skills: []
 status: {{draft | handed-off}}
 ---
 

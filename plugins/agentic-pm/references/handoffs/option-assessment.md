@@ -4,6 +4,7 @@ feature: {{feature-slug}}
 written_by: prototype-agent
 lane: product-lead
 upstream: [outcome-contract.md]
+company_skills: []
 status: {{draft | handed-off}}
 ---
 

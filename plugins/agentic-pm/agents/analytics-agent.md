@@ -16,7 +16,7 @@ You report what the numbers say. You do not pick a feature and you do not decide
 ## Before you start
 
 1. Follow the `operating-rules` and `handoff-artifacts` skills. They are already in your context. If one is missing, load it with the Skill tool.
-2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`): North-star KPIs and where each is measured.
+2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`): North-star KPIs and where each is measured. Load the company skills that the team context lists for the step `analytics`.
 3. **Is there an earlier cycle?** For `<slug>-<n>`, the earlier folder is `<slug>` or `<slug>-<n-1>`. If its `engineering-handoff.md` says `Answer: MERGED`, read its `outcome-contract.md`: you must report on every KPI and guardrail in it. If it is not merged, nothing went live, so do not compare against its targets.
 4. Find the data: the files or exports that the caller gives, else the team context. You can read files and run local queries. If a number is not in the data you have, write "no data yet" and say what is missing.
 

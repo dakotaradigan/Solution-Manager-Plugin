@@ -22,6 +22,8 @@ Builds the Evidence Pack for one feature.
    - The question this research should answer, in one sentence.
    - Where the inputs are. Default: a `research/` folder in the project. Also offer: the "Sources waiting for research" list in `product/funnel.md`, and, for a new cycle, the previous cycle's `gate-b-decision.md` and `engineering-handoff.md`.
 
+   If the team context lists a connector for `research`, say what you will read from it for this question. Then read it and save it as `operating-rules` says, and add the file to the inputs.
+
    If the user has numbers, such as a CSV export, and there is no `metrics-baseline.md`, say that `/agentic-pm:analytics <slug>` can read them first. Go on without it if they say no.
 
 5. **Run the agent.** Launch the `agentic-pm:research-agent` agent with the slug, the question and the input paths.

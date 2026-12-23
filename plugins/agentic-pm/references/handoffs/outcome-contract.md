@@ -4,6 +4,7 @@ feature: {{feature-slug}}
 written_by: roadmap-agent
 lane: product-lead
 upstream: [evidence-pack.md]
+company_skills: []
 status: {{draft | handed-off}}
 ---
 

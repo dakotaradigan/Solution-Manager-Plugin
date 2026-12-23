@@ -2,8 +2,8 @@
 """Claude Code hook: stop Agentic-PM agents from pushing, merging or deploying.
 
 Claude Code runs this before every Bash command (hooks/hooks.json). It blocks a
-command only when one of this plugin's agents runs it. Commands that a person
-or the main session runs are never touched.
+command only when one of this plugin's agents runs it, or a helper that such an
+agent started. Commands that a person or the main session runs are never touched.
 
 It knows the usual push, merge, publish and deploy commands. It cannot know
 every script, so do not give the agents production passwords or keys.
@@ -16,6 +16,8 @@ import os
 import re
 import shlex
 import sys
+import tempfile
+from pathlib import Path
 
 REASON = ("Agentic-PM agents never push, merge or deploy ({found}). "
           "Leave the work on the local branch. An engineer pushes it after Gate B.")
@@ -107,13 +109,34 @@ def find_blocked(text):
     return None
 
 
+def is_ours(event):
+    """True for one of our agents, and for a helper that one of them started.
+
+    A company skill with `context: fork` runs in a helper with another agent type, and no event
+    names its parent. So while a Skill or Agent call of ours is open, each helper that starts
+    counts as ours. The notes are empty files in a temporary folder for the session.
+    """
+    notes = Path(tempfile.gettempdir()) / f"agentic-pm-{event.get('session_id')}"
+    agent = notes / f"agent-{event.get('agent_id')}"
+    ours = str(event.get("agent_type", "")).startswith("agentic-pm:") or agent.exists()
+    kind, call = event.get("hook_event_name"), notes / f"call-{event.get('tool_use_id')}"
+    if kind == "SubagentStart" and any(notes.glob("call-*")):
+        agent.touch()
+    elif kind == "PreToolUse" and ours and event.get("tool_name") in ("Skill", "Agent"):
+        notes.mkdir(mode=0o700, exist_ok=True)
+        call.touch()
+    elif kind in ("PostToolUse", "PostToolUseFailure"):
+        call.unlink(missing_ok=True)
+    return ours
+
+
 def main(argv):
     if argv[:1] == ["--test"]:
         found = find_blocked(" ".join(argv[1:]))
         print(f"blocked: {found}" if found else "allowed")
         return 0
     event = json.load(sys.stdin)
-    if not str(event.get("agent_type", "")).startswith("agentic-pm:"):
+    if not is_ours(event) or event.get("tool_name") != "Bash" or event.get("hook_event_name") != "PreToolUse":
         return 0
     try:
         found = find_blocked(event.get("tool_input", {}).get("command", ""))

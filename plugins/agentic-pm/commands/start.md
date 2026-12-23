@@ -22,7 +22,7 @@ The single entry point. It finds where each feature is in the funnel and runs th
    - Who is the Product Lead, the Architect and the Engineer? One person can hold all three lanes.
    - Which one or two KPIs matter most?
 
-   Write the answers into `product/team-context.md`. Leave scoring bands and the other sections for later.
+   Write the answers into `product/team-context.md`. Leave scoring bands and the other sections for later. Say in one line that `/agentic-pm:setup` lets the agents use the company's own skills, plugins and data connectors, and go on.
 
 3. **Find the next step for each feature.** Read `product/team-context.md` and `product/funnel.md`. Then run:
    ```

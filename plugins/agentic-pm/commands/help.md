@@ -10,7 +10,7 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.1
+Agentic-PM 3.0.0-alpha.2
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
@@ -31,6 +31,7 @@ THE STEPS, IN ORDER                                        WRITES
 ANY TIME
   /agentic-pm:start    The next step for each feature
   /agentic-pm:status   All features, and a check of every file
+  /agentic-pm:setup    Choose which company skills and connectors agents use
 
 WHO DECIDES
   Product Lead   steps 0, 1, 2, 3 and both gates
@@ -42,7 +43,7 @@ SAFETY
   Agents never decide a gate, and never push, merge or deploy.
 
 FILES
-  product/team-context.md            your team, KPIs and repositories
+  product/team-context.md            your team, KPIs, repositories and skills
   product/funnel.md                  all features at a glance
   product/features/<feature>/        the files each step writes
 ```

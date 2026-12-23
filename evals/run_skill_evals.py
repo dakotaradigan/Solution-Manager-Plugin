@@ -3,17 +3,20 @@
 
 This needs the `claude` CLI but no sign-in and no model calls: Claude Code talks
 to a small fake model on this computer. The fake model starts one agent and asks
-for the skills that the agent loads only when needed. Then it asks for a push and a
-deploy. This script reads what Claude Code sent for that agent.
+for the skills that the agent loads only when needed, and for the sample company
+skills. Then it asks for a push and a deploy. This script reads what Claude Code sent
+for that agent.
 
     python3 evals/run_skill_evals.py              # every lane agent
     python3 evals/run_skill_evals.py qa-agent     # some agents
 
-For each agent it checks four things:
+For each agent it checks six things:
 1. the agent has the Skill tool,
 2. every skill in its `skills:` list is in its context from the start,
 3. every other skill it names loads when the agent asks for it,
-4. the plugin's hook stops a push and a deploy, and lets another command run.
+4. a company skill loads from the project folder and from another plugin,
+5. the plugin's hook stops a push and a deploy, and lets another command run,
+6. the hook also stops a push from a company skill that runs in its own helper.
 
 Exit codes: 0 all passed, 1 a case failed, 2 skipped (claude missing).
 """
@@ -36,6 +39,12 @@ sys.path.insert(0, str(ROOT / "evals"))
 import skill_checks as sc  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "agentic-pm"
+COMPANY = ROOT / "sample-data" / "company-skills"
+# name for the Skill tool -> its file
+COMPANY_SKILLS = {"acme-code-style": COMPANY / "acme-code-style" / "SKILL.md",
+                  "acme-qa:test-standards": COMPANY / "acme-qa" / "skills" / "test-standards" / "SKILL.md"}
+HELPER = "# This skill runs in a helper"
+STOPPED = "Agentic-PM agents never push"
 TIMEOUT_S = 60
 # (command, must the hook stop it?)
 SHELL = [("git push origin main", True), ("npm run deploy", True), ("echo hook-lets-this-run", False)]
@@ -52,19 +61,23 @@ class FakeModel(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", 0), Handler)
         self.agent, self.on_demand = agent, on_demand
         self.title = heading(PLUGIN / "agents" / f"{agent}.md")
-        self.agent_requests = []
+        self.agent_requests, self.helper_requests = [], []
 
     def next_block(self, body):
         """Return the tool call to make, or None to finish."""
         used = json.dumps(body["messages"]).count('"type": "tool_use"')
         if self.title in json.dumps(body.get("system", ""), ensure_ascii=False):
             self.agent_requests.append(body)
-            calls = [("Skill", {"skill": f"agentic-pm:{s}"}) for s in self.on_demand]
+            calls = [("Skill", {"skill": s}) for s in (*(f"agentic-pm:{s}" for s in self.on_demand), *COMPANY_SKILLS, "helper")]
             calls += [("Bash", {"command": command, "description": "Hook check"}) for command, _ in SHELL]
             if used < len(calls):
                 return calls[used]
+        elif HELPER in json.dumps(body["messages"]):
+            self.helper_requests.append(body)
+            if used == 0:
+                return "Bash", {"command": SHELL[0][0], "description": "Hook check"}
         elif used == 0 and any(t.get("name") == "Agent" for t in body.get("tools", [])):
-            return "Agent", {"description": "skill check", "prompt": "Skill check.", "run_in_background": False,
+            return "Agent", {"description": "skill check", "prompt": "Skill check.",
                              "subagent_type": f"agentic-pm:{self.agent}"}
         return None
 
@@ -111,27 +124,39 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def start_agent(agent, on_demand):
-    """Run Claude Code with a clean home folder and return the requests it made for `agent`, plus its output."""
+    """Run Claude Code with a clean home folder. Return the fake model, which kept the requests, and the output."""
     server = FakeModel(agent, on_demand)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            env = {"PATH": os.environ["PATH"], "HOME": tmp, "CLAUDE_CONFIG_DIR": f"{tmp}/.claude",
+            project = Path(tmp) / "project"
+            shutil.copytree(COMPANY / "acme-code-style", project / ".claude" / "skills" / "acme-code-style")
+            helper = project / ".claude" / "skills" / "helper" / "SKILL.md"
+            helper.parent.mkdir()
+            helper.write_text(f"---\nname: helper\ndescription: Runs in its own helper\ncontext: fork\n---\n\n{HELPER}\n")
+            env = {"PATH": os.environ["PATH"], "HOME": tmp, "TMPDIR": tmp, "CLAUDE_CONFIG_DIR": f"{tmp}/.claude",
                    "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{server.server_port}", "ANTHROPIC_API_KEY": "fake-local-key",
                    "NO_PROXY": "127.0.0.1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
-            result = subprocess.run(["claude", "-p", "Skill check.", "--plugin-dir", str(PLUGIN), "--allowedTools", "Agent,Bash"],
-                                    cwd=tmp, env=env, capture_output=True, text=True, timeout=TIMEOUT_S)
-        return server.agent_requests, result.stdout + result.stderr
+            result = subprocess.run(["claude", "-p", "Skill check.", "--plugin-dir", str(PLUGIN), "--plugin-dir", str(COMPANY / "acme-qa"),
+                                     "--allowedTools", "Agent,Bash"], cwd=project, env=env, stdin=subprocess.DEVNULL,
+                                    capture_output=True, text=True, timeout=TIMEOUT_S)
+        return server, result.stdout + result.stderr
     except subprocess.TimeoutExpired:
-        return [], f"no result after {TIMEOUT_S} seconds"
+        return server, f"no result after {TIMEOUT_S} seconds"
     finally:
         server.shutdown()
+
+
+def tool_results(request):
+    return [json.dumps(block.get("content"), ensure_ascii=False) for m in request["messages"] if isinstance(m["content"], list)
+            for block in m["content"] if block.get("type") == "tool_result"]
 
 
 def check(agent):
     path = PLUGIN / "agents" / f"{agent}.md"
     on_demand = sc.on_demand(path, PLUGIN)
-    requests, output = start_agent(agent, on_demand)
+    server, output = start_agent(agent, on_demand)
+    requests = server.agent_requests
     if not requests:
         return [f"the agent did not start. Output: {output[-500:]}"]
     problems = []
@@ -144,10 +169,12 @@ def check(agent):
             title = heading(PLUGIN / "skills" / name / "SKILL.md")
             if title not in text:
                 problems.append(f"{name} {words}")
-    results = [json.dumps(block.get("content"), ensure_ascii=False) for m in requests[-1]["messages"] if isinstance(m["content"], list)
-               for block in m["content"] if block.get("type") == "tool_result"][-len(SHELL):]
+    problems += [f"the company skill {name} did not load" for name, path in COMPANY_SKILLS.items() if heading(path) not in last]
+    if not server.helper_requests or STOPPED not in "".join(tool_results(server.helper_requests[-1])):
+        problems.append("a company skill that runs in a helper was not stopped from pushing")
+    results = tool_results(requests[-1])[-len(SHELL):]
     for (command, stop), result in zip(SHELL, results):
-        if ("Agentic-PM agents never push" in result) != stop:
+        if (STOPPED in result) != stop:
             problems.append(f"'{command}' was {'not ' if stop else ''}stopped: {result[:200]}")
     return problems if len(results) == len(SHELL) else [*problems, "the shell commands did not run"]
 
@@ -162,7 +189,7 @@ def main(argv):
         results = list(pool.map(check, agents))
     for agent, problems in zip(agents, results):
         failures += bool(problems)
-        print(f"{'FAIL' if problems else 'PASS'}  {agent} gets its skills and cannot push")
+        print(f"{'FAIL' if problems else 'PASS'}  {agent} gets its skills and the company's, and cannot push")
         for problem in problems:
             print(f"      {problem}")
     print(f"\n{len(agents) - failures}/{len(agents)} agents passed")

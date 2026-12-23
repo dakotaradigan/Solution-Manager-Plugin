@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from intake import notify
+from intake.settings import require_smart_intake
 
 _ids = itertools.count(1)
 EVENTS = []  # published events, kept in memory: (name, payload)
@@ -63,6 +64,7 @@ def submit_request(household, submitted_by, accounts):
 
     Raises ValidationError naming every missing field; nothing is saved then.
     """
+    require_smart_intake()
     missing = missing_fields(household, accounts)
     if missing:
         raise ValidationError(missing)

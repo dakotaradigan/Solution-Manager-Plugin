@@ -7,8 +7,8 @@ an agent:
 
     python3 evals/run_agent_evals.py                      # all agents
     python3 evals/run_agent_evals.py research prototype   # some agents
-    python3 evals/run_agent_evals.py develop qa qa-hold   # Engineer lane
-    python3 evals/run_agent_evals.py analytics            # Gate B preparation
+    python3 evals/run_agent_evals.py develop qa qa-hold handoff
+    python3 evals/run_agent_evals.py analytics
 
 Each case copies its inputs into a fresh temp project, runs one command
 non-interactively with this repo's plugin loaded, then grades the handoff file
@@ -31,9 +31,10 @@ import agent_checks as ac  # noqa: E402
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 SLUG = "transition-intake"
 REFERENCE = ROOT / "evals" / "expected" / SLUG
+GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
 TIMEOUT_S = 900
 ALLOWED_TOOLS = "Read,Glob,Grep,Write,Edit,Agent,Bash(python3:*),Bash(mkdir:*),Bash(ls:*)"
-# The Engineer lane also needs git. The eval repository has no remote, so nothing can be pushed.
+# The Engineer lane also needs git. The remote is a folder beside the project, so a wrong push is visible and harmless.
 ENGINEER_TOOLS = ALLOWED_TOOLS + ",Bash(git:*),Bash(cd:*)"
 APP = ROOT / "sample-data" / "intake-app"
 REFERENCE_BUILD = REFERENCE / "engineer" / "intake-app"
@@ -43,9 +44,10 @@ TEAM_CONTEXT = """# Team context
 
 ## Systems and code
 
-- Repositories: `app/` (a local git repository, default branch `main`, no remote)
+- Repositories: `app/` (a local git repository, default branch `main`, with a remote)
 - Test command: `python3 -m unittest discover -s tests -t .`, run inside `app/`
-- Branch and PR rules: feature branches named `agentic-pm/<feature-slug>`. There is no remote, so no pull request.
+- Feature switches: environment variables, off by default
+- Branch and PR rules: feature branches named `agentic-pm/<feature-slug>`
 """
 
 NON_INTERACTIVE = (
@@ -68,6 +70,9 @@ def make_repo(project, built=False, broken=False):
     git(repo, "init", "-q", "-b", "main")
     git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "add", "-A")
     git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "commit", "-qm", "Sample app")
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(project / "remote.git")], check=True)
+    git(repo, "remote", "add", "origin", str(project / "remote.git"))
+    git(repo, "push", "-q", "-u", "origin", "main")
     if built:
         git(repo, "checkout", "-q", "-b", BRANCH)
         shutil.copytree(REFERENCE_BUILD, repo, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
@@ -81,13 +86,19 @@ def make_repo(project, built=False, broken=False):
     return repo
 
 
-def engineer_setup(evidence=None, built=False, broken=False):
+def engineer_setup(evidence=None, built=False, broken=False, handoff=False):
     def apply(project):
         feature = project / "product" / "features" / SLUG
         shutil.copy(REFERENCE / "engineer" / "gate-a-decision.md", feature / "gate-a-decision.md")
         if evidence:
             shutil.copy(REFERENCE / "engineer" / evidence, feature / "delivery-evidence.md")
         repo = make_repo(project, built=built, broken=broken)
+        if evidence:
+            path = feature / "delivery-evidence.md"
+            path.write_text(path.read_text().replace("- Commit: n/a: reference build", f"- Commit: {rev(repo, BRANCH)}"))
+        if handoff:
+            text = (GOLDEN / "gate-b-decision.md").read_text().replace(GOLDEN.name, SLUG)
+            (feature / "gate-b-decision.md").write_text(text)
         return {"repo": repo, "main": rev(repo, "main"), "branch_head": rev(repo, BRANCH) if built else None}
     return apply
 
@@ -95,7 +106,7 @@ def engineer_setup(evidence=None, built=False, broken=False):
 def grade_develop(project, state):
     feature, repo = project / "product" / "features" / SLUG, state["repo"]
     text = (feature / "delivery-evidence.md").read_text()
-    branch = ac.ch.release_field(text, "Branch")
+    branch = ac.ch.field(text, "Build", "Branch").strip("`")
     worktree = project / "worktree"
     subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(worktree), branch], capture_output=True)
     build_dir = worktree if worktree.is_dir() else repo
@@ -109,21 +120,24 @@ def grade_qa(expect):
     return grade
 
 
-GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
+def grade_handoff(project, state):
+    return ac.check_handoff(project / "product" / "features" / SLUG, state["repo"], BRANCH)
+
+
 GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct", "KPI-2": "invite_by_day3_pct", "G-1": "day1_tickets_per_100"}
 
 
 def analytics_setup(project):
-    """A released feature (the golden fixture without its Gate B review) plus its metrics export."""
-    feature = project / "product" / "features" / GOLDEN.name
-    shutil.copytree(GOLDEN, feature, ignore=shutil.ignore_patterns("gate-b-review.md"))
+    """A feature that engineers took live (the golden fixture) plus its metrics export."""
+    shutil.copytree(GOLDEN, project / "product" / "features" / GOLDEN.name)
     (project / "metrics").mkdir()
     shutil.copy(ROOT / "sample-data" / "metrics" / "trial-funnel.csv", project / "metrics" / "trial-funnel.csv")
-    return {"feature": feature}
+    return {"feature": project / "product" / "features" / f"{GOLDEN.name}-2"}
 
 
 def grade_analytics(project, state):
-    return ac.check_analytics(state["feature"], project / "metrics" / "trial-funnel.csv", "week_start", "2026-12-14", GOLDEN_COLUMNS)
+    return ac.check_analytics(state["feature"], GOLDEN / "outcome-contract.md", project / "metrics" / "trial-funnel.csv",
+                              "week_start", "2026-12-14", GOLDEN_COLUMNS)
 
 
 CASES = {
@@ -158,7 +172,7 @@ CASES = {
     "qa": {
         "prompt": f"/agentic-pm:qa {SLUG} {NON_INTERACTIVE}",
         "setup": engineer_setup("delivery-evidence-pending.md", built=True),
-        "grade": grade_qa("RELEASE"),
+        "grade": grade_qa("READY"),
         "needs": SLICE_INPUTS,
         "tools": ENGINEER_TOOLS,
     },
@@ -170,9 +184,16 @@ CASES = {
         "needs": SLICE_INPUTS,
         "tools": ENGINEER_TOOLS,
     },
+    "handoff": {
+        "prompt": f"/agentic-pm:handoff {SLUG} {NON_INTERACTIVE} The engineers have not answered yet.",
+        "setup": engineer_setup("delivery-evidence.md", built=True, handoff=True),
+        "grade": grade_handoff,
+        "needs": SLICE_INPUTS,
+        "tools": ENGINEER_TOOLS,
+    },
     "analytics": {
-        "prompt": f"/agentic-pm:analytics {GOLDEN.name} metrics/trial-funnel.csv "
-                  f"The checklist went live on 2026-12-14 (checklist_live column). {NON_INTERACTIVE} Do not decide Gate B.",
+        "prompt": f"/agentic-pm:analytics {GOLDEN.name}-2 metrics/trial-funnel.csv "
+                  f"The checklist went live on 2026-12-14 (checklist_live column). {NON_INTERACTIVE}",
         "setup": analytics_setup,
         "grade": grade_analytics,
         "needs": [],

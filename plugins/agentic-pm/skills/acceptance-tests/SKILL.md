@@ -19,6 +19,7 @@ Every acceptance criterion in the Product Slice becomes exactly one row in `deli
 - Name the test after the behavior: `test_<story>_<behavior>`, for example `test_s2_unmapped_position_listed_for_review`. The story ID in the name makes the trace obvious.
 - One criterion, one test. If a criterion needs two tests, the criterion is two criteria: say so in Known issues.
 - Edge-case criteria (empty input, wrong format, missing field) need a test with that exact input.
+- Test with the feature switch on. Also keep one test with the switch off that shows the old behavior.
 - Use the project's test framework and command from `product/team-context.md` (Systems and code). Do not add a framework the project does not use.
 
 ## When there is no code

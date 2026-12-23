@@ -1,5 +1,6 @@
 import time
 import unittest
+from unittest import mock
 
 from intake.files import upload_file
 from intake.requests import Account
@@ -8,6 +9,7 @@ SCHWAB = "Symbol,Description,Quantity,Cost Basis\nAAPL,Apple,10,1500.00\nMSFT,Mi
 FIDELITY = "Symbol,Quantity,Last Price,Cost Basis Total\nVTI,20,250.00,4000.00\nBND,30,72.00,2100.00\n"
 
 
+@mock.patch.dict("os.environ", SMART_INTAKE="on")
 class S2ParseTest(unittest.TestCase):
     def test_s2_schwab_and_fidelity_csv_parsed(self):
         for name, text, custodian in (("schwab.csv", SCHWAB, "schwab"), ("fidelity.csv", FIDELITY, "fidelity")):
@@ -31,6 +33,7 @@ class S2ParseTest(unittest.TestCase):
                 self.assertEqual(hf.positions, [])
 
 
+@mock.patch.dict("os.environ", SMART_INTAKE="on")
 class NfrTest(unittest.TestCase):
     def test_nfr_5000_lots_parsed_under_30_seconds(self):
         rows = "".join(f"AAPL,Apple,{i % 50 + 1},{i}.00\n" for i in range(5000))

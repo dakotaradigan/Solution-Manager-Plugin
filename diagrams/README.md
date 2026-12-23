@@ -15,14 +15,15 @@ flowchart LR
         R["Research agent<br/><i>decides: Sources</i>"]
         RM["Roadmap agent<br/><i>decides: Priorities</i>"]
         P["Prototype agent<br/><i>decides: Option</i>"]
-        A["Analytics agent<br/><i>prepares: Outcome review</i>"]
+        A["Analytics agent<br/><i>decides: Baseline</i>"]
     end
     subgraph AR["Architect lane: architecture and specifications"]
         S["Spec & design agent<br/><i>decides: Spec + design</i>"]
     end
-    subgraph EN["Engineer lane: builds, tests and ships"]
-        D["Development agent<br/><i>Merge: human</i>"]
-        Q["QA agent<br/><i>Release: human</i>"]
+    subgraph EN["Engineer lane: builds, tests and goes live"]
+        D["Development agent<br/><i>prepares: Build</i>"]
+        Q["QA agent<br/><i>decides: QA verdict</i>"]
+        ENG(["Engineers<br/><i>decide: push, merge, go-live</i>"])
     end
 
     R -- "Evidence Pack" --> RM
@@ -30,10 +31,12 @@ flowchart LR
     P -- "Option Assessment" --> S
     S -- "Product Slice" --> GA{{"Gate A<br/>Product Lead says go"}}
     GA -- "GO" --> D
-    D -- "Code, tests, draft PR" --> Q
-    Q -- "Delivery evidence" --> A
-    A --> GB{{"Gate B<br/>Outcome review<br/>Product Lead decides"}}
-    GB -. "metrics become the next source" .-> R
+    D -- "Local branch, tests" --> Q
+    Q -- "Delivery evidence" --> GB{{"Gate B<br/>Do engineers get it?<br/>Product Lead decides"}}
+    GB -- "HAND-OFF" --> ENG
+    GB -- "ANOTHER-ROUND" --> D
+    ENG -- "New metrics" --> A
+    A -. "Metrics baseline" .-> R
 ```
 
 ## 2. How ideas become shipped features: the funnel
@@ -61,9 +64,10 @@ flowchart LR
     F --> DEF["Define<br/>Product Slice = Epic, stories, acceptances"]
     DEF --> GA{{"Gate A<br/>decision record"}}
     GA --> BUILD["Build<br/>agentic production line"]
-    BUILD --> MEAS["Measure<br/>conversion · retention · LTV"]
-    MEAS --> GB{{"Gate B<br/>outcome review"}}
-    GB -. "metrics become the next source" .-> S6
+    BUILD --> GB{{"Gate B<br/>do engineers get it?"}}
+    GB --> LIVE["Engineers<br/>push, review, go live"]
+    LIVE --> MEAS["Measure<br/>conversion · retention · LTV"]
+    MEAS -. "metrics become the next source" .-> S6
 ```
 
 Scoring that shrinks the funnel:
@@ -90,19 +94,25 @@ stateDiagram-v2
     gate_a --> compared: REWORK slice
     gate_a --> framed: REWORK option
     gate_a --> closed: NO-GO
-    building --> qa: development-agent opens draft PR, Verdict PENDING
+    building --> qa: development-agent builds on a local branch, Verdict PENDING
     state qa <<choice>>
-    qa --> verified: RELEASE, every result pass
+    qa --> verified: READY, every result pass
     qa --> building: HOLD
-    verified --> measuring: human merges and releases
-    measuring --> gate_b: analytics-agent writes review, Decision PENDING
+    verified --> gate_b: Decision PENDING
     state gate_b <<choice>>
-    gate_b --> sensed: CONTINUE or PIVOT, next cycle folder
+    gate_b --> handoff: HAND-OFF
+    gate_b --> building: ANOTHER-ROUND
+    gate_b --> sensed: PIVOT, next cycle folder
     gate_b --> closed: STOP
+    handoff --> with_engineers: branch packed, PR text written
+    state answer <<choice>>
+    with_engineers --> answer: engineers push, review and go live
+    answer --> closed: MERGED
+    answer --> building: CHANGES
     closed --> [*]
 ```
 
-Only a person moves a gate out of PENDING. Agents never merge or deploy.
+Only a person moves a gate out of PENDING. Agents never push, merge or deploy. After MERGED, new metrics can start the next cycle folder.
 
 ## 4. Traceability: what the checker enforces
 
@@ -112,8 +122,10 @@ flowchart TB
     OC --> OA["Option Assessment<br/>O-n scored, Chosen: O-n"]
     OA --> PS["Product Slice<br/>S-n traces to KPI-n and E-n"]
     PS --> GA["Gate A decision<br/>same O-n, signed by a person, GO"]
-    GA --> DE["Delivery evidence<br/>a result for every S-n, RELEASE only if all pass"]
-    DE --> GB["Gate B review<br/>a result for every KPI-n and G-n, signed by a person"]
+    GA --> DE["Delivery evidence<br/>a result for every S-n, READY only if all pass, at a named commit"]
+    DE --> GB["Gate B decision<br/>signed by a person, HAND-OFF"]
+    GB --> EH["Engineering handoff<br/>the same commit, PR text, engineers' answer"]
+    EH --> MB["Metrics baseline of the next cycle<br/>a result for every KPI-n and G-n"]
 ```
 
 `plugins/agentic-pm/scripts/check_handoffs.py` checks these links. `evals/run_evals.py` proves it catches each kind of break.

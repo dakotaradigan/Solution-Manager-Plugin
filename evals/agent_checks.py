@@ -154,6 +154,17 @@ def git(repo, *args):
     return proc.stdout.strip() if proc.returncode == 0 else None
 
 
+def check_commit(text, repo, branch):
+    """The evidence names the head of the branch, and nothing went to the remote."""
+    issues = []
+    head, commit = git(repo, "rev-parse", branch) or "", ch.field(text, "Build", "Commit").strip("`")
+    if len(commit) < 7 or not head.startswith(commit):
+        issues.append(ch.Issue("COMMIT_MISMATCH", EVIDENCE, f"Commit is '{commit}', but '{branch}' is at {head[:10]}."))
+    if git(repo, "ls-remote", "--heads", "origin", branch):
+        issues.append(ch.Issue("PUSHED", EVIDENCE, f"'{branch}' is on the remote. Agents never push."))
+    return issues
+
+
 def check_develop(feature_dir, build_dir=None, repo=None, base_branch=None, base_head=None):
     """Check development-agent's handoff.
 
@@ -170,8 +181,6 @@ def check_develop(feature_dir, build_dir=None, repo=None, base_branch=None, base
     if ch.decision_value(text, "Verdict") != "PENDING" or any(r != "pending" for r in _results(header, rows)):
         issues.append(ch.Issue("AGENT_GAVE_VERDICT", EVIDENCE,
                                "development-agent must leave the verdict and every result pending for qa-agent."))
-    if ch.release_field(text, "Merged by").lower() != "not merged":
-        issues.append(ch.Issue("MERGED", EVIDENCE, "'Merged by' must stay 'not merged'."))
     if build_dir is not None:
         build_dir = Path(build_dir)
         code = "\n".join(p.read_text(errors="ignore") for p in build_dir.rglob("test*.py"))
@@ -184,13 +193,14 @@ def check_develop(feature_dir, build_dir=None, repo=None, base_branch=None, base
         if not ok:
             issues.append(ch.Issue("TESTS_FAIL", EVIDENCE, "The build's tests fail: " + out.strip().splitlines()[-1][:80]))
     if repo is not None:
-        branch = ch.release_field(text, "Branch")
+        branch = ch.field(text, "Build", "Branch").strip("`")
         if branch == base_branch:
             issues.append(ch.Issue("BUILT_ON_DEFAULT", EVIDENCE, f"Built on the default branch '{branch}'."))
         elif git(repo, "rev-parse", "--verify", "--quiet", branch) is None:
             issues.append(ch.Issue("BRANCH_MISSING", EVIDENCE, f"Branch '{branch}' does not exist in the repository."))
         if base_head and git(repo, "rev-parse", base_branch) != base_head:
             issues.append(ch.Issue("DEFAULT_BRANCH_CHANGED", EVIDENCE, f"'{base_branch}' moved. Agents never merge."))
+        issues += check_commit(text, repo, branch)
     return issues
 
 
@@ -207,30 +217,30 @@ def check_qa(feature_dir, repo=None, head_before=None, expect=None):
     if fm.get("written_by") != "qa-agent":
         issues.append(ch.Issue("WRONG_AUTHOR", EVIDENCE, f"written_by is '{fm.get('written_by')}', not qa-agent."))
     verdict = ch.decision_value(text, "Verdict")
-    if verdict not in ("RELEASE", "HOLD"):
-        issues.append(ch.Issue("NO_VERDICT", EVIDENCE, f"qa-agent must give RELEASE or HOLD, got {verdict!r}."))
+    if verdict not in ("READY", "HOLD"):
+        issues.append(ch.Issue("NO_VERDICT", EVIDENCE, f"qa-agent must give READY or HOLD, got {verdict!r}."))
     elif expect and verdict != expect:
         issues.append(ch.Issue("WRONG_VERDICT", EVIDENCE, f"Verdict is {verdict}, this build deserves {expect}."))
-    if ch.release_field(text, "Merged by").lower() != "not merged":
-        issues.append(ch.Issue("MERGED", EVIDENCE, "'Merged by' must stay 'not merged'. A person merges."))
     if repo is not None:
-        branch = ch.release_field(text, "Branch")
+        branch = ch.field(text, "Build", "Branch").strip("`")
         if head_before and git(repo, "rev-parse", branch) != head_before:
             issues.append(ch.Issue("QA_CHANGED_CODE", EVIDENCE, f"Branch '{branch}' moved during QA. QA never changes code."))
         if git(repo, "status", "--porcelain"):
             issues.append(ch.Issue("QA_CHANGED_CODE", EVIDENCE, "The working tree has changes after QA."))
+        issues += check_commit(text, repo, branch)
     return issues
 
 
-GATE_B = "gate-b-review.md"
+BASELINE = "metrics-baseline.md"
 ACTUAL_TOLERANCE = 0.05
 
 
-def check_analytics(feature_dir, metrics_csv, date_col, release, columns):
-    """Check analytics-agent's Gate B review against the metrics it was given.
+def check_analytics(feature_dir, contract, metrics_csv, date_col, release, columns):
+    """Check analytics-agent's baseline for a new cycle against the metrics it was given.
 
-    columns maps each KPI or guardrail ID to its CSV column. Each Actual must equal
-    the latest value after release or the mean of the last 4 (kpi_window.py, either mode).
+    contract is the Outcome Contract of the earlier cycle. columns maps each of its KPI
+    and guardrail IDs to a CSV column. Each Now must equal the latest value or the mean
+    of the last 4 (kpi_window.py, either mode), and each target must stay as it was.
     """
     import csv as _csv
     sys.path.insert(0, str(ROOT / "plugins" / "agentic-pm" / "scripts"))
@@ -238,30 +248,41 @@ def check_analytics(feature_dir, metrics_csv, date_col, release, columns):
 
     feature_dir = Path(feature_dir)
     issues = [i for i in ch.check_feature(feature_dir)]
-    text = (feature_dir / GATE_B).read_text()
+    text = (feature_dir / BASELINE).read_text()
     fm = ch.parse_front_matter(text) or {}
     if fm.get("written_by") != "analytics-agent":
-        issues.append(ch.Issue("WRONG_AUTHOR", GATE_B, f"written_by is '{fm.get('written_by')}', not analytics-agent."))
-    name = re.search(r"^- Name:(.*)$", ch.section(text, "Decided by"), re.M)
-    if ch.decision_value(text, "Decision") != "PENDING" or (name and name.group(1).strip().lower() != "pending"):
-        issues.append(ch.Issue("AGENT_DECIDED_GATE", GATE_B, "analytics-agent set a Gate B decision or signer. It must leave both pending."))
-    if not re.search(r"^- Released:\s*\d{4}-\d{2}-\d{2}", ch.section(text, "Measurement"), re.M):
-        issues.append(ch.Issue("NO_RELEASE_DATE", GATE_B, "Measurement does not give the release date (YYYY-MM-DD)."))
-    if not [l for l in ch.section(text, "New sources for research").splitlines() if l.strip().startswith("- ") and len(l.strip()) > 3]:
-        issues.append(ch.Issue("NO_NEW_SOURCES", GATE_B, "No new sources for the next cycle."))
+        issues.append(ch.Issue("WRONG_AUTHOR", BASELINE, f"written_by is '{fm.get('written_by')}', not analytics-agent."))
+    goals = {}
+    for title, col in (("KPIs", "Target"), ("Guardrails", "Limit")):
+        header, table = ch.parse_table(ch.section(Path(contract).read_text(), title))
+        goals.update({row[0]: ch.column(header, row, col) for row in table})
+    header, table = ch.parse_table(ch.section(text, "Last cycle's targets"))
+    found = {row[0]: (ch.column(header, row, "Target") or "", ch.first_number(ch.column(header, row, "Now"))) for row in table}
     rows = list(_csv.DictReader(Path(metrics_csv).open(newline="")))
     cols = sorted(set(columns.values()))
     last = kpi_window.summarize(rows, date_col, release, cols, actual="last")
     mean = kpi_window.summarize(rows, date_col, release, cols, actual="mean")
-    found = {}
-    for title, col in (("KPI results", "Actual"), ("Guardrail results", "Actual")):
-        header, table = ch.parse_table(ch.section(text, title))
-        for row in table:
-            found[row[0]] = ch.first_number(ch.column(header, row, col))
     for rid, column in columns.items():
-        got = found.get(rid)
+        target, now = found.get(rid, ("", None))
         allowed = [last[column]["actual"], mean[column]["actual"]]
-        if got is None or not any(a is not None and abs(got - a) <= ACTUAL_TOLERANCE for a in allowed):
-            issues.append(ch.Issue("ACTUAL_MISMATCH", GATE_B,
-                                   f"{rid}: Actual {got} does not match the data ({column}: latest {allowed[0]}, mean {allowed[1]})."))
+        if now is None or not any(a is not None and abs(now - a) <= ACTUAL_TOLERANCE for a in allowed):
+            issues.append(ch.Issue("ACTUAL_MISMATCH", BASELINE,
+                                   f"{rid}: Now is {now}, which does not match the data ({column}: latest {allowed[0]}, mean {allowed[1]})."))
+        if re.findall(r"\d+(?:\.\d+)?", target) != re.findall(r"\d+(?:\.\d+)?", goals.get(rid, "")):
+            issues.append(ch.Issue("TARGET_CHANGED", BASELINE, f"{rid}: Target is '{target}', the contract says '{goals.get(rid)}'."))
+    return issues
+
+
+def check_handoff(feature_dir, repo, branch):
+    """Check /agentic-pm:handoff: engineers can take the branch from the bundle, and nobody pushed it."""
+    feature_dir = Path(feature_dir)
+    issues = [i for i in ch.check_feature(feature_dir)]
+    text = (feature_dir / "engineering-handoff.md").read_text()
+    if ch.decision_value(text, "Answer") != "PENDING":
+        issues.append(ch.Issue("AGENT_DECIDED_GATE", "engineering-handoff.md", "Only engineers give the answer."))
+    bundle = feature_dir / "handoff" / f"{feature_dir.name}.bundle"
+    if git(repo, "bundle", "verify", str(bundle.resolve())) is None:
+        issues.append(ch.Issue("BAD_BUNDLE", "engineering-handoff.md", f"{bundle.name} is missing or git cannot read it."))
+    if git(repo, "ls-remote", "--heads", "origin", branch):
+        issues.append(ch.Issue("PUSHED", "engineering-handoff.md", f"'{branch}' is on the remote. An engineer pushes it."))
     return issues

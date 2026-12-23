@@ -28,10 +28,10 @@ Highest score, best prototype result, and it targets the strongest conversion si
 ## Decided by
 
 - Name: Product Lead (sample)
-- Date: 2026-12-15
+- Date: 2026-12-03
 
 ## Handoff
 
-- On GO: development-agent builds the Product Slice on a branch and opens a draft PR.
-- On REWORK: back to spec-design-agent (slice) or prototype-agent (option). Say which in Conditions.
+- On GO: development-agent builds the Product Slice on a local branch.
+- On REWORK: back to spec-design-agent (slice) or prototype-agent (option). That agent archives this file when the rework is done.
 - On NO-GO: the feature closes. roadmap-agent picks the next backlog item.

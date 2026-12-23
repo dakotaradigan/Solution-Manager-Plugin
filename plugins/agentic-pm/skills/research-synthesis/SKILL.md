@@ -19,7 +19,7 @@ Tag every source with one type. These match the funnel's "Sources: sense" column
 | customers | Interviews, surveys, support tickets, sales call notes, requests |
 | development | Tech-debt lists, incident reviews, platform ideas, codebase discovery |
 | analytics | Funnels, usage exports, drop-off reports |
-| product-metrics | What the last release did, Gate B reviews |
+| product-metrics | `metrics-baseline.md`, exports of product numbers |
 
 ## IDs
 

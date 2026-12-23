@@ -1,8 +1,8 @@
 # Agentic-PM
 
-Agents handle the research and the backlog. Your team decides what to build.
+Agents research, build and test. Your team decides. Engineers push and go live.
 
-Agentic-PM is a [Claude Code](https://claude.com/claude-code) plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
+Agentic-PM is a [Claude Code](https://claude.com/claude-code) plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
 ## One feature over time
 
@@ -11,9 +11,18 @@ Time runs down the page. Each step hands a file to the next one.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="diagrams/images/workflow-over-time-dark.svg">
-    <img src="diagrams/images/workflow-over-time-light.svg" width="560" alt="One feature over time. Research, Roadmap and Prototype run in the Product Lead lane. Spec &amp; design runs in the Architect lane. The Product Lead decides Gate A. After GO, Development and QA run in the Engineer lane, and a person merges and releases. Analytics measures the result and the Product Lead decides Gate B. CONTINUE or PIVOT starts the next cycle at Research.">
+    <img src="diagrams/images/workflow-over-time-light.svg" width="560" alt="One feature over time. Research, Roadmap and Prototype run in the Product Lead lane. Spec &amp; design runs in the Architect lane. The Product Lead decides Gate A. After GO, Development and QA run in the Engineer lane. The Product Lead decides Gate B. After HAND-OFF, engineers push the branch, review it and go live. Analytics reads the new metrics, and the next cycle starts at Research.">
   </picture>
 </p>
+
+## What engineers get
+
+- One local branch with the complete feature, one commit for each story, and a test for each acceptance criterion.
+- The feature is off by default, so a merge changes nothing for users.
+- A PR description, the test results, the known issues, and the exact commands to push it.
+- The same branch in one file, if the engineer works on another computer.
+
+Engineers push, review, merge and go live their own way. If they ask for changes, their comments start a new round.
 
 ## Install
 
@@ -32,7 +41,7 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 2. Run `/agentic-pm:start`. It sets up a `product/` folder and asks what you want to work on.
 3. Say yes to the next step. Each step ends with one, so you never need to remember a command.
 
-You confirm the KPIs, the option and both gates. Stop at any time: `/agentic-pm:start` finds your place again from the files.
+You confirm the KPIs, the option and both gates. At the end, your engineers get a finished branch with tests and the text for the PR. Stop at any time: `/agentic-pm:start` finds your place again from the files.
 
 No notes yet? [Try it on sample data](plugins/agentic-pm/README.md#try-it-on-sample-data).
 
@@ -52,7 +61,7 @@ Each step has one command. The command starts an agent, and the agent loads the 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="diagrams/images/steps-and-skills-dark.svg">
-    <img src="diagrams/images/steps-and-skills-light.svg" width="560" alt="The seven steps in order, with the command, the skills and the output of each. 1 Research writes the Evidence Pack. 2 Roadmap writes the Outcome Contract. 3 Prototype writes the Option Assessment. 4 Spec &amp; design writes the Product Slice. Then Gate A. 5 Development writes code, tests and a draft PR. 6 QA writes the delivery evidence. Then a person merges and releases. 7 Analytics writes the Gate B review. Then Gate B.">
+    <img src="diagrams/images/steps-and-skills-light.svg" width="560" alt="The seven steps in order, with the command, the skills and the output of each. 1 Research writes the Evidence Pack. 2 Roadmap writes the Outcome Contract. 3 Prototype writes the Option Assessment. 4 Spec &amp; design writes the Product Slice. Then Gate A. 5 Development writes code and tests on a local branch. 6 QA writes the delivery evidence. Then Gate B, and the handoff to engineers. 7 Analytics writes the metrics baseline for the next cycle.">
   </picture>
 </p>
 
@@ -61,7 +70,7 @@ Each step has one command. The command starts an agent, and the agent loads the 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="diagrams/images/decisions-dark.svg">
-    <img src="diagrams/images/decisions-light.svg" width="560" alt="Gate A, Product Lead: GO starts Development, REWORK goes back to Spec &amp; design or Prototype, NO-GO closes the feature. QA verdict: RELEASE lets an Engineer merge and release, HOLD goes back to Development. Gate B, Product Lead: CONTINUE or PIVOT starts the next cycle at Research, STOP closes the feature.">
+    <img src="diagrams/images/decisions-light.svg" width="560" alt="Gate A, Product Lead: GO starts Development, REWORK goes back to Spec &amp; design or Prototype, NO-GO closes the feature. QA verdict: READY moves on to Gate B, HOLD goes back to Development. Gate B, Product Lead: HAND-OFF gives the branch to engineers, ANOTHER-ROUND goes back to Development, PIVOT starts the next cycle at Research, STOP closes the feature. Engineers: MERGED starts the next cycle with new metrics, CHANGES goes back to Development.">
   </picture>
 </p>
 

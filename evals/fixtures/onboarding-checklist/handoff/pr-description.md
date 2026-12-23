@@ -1,0 +1,30 @@
+## What and why
+
+New trial users see a 4-step checklist in a side panel and can invite a teammate from it. It should raise trial-to-paid conversion from 8% to 11%.
+
+## Changes
+
+| Story | What changed | Commit |
+|-------|--------------|--------|
+| S-1 | The side panel shows 4 steps on first login and hides when all are done | 51d0c7e |
+| S-2 | An invite can be sent from the checklist through the Accounts API | 7c1e9d4 |
+
+## Tests
+
+- Unit and integration: 42 passed, 0 failed, at commit 7c1e9d4
+- Acceptance criteria: 3 of 3 pass
+
+## Feature switch
+
+`onboarding_checklist`, off by default. Turn it on for 50% of new trials first. The feature is off after a merge.
+
+## Risks and known issues
+
+- The invite step needs the Accounts invite API. See `web/checklist/invite.ts`.
+
+## Go live and undo
+
+- Go live: turn `onboarding_checklist` on for 50% of new trials, then for all.
+- Undo: turn the switch off. The table `onboarding_progress` can stay.
+
+_Built with Agentic-PM. Agents wrote this code. Product Lead (sample) approved the handoff._

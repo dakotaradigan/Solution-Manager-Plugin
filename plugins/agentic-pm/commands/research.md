@@ -1,6 +1,6 @@
 ---
 name: agentic-pm:research
-description: Product Lead lane. Run the research agent on your inputs to build a feature's Evidence Pack. Use to start a new feature, or a new cycle after Gate B.
+description: Product Lead lane. Run the research agent on your inputs to build a feature's Evidence Pack. Use to start a new feature or a new cycle.
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Agent, Skill
 user-invocable: true
 argument-hint: "[feature-slug] [input paths]"
@@ -20,7 +20,9 @@ Builds the Evidence Pack for one feature.
 
 4. **Ask two things** if the arguments do not say:
    - The question this research should answer, in one sentence.
-   - Where the inputs are. Default: a `research/` folder in the project. Also offer: the "Sources waiting for research" list in `product/funnel.md`, and, for a new cycle, the previous cycle's `gate-b-review.md`.
+   - Where the inputs are. Default: a `research/` folder in the project. Also offer: the "Sources waiting for research" list in `product/funnel.md`, and, for a new cycle, the previous cycle's `gate-b-decision.md` and `engineering-handoff.md`.
+
+   If the user has numbers, such as a CSV export, and there is no `metrics-baseline.md`, say that `/agentic-pm:analytics <slug>` can read them first. Go on without it if they say no.
 
 5. **Run the agent.** Launch the `agentic-pm:research-agent` agent with the slug, the question and the input paths.
 

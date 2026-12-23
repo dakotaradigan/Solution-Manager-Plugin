@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Before/after numbers for Gate B from a metrics CSV. Standard library only.
+"""Before and now numbers from a metrics CSV. Standard library only.
 
-    python3 kpi_window.py METRICS.csv --date-col week_start --release 2026-12-14 \
-        --metrics trial_to_paid_pct,invite_by_day3_pct [--window 4] [--actual last|mean] [--json]
+    python3 kpi_window.py METRICS.csv --date-col week_start \
+        --metrics trial_to_paid_pct,invite_by_day3_pct [--release 2026-12-14] [--window 4] [--actual last|mean] [--json]
 
 For each metric:
 - baseline: mean of the last WINDOW rows dated before the release,
 - actual:   the latest row on or after the release (--actual last, the default),
             or the mean of the last WINDOW rows on or after it (--actual mean),
 - rows_after: how many rows exist on or after the release.
+
+Without --release, the last WINDOW rows count as "after", so you see how the
+numbers move before anything shipped.
 
 Dates must be ISO dates (YYYY-MM-DD). Blank cells are skipped. Numbers may carry a
 %, a currency sign or thousands commas, as spreadsheet exports do.
@@ -29,6 +32,7 @@ def number(cell):
 
 def summarize(rows, date_col, release, metrics, window=4, actual="last"):
     rows = sorted(rows, key=lambda r: r[date_col])
+    release = release or rows[-min(window, len(rows))][date_col]
     before = [r for r in rows if r[date_col] < release]
     after = [r for r in rows if r[date_col] >= release]
     out = {}
@@ -55,7 +59,7 @@ def main(argv):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("csv")
     p.add_argument("--date-col", required=True)
-    p.add_argument("--release", required=True, help="First date the change was live (YYYY-MM-DD)")
+    p.add_argument("--release", help="First date the change was live (YYYY-MM-DD). Default: the last WINDOW rows are 'now'")
     p.add_argument("--metrics", required=True, help="Comma-separated column names")
     p.add_argument("--window", type=int, default=4)
     p.add_argument("--actual", choices=["last", "mean"], default="last")
@@ -68,7 +72,7 @@ def main(argv):
     if not rows or missing:
         print(f"Bad input: no rows, or missing columns {missing}", file=sys.stderr)
         return 2
-    bad_dates = [d for d in [a.release, *(r[a.date_col] for r in rows)] if not re.match(r"\d{4}-\d{2}-\d{2}", d or "")]
+    bad_dates = [d for d in [*([a.release] if a.release else []), *(r[a.date_col] for r in rows)] if not re.match(r"\d{4}-\d{2}-\d{2}", d or "")]
     if bad_dates:
         print(f"Bad input: dates must be YYYY-MM-DD, got {bad_dates[0]!r}", file=sys.stderr)
         return 2

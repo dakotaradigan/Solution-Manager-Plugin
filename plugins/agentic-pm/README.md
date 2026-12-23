@@ -1,10 +1,10 @@
 # Agentic-PM
 
-Agents handle the research and the backlog. Your team decides what to build.
+Agents research, build and test. Your team decides. Engineers push and go live.
 
-Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
+Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 2.0.2.** All seven agents and both gates, with handoff templates, scoring and the checker. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.1.** The plugin now ends in a finished branch for engineers. Company skills, a test set and production checks come next. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -15,10 +15,12 @@ flowchart LR
     P -- "Option Assessment" --> S["Spec & design agent"]
     S -- "Product Slice" --> GA{{"Gate A"}}
     GA -- "GO" --> D["Development agent"]
-    D -- "Code, tests, draft PR" --> Q["QA agent"]
-    Q -- "Delivery evidence" --> A["Analytics agent"]
-    A --> GB{{"Gate B"}}
-    GB -. "metrics become the next source" .-> R
+    D -- "Local branch" --> Q["QA agent"]
+    Q -- "Delivery evidence" --> GB{{"Gate B"}}
+    GB -- "ANOTHER-ROUND" --> D
+    GB -- "HAND-OFF" --> ENG(["Engineers push, review, go live"])
+    ENG -- "New metrics" --> A["Analytics agent"]
+    A -. "Metrics baseline" .-> R
 ```
 
 More diagrams: [diagrams/README.md](../../diagrams/README.md).
@@ -34,10 +36,11 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:prototype` | Product Lead: prototype and score options, record the chosen one. |
 | `/agentic-pm:spec` | Architect: write the Product Slice and prepare Gate A. |
 | `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
-| `/agentic-pm:develop` | Engineer: build the slice on a branch with tests, open a draft PR. |
-| `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give RELEASE or HOLD. |
-| `/agentic-pm:analytics` | Product Lead: after release, measure every KPI and guardrail and prepare Gate B. |
-| `/agentic-pm:gate-b` | Product Lead: decide CONTINUE, PIVOT or STOP; start the next cycle. |
+| `/agentic-pm:develop` | Engineer: build the slice on a local branch, behind a switch, with tests. |
+| `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give READY or HOLD. |
+| `/agentic-pm:gate-b` | Product Lead: decide HAND-OFF, ANOTHER-ROUND, PIVOT or STOP on the finished build. |
+| `/agentic-pm:handoff` | Engineer: pack the branch, write the PR text, and later record what the engineers said. |
+| `/agentic-pm:analytics` | Product Lead: read your numbers before research, or after engineers went live. Optional. |
 | `/agentic-pm:help` | Lanes, agents, gates and commands. |
 
 ## Install
@@ -53,7 +56,7 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 
 ## Set up for your team
 
-Run `/agentic-pm:start`. On the first run it creates `product/` in your project and asks for the lane owners and your main KPIs. You can skip both. Add the rest to `product/team-context.md` when you need it: your repositories and test command before `/agentic-pm:develop`, and your own scoring bands if the defaults do not fit.
+Run `/agentic-pm:start`. On the first run it creates `product/` in your project and asks for the lane owners and your main KPIs. You can skip both. Add the rest to `product/team-context.md` when you need it: your repositories, test command and feature switches before `/agentic-pm:develop`, and your own scoring bands if the defaults do not fit.
 
 ## Try it on sample data
 
@@ -81,27 +84,33 @@ cp -r ../Agentic-PM/sample-data/intake-app app && (cd app && git init -q -b main
 # in Claude Code:
 /agentic-pm:develop transition-intake
 /agentic-pm:qa transition-intake
+/agentic-pm:gate-b transition-intake
+/agentic-pm:handoff transition-intake
 ```
 
-To try the analytics agent and Gate B, use the released sample feature and its metrics:
+To try the analytics agent, use a sample feature that engineers took live, and its metrics. This starts the next cycle:
 
 ```bash
 mkdir -p product/features metrics
-cp -r ../Agentic-PM/evals/fixtures/onboarding-checklist product/features/ && rm product/features/onboarding-checklist/gate-b-review.md
+cp -r ../Agentic-PM/evals/fixtures/onboarding-checklist product/features/
 cp ../Agentic-PM/sample-data/metrics/trial-funnel.csv metrics/
 # in Claude Code:
-/agentic-pm:analytics onboarding-checklist metrics/trial-funnel.csv
-/agentic-pm:gate-b onboarding-checklist
+/agentic-pm:analytics onboarding-checklist-2 metrics/trial-funnel.csv
 ```
 
-## Safety: agents never merge or deploy
+## Safety: agents never push, merge or deploy
 
-development-agent and qa-agent are told never to merge, approve, push to the default branch or deploy, and the checker flags a merge by an agent or before RELEASE. Claude Code ignores hooks and permission modes in plugin agents, so to enforce it, add deny rules to your project's `.claude/settings.json`:
+- **A block, not only a rule.** The plugin has a [hook](https://code.claude.com/docs/en/hooks) that checks each shell command of its agents. It stops the usual push, pull request, merge, publish and deploy commands. It does not change what you, Claude in your main session or other plugins can do.
+- **It cannot know every script.** Do not give the agents production passwords or keys.
+- **Nothing is live after a merge.** The feature switch is off by default.
+- **Test a command:** `python3 <clone>/plugins/agentic-pm/scripts/block_push.py --test "git push origin main"`
+
+To stop a push from your main session too, add deny rules to your project's `.claude/settings.json`:
 
 ```json
 {
   "permissions": {
-    "deny": ["Bash(gh pr merge *)", "Bash(gh pr ready *)", "Bash(git push --force *)", "Bash(git push origin main)", "Bash(git push origin main *)"]
+    "deny": ["Bash(git push *)", "Bash(gh pr create *)", "Bash(gh pr merge *)"]
   }
 }
 ```

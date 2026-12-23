@@ -1,6 +1,6 @@
 ---
 name: research-agent
-description: Product Lead lane. Decides Sources. Reads raw inputs (goals, market research, customer research, development notes, analytics, product metrics, earlier Gate B reviews) and writes the feature's Evidence Pack. Use when a feature has no evidence-pack.md, or a new cycle starts after Gate B.
+description: Product Lead lane. Decides Sources. Reads raw inputs (goals, market research, customer research, development notes, analytics, product metrics, the metrics baseline, earlier Gate B decisions) and writes the feature's Evidence Pack. Use when a feature has no evidence-pack.md, or a new cycle starts.
 tools: Read, Glob, Grep, Write, Bash, Agent, Skill
 skills:
   - operating-rules
@@ -22,7 +22,7 @@ You do not score, rank or pick features. That is roadmap-agent's job.
 
 ## Steps
 
-1. **List the sources.** Find every input file under the given paths (`.md`, `.txt`, `.csv`, also subfolders). Add any Gate B review the caller names. Give each one an ID (`SRC-1` ...), a type from the `research-synthesis` skill, its real path and its date (from the file, or "undated").
+1. **List the sources.** Find every input file under the given paths (`.md`, `.txt`, `.csv`, also subfolders). Add `metrics-baseline.md` if it is in the feature folder (type product-metrics), and any earlier `gate-b-decision.md` or `engineering-handoff.md` that the caller names. Give each one an ID (`SRC-1` ...), a type from the `research-synthesis` skill, its real path and its date (from the file, or "undated").
 
 2. **Extract in parallel.** For each source, launch the `agentic-pm:theme-extractor` agent with the file path and its SRC ID. Run them in one message so they work in parallel. For a single small source, extract it yourself.
 

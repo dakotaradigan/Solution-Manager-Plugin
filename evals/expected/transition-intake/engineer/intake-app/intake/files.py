@@ -5,6 +5,7 @@ import io
 from dataclasses import dataclass, field
 
 from intake.security_master import lookup
+from intake.settings import require_smart_intake
 
 MANUAL_EXTENSIONS = (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff")
 
@@ -54,6 +55,7 @@ def _number(text):
 
 def upload_file(account, filename, content):
     """Attach a file to an account. CSVs are parsed now; PDFs and images are flagged for manual parsing."""
+    require_smart_intake()
     lower = filename.lower()
     if lower.endswith(MANUAL_EXTENSIONS):
         hf = HoldingsFile(filename, "unknown", lower.rsplit(".", 1)[-1], "manual parse")

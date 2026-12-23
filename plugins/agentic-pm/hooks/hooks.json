@@ -1,0 +1,13 @@
+{
+  "description": "Stops Agentic-PM agents from pushing, merging or deploying",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/block_push.py\"" }
+        ]
+      }
+    ]
+  }
+}

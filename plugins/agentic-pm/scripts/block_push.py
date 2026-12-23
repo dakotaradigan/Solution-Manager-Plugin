@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Claude Code hook: stop Agentic-PM agents from pushing, merging or deploying.
+
+Claude Code runs this before every Bash command (hooks/hooks.json). It blocks a
+command only when one of this plugin's agents runs it. Commands that a person
+or the main session runs are never touched.
+
+It knows the usual push, merge, publish and deploy commands. It cannot know
+every script, so do not give the agents production passwords or keys.
+
+Try a command:  python3 block_push.py --test "git push origin main"
+"""
+
+import json
+import os
+import re
+import shlex
+import sys
+
+REASON = ("Agentic-PM agents never push, merge or deploy ({found}). "
+          "Leave the work on the local branch. An engineer pushes it after Gate B.")
+
+# Words before the real command, such as `sudo git push`.
+WRAPPERS = {"sudo", "env", "time", "nohup", "command", "exec", "xargs", "nice", "then", "do", "else", "if", "while", "!", "{"}
+SHELLS = {"sh", "bash", "zsh", "dash", "eval"}
+INTERPRETERS = {"python", "python3", "node", "ruby", "perl", "deno", "bun"}
+GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
+# gh and glab: anything that is not on this list can change the remote.
+FORGE_READS = {"view", "list", "status", "diff", "checks", "checkout", "clone", "download", "watch", "search"}
+BLOCKED_WORDS = {
+    "kubectl": {"apply", "create", "delete", "edit", "patch", "replace", "rollout", "run", "scale", "set"},
+    "helm": {"install", "uninstall", "upgrade", "rollback"},
+    "terraform": {"apply", "destroy"}, "tofu": {"apply", "destroy"}, "terragrunt": {"apply", "destroy"},
+    "pulumi": {"up", "destroy"},
+    "docker": {"push"}, "podman": {"push"}, "gem": {"push"}, "twine": {"upload"}, "railway": {"up"},
+}
+for tool in ("npm", "pnpm", "yarn", "bun", "cargo", "poetry", "uv", "flit", "hatch", "pdm", "wrangler"):
+    BLOCKED_WORDS[tool] = {"publish"}
+# Tools that take `deploy`, `deploy:prod` or `deploy-prod` as a word.
+DEPLOYERS = {"npm", "npx", "pnpm", "yarn", "bun", "bunx", "make", "just", "task", "rake", "vercel", "netlify", "fly", "flyctl",
+             "firebase", "wrangler", "serverless", "sls", "cdk", "sam", "gcloud", "aws", "az", "railway", "eb", "cap",
+             "gradle", "gradlew", "mvn"}
+
+
+def split_commands(text):
+    """Split a shell line into simple commands, each a list of words."""
+    # Text in a heredoc is data, not a command, unless a shell reads it.
+    text = re.sub(r"(?m)^(?!.*\b(?:ba|z|da)?sh\b)(.*)<<-?\s*(['\"]?)(\w+)\2(.*)\n(?:.*\n)*?\s*\3\s*$", r"\1\4", text)
+    lexer = shlex.shlex(text.replace("\\\n", " "), posix=True, punctuation_chars=";&|()\n")
+    lexer.whitespace, lexer.whitespace_split, lexer.commenters = " \t\r", True, "#"
+    try:
+        words = list(lexer)
+    except ValueError:  # an open quote: read it as plain words
+        words = text.split()
+    commands, current = [], []
+    for word in words:
+        if word and set(word) <= set(";&|()\n"):
+            commands.append(current)
+            current = []
+        else:
+            current.append(word)
+    return [c for c in [*commands, current] if c]
+
+
+def find_blocked(text):
+    """Return the part of a shell command that pushes, merges or deploys, or None."""
+    for words in split_commands(text):
+        for word in words:  # `$(...)` or backticks inside quotes
+            for inner in re.findall(r"\$\((.+)\)|`(.+?)`", word, re.S):
+                found = find_blocked("".join(inner))
+                if found:
+                    return found
+        while words and (words[0] in WRAPPERS or re.match(r"\w+=", words[0])):
+            words = words[1:]
+        if not words:
+            continue
+        tool, args = os.path.basename(words[0]), words[1:]
+        if tool in SHELLS:
+            found = find_blocked(" ".join(args if tool == "eval" else [a for a in args if " " in a]))
+            if found:
+                return found
+        if tool in SHELLS | INTERPRETERS:  # the script it runs
+            script = next((os.path.basename(a) for a in args if not a.startswith("-")), "")
+            tool = script if "." in script else tool
+        plain = [a for a in args if not a.startswith("-")]
+        if tool == "git":
+            while args and args[0].startswith("-"):
+                args = args[2:] if args[0] in GIT_OPTIONS_WITH_VALUE else args[1:]
+            if args and args[0] in ("push", "send-pack"):
+                return f"git {args[0]}"
+        elif tool in ("gh", "glab"):
+            if plain[:1] == ["api"]:
+                method = re.search(r"(?:-X|--method)[ =]?(\w+)", " ".join(args))
+                sends = any(re.match(r"-[fF]|--(raw-)?field|--input", a) for a in args)
+                if (method and method.group(1).upper() != "GET") or (sends and not method):
+                    return f"{tool} api, a write"
+            elif len(plain) > 1 and not FORGE_READS & set(plain[:2]):
+                return " ".join([tool, *plain[:2]])
+        elif BLOCKED_WORDS.get(tool, set()) & set(plain[:3]):
+            return " ".join([tool, *plain[:2]])
+        elif tool in DEPLOYERS and any(re.match(r"deploy(ment)?\b", a) for a in plain):
+            return f"{tool} deploy"
+        elif tool == "vercel" and (not plain or "--prod" in args):
+            return "vercel"
+        elif re.fullmatch(r"(deploy|publish|release)[\w-]*\.(sh|py|js|ts)|deploy", tool):
+            return tool
+    return None
+
+
+def main(argv):
+    if argv[:1] == ["--test"]:
+        found = find_blocked(" ".join(argv[1:]))
+        print(f"blocked: {found}" if found else "allowed")
+        return 0
+    event = json.load(sys.stdin)
+    if not str(event.get("agent_type", "")).startswith("agentic-pm:"):
+        return 0
+    try:
+        found = find_blocked(event.get("tool_input", {}).get("command", ""))
+    except Exception as exc:  # when in doubt, stop
+        found = f"unreadable command, {type(exc).__name__}"
+    if found:
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": REASON.format(found=found),
+        }}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -10,7 +10,7 @@ This file is for people and agents working on the plugin source. Claude Code doe
 ```
 .claude-plugin/plugin.json
 commands/            start, status, help, research, roadmap, prototype, spec, gate-a, develop, qa,
-                     analytics, gate-b
+                     gate-b, handoff, analytics
 agents/              the 7 lane agents; workers theme-extractor,
                      evidence-gap-check, perspective-reviewer
 skills/
@@ -23,19 +23,25 @@ skills/
   requirements-generator/ nfr-definition/ canonical-data/ api-contracts/
   event-integration/ migration-path/ operating-model/
 references/
-  handoffs/                7 handoff templates
+  handoffs/                handoff templates, and the PR text
   gates.md
   funnel-state-template.md
   team-context.md
   domain-knowledge-base.md generic checklists
-scripts/check_handoffs.py  handoff checker (stdlib Python)
+hooks/hooks.json           stops our agents from pushing, merging or deploying
+scripts/                   Python, standard library only
+  check_handoffs.py        handoff checker, and the only place that says what comes next
+  new_round.py             keeps the last round's files as a record
+  pack_handoff.py          packs the verified branch for engineers
+  block_push.py            the hook
+  kpi_window.py            before and now numbers from a CSV
 ```
 
 ## Evals
 
 Run `python3 evals/run_evals.py` from the repository root before every PR. CI runs it too. When you change a rule, add an eval case that proves the checker enforces it.
 
-After changing an agent or a skill, run `python3 evals/run_skill_evals.py`. It starts each agent in the real Claude Code with a fake model and checks that its skills arrive. It needs the `claude` CLI, but no sign-in.
+After changing an agent, a skill or the hook, run `python3 evals/run_skill_evals.py`. It starts each agent in the real Claude Code with a fake model. It checks that its skills arrive and that it cannot push. It needs the `claude` CLI, but no sign-in.
 
 An agent that uses a skill needs `Skill` in its `tools:` line. List the skills it always needs under `skills:`, so that they are in its context from the start. Name the others in its instructions.
 

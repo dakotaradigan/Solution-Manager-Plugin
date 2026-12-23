@@ -34,6 +34,6 @@ Slice summary for the Product Lead: 3 stories (one household request, file parsi
 
 ## Handoff
 
-- On GO: development-agent builds the Product Slice on a branch and opens a draft PR.
-- On REWORK: back to spec-design-agent (slice) or prototype-agent (option). Say which in Conditions.
+- On GO: development-agent builds the Product Slice on a local branch.
+- On REWORK: back to spec-design-agent (slice) or prototype-agent (option). That agent archives this file when the rework is done.
 - On NO-GO: the feature closes. roadmap-agent picks the next backlog item.

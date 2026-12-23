@@ -9,4 +9,4 @@
 | `day1_tickets_per_100` | Day-1 support tickets per 100 trials | G-1 (guardrail) |
 | `checklist_live` | `yes` from the week the onboarding checklist shipped | — |
 
-Use it to try `/agentic-pm:analytics` and `/agentic-pm:gate-b`: the checklist went live on 2026-12-14. `plugins/agentic-pm/scripts/kpi_window.py` compares the weeks before and after. The eval suite checks that the fixture's Gate B review matches the last row.
+Use it to try `/agentic-pm:analytics`: the checklist went live on 2026-12-14. `plugins/agentic-pm/scripts/kpi_window.py` compares the weeks before and after. The eval suite checks that the baseline of the next cycle (`evals/fixtures/onboarding-checklist-2/`) matches the last row.

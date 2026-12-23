@@ -102,11 +102,11 @@ FLOW = [
     ("lead", "agent", ["Prototype"], ["Option", "Assessment"]),
     ("arch", "agent", ["Spec & design"], ["Product Slice"]),
     ("lead", "person", ["Gate A"], ["GO"]),
-    ("eng", "agent", ["Development"], ["Draft PR"]),
-    ("eng", "agent", ["QA"], ["RELEASE"]),
-    ("eng", "person", ["Merge and", "release"], ["Metrics"]),
-    ("lead", "agent", ["Analytics"], ["Gate B review"]),
-    ("lead", "person", ["Gate B"], []),
+    ("eng", "agent", ["Development"], ["Local branch"]),
+    ("eng", "agent", ["QA"], ["READY"]),
+    ("lead", "person", ["Gate B"], ["HAND-OFF"]),
+    ("eng", "person", ["Push, review", "and go live"], ["New metrics"]),
+    ("lead", "agent", ["Analytics"], []),
 ]
 
 
@@ -157,13 +157,13 @@ def timeline(theme):
             p.arrow([(x + w + 3 if nx > x else x - 3, middle), (drop, middle), (drop, ny - 5)])
             lines(drop + 12, (middle + ny) / 2, label, 20)
 
-    # Gate B loops back to Research around the right edge.
+    # Analytics loops back to Research around the right edge.
     x, y, w = box(len(FLOW) - 1)
     edge, note = W - 20, lanes["arch"][0] + 18
     first = top + box_h / 2
     p.arrow([(x + w + 4, y + box_h / 2), (edge, y + box_h / 2), (edge, first), (x + w + 6, first)], dash="9 8")
-    p.text(note, first - 14, "Next cycle, with new metrics", 22)
-    p.text(note, y + box_h / 2 - 14, "CONTINUE or PIVOT", 21)
+    p.text(note, first - 14, "The next cycle starts here", 22)
+    p.text(note, y + box_h / 2 - 14, "Metrics baseline", 21)
 
     key_y = height - 54
     p.rect(68, key_y, 40, 28, fill="muted", r=7)
@@ -188,14 +188,14 @@ STEPS = [
      ["canonical-data", "api-contracts", "event-integration", "migration-path", "operating-model", "codebase-discovery"],
      "Product Slice"),
     ("person", "Gate A", "gate-a", "The Product Lead says GO, REWORK or NO-GO.", [], [], None),
-    ("eng", "Development", "develop", "Builds on a branch, with a test per criterion.",
-     ["acceptance-tests", "codebase-discovery"], [], "Code, tests, draft PR"),
-    ("eng", "QA", "qa", "Checks every criterion: RELEASE or HOLD.",
+    ("eng", "Development", "develop", "Builds on a local branch, behind a switch.",
+     ["acceptance-tests", "codebase-discovery"], [], "Code and tests"),
+    ("eng", "QA", "qa", "Checks every criterion: READY or HOLD.",
      ["acceptance-tests", "nfr-definition"], [], "Delivery evidence"),
-    ("person", "Merge and release", None, "An Engineer merges the PR and releases.", [], [], None),
-    ("lead", "Analytics", "analytics", "Measures every KPI after the release.",
-     [], [], "Gate B review"),
-    ("person", "Gate B", "gate-b", "The Product Lead says CONTINUE, PIVOT or STOP.", [], [], None),
+    ("person", "Gate B", "gate-b", "HAND-OFF, ANOTHER-ROUND, PIVOT or STOP.", [], [], None),
+    ("person", "Engineers", "handoff", "Get the branch and the PR text. They push it.", [], [], None),
+    ("lead", "Analytics", "analytics", "Reads the new numbers for the next cycle.",
+     [], [], "Metrics baseline"),
 ]
 
 
@@ -271,13 +271,18 @@ DECISIONS = [
         ("NO-GO", "stop", ["Feature closed. Roadmap", "picks the next item"]),
     ], "Built, then QA checks it"),
     ("QA verdict", "eng", "QA agent", "Does every check pass?", [
-        ("RELEASE", "forward", ["An Engineer merges", "and releases"]),
+        ("READY", "forward", ["On to Gate B"]),
         ("HOLD", "back", ["Back to Development", "to fix the failures"]),
-    ], "Released, then Analytics measures it"),
-    ("Gate B", "person", "Product Lead", "Did it move the KPIs?", [
-        ("CONTINUE", "back", ["Back to Research: next", "cycle, same direction"]),
+    ], "The Product Lead tries the build"),
+    ("Gate B", "person", "Product Lead", "Do engineers get it?", [
+        ("HAND-OFF", "forward", ["Engineers push, review", "and go live"]),
+        ("ANOTHER-\nROUND", "back", ["Back to Development", "to improve it"]),
         ("PIVOT", "back", ["Back to Research: next", "cycle, new approach"]),
         ("STOP", "stop", ["Feature closed. Lessons", "become new sources"]),
+    ], "Engineers review it"),
+    ("Engineers", "person", "Their answer", "Does it go live?", [
+        ("MERGED", "forward", ["Live. New metrics start", "the next cycle"]),
+        ("CHANGES", "back", ["Back to Development with", "their comments"]),
     ], None),
 ]
 
@@ -286,7 +291,7 @@ def decisions(theme):
     row_h, head, gap = 74, 56, 74
     block_heights = [head + row_h * len(d[4]) for d in DECISIONS]
     height = 24 + sum(block_heights) + gap * (len(DECISIONS) - 1) + 76
-    p = Picture(theme, height, "The three decisions and where each answer sends the work")
+    p = Picture(theme, height, "The four decisions and where each answer sends the work")
     y = 24
     for (name, kind, who, question, answers, onward), h in zip(DECISIONS, block_heights):
         p.text(20, y + 28, question, 27, weight=700)
@@ -305,9 +310,12 @@ def decisions(theme):
             cy = rows_top + row_h * i + row_h / 2
             p.arrow([(20 + box_w + 4, mid), (trunk, mid), (trunk, cy), (258, cy)])
             fill = {"forward": "ink", "back": "bg", "stop": "bg"}[way]
-            p.rect(264, cy - 21, 136, 42, fill=fill, stroke="muted" if way == "stop" else "ink", r=21,
+            words = answer.split("\n")
+            tall = 42 + 18 * (len(words) - 1)
+            p.rect(264, cy - tall / 2, 136, tall, fill=fill, stroke="muted" if way == "stop" else "ink", r=21,
                    dash="5 5" if way == "stop" else None)
-            p.text(332, cy + 8, answer, 21, "bg" if way == "forward" else "ink", 700, "middle")
+            for n, word in enumerate(words):
+                p.text(332, cy + 8 + (n - (len(words) - 1) / 2) * 23, word, 21, "bg" if way == "forward" else "ink", 700, "middle")
             first = cy + 8 if len(lines) == 1 else cy - 6
             for n, words in enumerate(lines):
                 p.text(416, first + n * 27, words, 22)

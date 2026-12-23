@@ -14,7 +14,7 @@ Fill this in for your team. Every agent reads it. All sections are optional, but
 |------|----------------|---------|
 | Product Lead | [name] | Sources, Priorities, Option, Gate A, Gate B |
 | Architect | [name] | Spec and design |
-| Engineer | [name] | Merge, Release |
+| Engineer | [name] | Push, merge and go-live |
 
 ## North-star KPIs
 
@@ -37,5 +37,7 @@ Leave empty to use the defaults in the `prioritization-scoring` skill (€ and w
 ## Systems and code
 
 - Repositories: [links]
+- Default branch: [for example `main`]
 - Test command: [for example `npm test`]
+- Feature switches: [how your team turns a feature on, for example LaunchDarkly or an environment variable]
 - Branch and PR rules: [for example "feature branches, squash merge"]

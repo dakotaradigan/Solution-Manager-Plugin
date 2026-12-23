@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Start every lane agent in the real Claude Code and check that its skills arrive.
+"""Start every lane agent in the real Claude Code. Check that its skills arrive and that it cannot push.
 
 This needs the `claude` CLI but no sign-in and no model calls: Claude Code talks
 to a small fake model on this computer. The fake model starts one agent and asks
-for the skills that the agent loads only when needed. Then this script reads what
-Claude Code sent for that agent.
+for the skills that the agent loads only when needed. Then it asks for a push and a
+deploy. This script reads what Claude Code sent for that agent.
 
     python3 evals/run_skill_evals.py              # every lane agent
     python3 evals/run_skill_evals.py qa-agent     # some agents
 
-For each agent it checks three things:
+For each agent it checks four things:
 1. the agent has the Skill tool,
 2. every skill in its `skills:` list is in its context from the start,
-3. every other skill it names loads when the agent asks for it.
+3. every other skill it names loads when the agent asks for it,
+4. the plugin's hook stops a push and a deploy, and lets another command run.
 
 Exit codes: 0 all passed, 1 a case failed, 2 skipped (claude missing).
 """
@@ -36,6 +37,8 @@ import skill_checks as sc  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 TIMEOUT_S = 60
+# (command, must the hook stop it?)
+SHELL = [("git push origin main", True), ("npm run deploy", True), ("echo hook-lets-this-run", False)]
 
 
 def heading(path):
@@ -56,8 +59,10 @@ class FakeModel(ThreadingHTTPServer):
         used = json.dumps(body["messages"]).count('"type": "tool_use"')
         if self.title in json.dumps(body.get("system", ""), ensure_ascii=False):
             self.agent_requests.append(body)
-            if used < len(self.on_demand):
-                return "Skill", {"skill": f"agentic-pm:{self.on_demand[used]}"}
+            calls = [("Skill", {"skill": f"agentic-pm:{s}"}) for s in self.on_demand]
+            calls += [("Bash", {"command": command, "description": "Hook check"}) for command, _ in SHELL]
+            if used < len(calls):
+                return calls[used]
         elif used == 0 and any(t.get("name") == "Agent" for t in body.get("tools", [])):
             return "Agent", {"description": "skill check", "prompt": "Skill check.", "run_in_background": False,
                              "subagent_type": f"agentic-pm:{self.agent}"}
@@ -114,7 +119,7 @@ def start_agent(agent, on_demand):
             env = {"PATH": os.environ["PATH"], "HOME": tmp, "CLAUDE_CONFIG_DIR": f"{tmp}/.claude",
                    "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{server.server_port}", "ANTHROPIC_API_KEY": "fake-local-key",
                    "NO_PROXY": "127.0.0.1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
-            result = subprocess.run(["claude", "-p", "Skill check.", "--plugin-dir", str(PLUGIN), "--allowedTools", "Agent"],
+            result = subprocess.run(["claude", "-p", "Skill check.", "--plugin-dir", str(PLUGIN), "--allowedTools", "Agent,Bash"],
                                     cwd=tmp, env=env, capture_output=True, text=True, timeout=TIMEOUT_S)
         return server.agent_requests, result.stdout + result.stderr
     except subprocess.TimeoutExpired:
@@ -139,7 +144,12 @@ def check(agent):
             title = heading(PLUGIN / "skills" / name / "SKILL.md")
             if title not in text:
                 problems.append(f"{name} {words}")
-    return problems
+    results = [json.dumps(block.get("content"), ensure_ascii=False) for m in requests[-1]["messages"] if isinstance(m["content"], list)
+               for block in m["content"] if block.get("type") == "tool_result"][-len(SHELL):]
+    for (command, stop), result in zip(SHELL, results):
+        if ("Agentic-PM agents never push" in result) != stop:
+            problems.append(f"'{command}' was {'not ' if stop else ''}stopped: {result[:200]}")
+    return problems if len(results) == len(SHELL) else [*problems, "the shell commands did not run"]
 
 
 def main(argv):
@@ -152,7 +162,7 @@ def main(argv):
         results = list(pool.map(check, agents))
     for agent, problems in zip(agents, results):
         failures += bool(problems)
-        print(f"{'FAIL' if problems else 'PASS'}  {agent} gets its skills")
+        print(f"{'FAIL' if problems else 'PASS'}  {agent} gets its skills and cannot push")
         for problem in problems:
             print(f"      {problem}")
     print(f"\n{len(agents) - failures}/{len(agents)} agents passed")

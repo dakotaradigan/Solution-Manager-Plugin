@@ -9,11 +9,11 @@ status: handed-off
 
 # Delivery evidence: Onboarding checklist
 
-## Release
+## Build
 
-- Branch: feat/onboarding-checklist
-- Pull request: https://example.com/pr/101
-- Merged by: Engineer (sample)
+- Branch: agentic-pm/onboarding-checklist
+- Commit: 7c1e9d4a2b
+- Feature switch: onboarding_checklist, off by default
 
 ## Acceptance results
 
@@ -26,16 +26,17 @@ status: handed-off
 ## Test results
 
 - Unit and integration: 42 passed, 0 failed
+- Verified at commit 7c1e9d4a2b, with the switch on and off
 
 ## Known issues
 
 - None.
 
-## Release verdict
+## QA verdict
 
-Verdict: RELEASE
+Verdict: READY
 
 ## Handoff
 
-- On RELEASE (every result is pass): a human releases, then analytics-agent measures.
+- On READY: Gate B (`/agentic-pm:gate-b`).
 - On HOLD: back to development-agent with the failed results and known issues.

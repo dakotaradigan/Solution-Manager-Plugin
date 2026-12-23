@@ -10,35 +10,36 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 2.0.2
-Agents handle the research and the backlog. Your team decides what to build.
+Agentic-PM 3.0.0-alpha.1
+Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
 
 THE STEPS, IN ORDER                                        WRITES
+  0  /agentic-pm:analytics   Read your numbers (optional)  Metrics baseline
   1  /agentic-pm:research    Find the evidence             Evidence Pack
   2  /agentic-pm:roadmap     Set KPIs, score the backlog   Outcome Contract
   3  /agentic-pm:prototype   Try 2 to 4 options            Option Assessment
   4  /agentic-pm:spec        Write stories and design      Product Slice
   ◆  /agentic-pm:gate-a      You decide: GO, REWORK, NO-GO
-  5  /agentic-pm:develop     Build on a branch, with tests Code, tests, draft PR
+  5  /agentic-pm:develop     Build on a local branch       Code, tests
   6  /agentic-pm:qa          Check every criterion         Delivery evidence
-  ◆  A person merges and releases
-  7  /agentic-pm:analytics   Measure every KPI             Gate B review
-  ◆  /agentic-pm:gate-b      You decide: CONTINUE, PIVOT, STOP
+  ◆  /agentic-pm:gate-b      You decide: HAND-OFF, ANOTHER-ROUND, PIVOT, STOP
+  7  /agentic-pm:handoff     Pack the branch               PR text, handoff file
+  ◆  An engineer pushes, reviews, merges and goes live
 
 ANY TIME
   /agentic-pm:start    The next step for each feature
   /agentic-pm:status   All features, and a check of every file
 
 WHO DECIDES
-  Product Lead   steps 1, 2, 3, 7 and both gates
+  Product Lead   steps 0, 1, 2, 3 and both gates
   Architect      step 4
-  Engineer       steps 5 and 6, the merge and the release
+  Engineer       steps 5, 6 and 7, the push, the merge and the go-live
   One person can hold all three lanes.
 
 SAFETY
-  Agents never decide a gate, never merge and never deploy.
+  Agents never decide a gate, and never push, merge or deploy.
 
 FILES
   product/team-context.md            your team, KPIs and repositories

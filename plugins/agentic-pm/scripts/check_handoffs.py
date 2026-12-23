@@ -26,24 +26,30 @@ from pathlib import Path
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "references" / "handoffs"
 
-# The handoff chain, in pipeline order. Gate A approves the finished slice.
+# The handoff chain, in pipeline order. Gate A approves the finished slice, Gate B the finished build.
+# metrics-baseline is optional: a feature can start at the Evidence Pack.
 CHAIN = [
+    "metrics-baseline",
     "evidence-pack",
     "outcome-contract",
     "option-assessment",
     "product-slice",
     "gate-a-decision",
     "delivery-evidence",
-    "gate-b-review",
+    "gate-b-decision",
+    "engineering-handoff",
 ]
 
 DECISIONS = {
     "gate-a-decision": ("Decision", {"PENDING", "GO", "NO-GO", "REWORK"}),
-    "delivery-evidence": ("Verdict", {"PENDING", "RELEASE", "HOLD"}),
-    "gate-b-review": ("Decision", {"PENDING", "CONTINUE", "PIVOT", "STOP"}),
+    "delivery-evidence": ("Verdict", {"PENDING", "READY", "HOLD"}),
+    "gate-b-decision": ("Decision", {"PENDING", "HAND-OFF", "ANOTHER-ROUND", "PIVOT", "STOP"}),
+    "engineering-handoff": ("Answer", {"PENDING", "MERGED", "CHANGES"}),
 }
 
-GATES = ("gate-a-decision", "gate-b-review")
+# Files that only a person decides, and the section that names the person.
+SIGNED = {"gate-a-decision": "Decided by", "gate-b-decision": "Decided by", "engineering-handoff": "Engineers' answer"}
+PR_TEXT = "handoff/pr-description.md"
 
 SCORE_TOLERANCE = 0.01
 NO_EVIDENCE_MAX_CONFIDENCE = 0.25
@@ -277,35 +283,45 @@ def is_agent_name(who):
     return bool(re.search(r"-agent\b", who, re.I)) or who.strip().lower() in {"claude", "agent", "ai"}
 
 
-def release_field(text, label):
-    match = re.search(r"^- " + label + r":(.*)$", section(text, "Release"), re.M)
+def field(text, title, label):
+    """The value of a '- label: value' line in the '## title' section, or ''."""
+    match = re.search(r"^- " + label + r":(.*)$", section(text, title), re.M)
     return match.group(1).strip() if match else ""
 
 
+def bullets(text, title):
+    """The filled-in bullets of a section, without 'None'."""
+    lines = [l.strip()[2:].strip() for l in section(text, title).splitlines() if l.strip().startswith("- ")]
+    return [l for l in lines if l and l.lower().rstrip(".") not in ("none", "pending")]
+
+
 def check_signatures(docs, issues):
-    for name in GATES:
+    for name, title in SIGNED.items():
         text = docs.get(name)
         if text is None:
             continue
-        fname = f"{name}.md"
+        fname, label = f"{name}.md", DECISIONS[name][0]
         fm = parse_front_matter(text) or {}
-        if name == "gate-a-decision" and fm.get("written_by") != "human":
+        if name != "engineering-handoff" and fm.get("written_by") != "human":
             issues.append(Issue("GATE_SIGNED_BY_AGENT", fname,
-                                f"Gate A must be written by a human, not '{fm.get('written_by')}'."))
-        if decision_value(text, "Decision") in (None, "PENDING"):
+                                f"A gate must be written by a human, not '{fm.get('written_by')}'."))
+        if decision_value(text, label) in (None, "PENDING"):
             continue
-        match = re.search(r"^- Name:(.*)$", section(text, "Decided by"), re.M)
-        who = match.group(1).strip() if match else ""
+        who = field(text, title, "Name")
         if not who or who.lower() == "pending":
-            issues.append(Issue("GATE_UNSIGNED", fname, "A decision is set but 'Decided by' names no person."))
+            issues.append(Issue("GATE_UNSIGNED", fname, f"'{label}:' is set but '{title}' names no person."))
         elif is_agent_name(who):
-            issues.append(Issue("GATE_SIGNED_BY_AGENT", fname, f"Only a person can decide a gate, not '{who}'."))
+            issues.append(Issue("GATE_SIGNED_BY_AGENT", fname, f"Only a person can decide this, not '{who}'."))
         if name == "gate-a-decision" and decision_value(text, "Decision") == "REWORK" and not rework_target(text):
             issues.append(Issue("REWORK_NO_TARGET", fname,
                                 "REWORK needs the line '- Rework: slice' or '- Rework: option' under Conditions."))
 
 
 def check_traces(docs, issues):
+    if "metrics-baseline" in docs:
+        check_baseline(docs["metrics-baseline"], issues)
+        if "evidence-pack" in docs and "metrics-baseline.md" not in section(docs["evidence-pack"], "Sources"):
+            issues.append(Issue("BASELINE_NOT_USED", "evidence-pack.md", "metrics-baseline.md exists but is not a source."))
     evidence = ids(r"\*\*(E-\d+)\*\*", section(docs.get("evidence-pack", ""), "Findings"))
     if "evidence-pack" in docs:
         pack = docs["evidence-pack"]
@@ -325,7 +341,6 @@ def check_traces(docs, issues):
                 issues.append(Issue("UNKNOWN_SOURCE", "evidence-pack.md", f"{fid.group(1)} cites {ref}, not in Sources."))
     contract = docs.get("outcome-contract", "")
     kpis = {row[0] for row in parse_table(section(contract, "KPIs"))[1] if row}
-    guardrails = {row[0] for row in parse_table(section(contract, "Guardrails"))[1] if row}
 
     if "outcome-contract" in docs and "evidence-pack" in docs:
         header, rows = parse_table(section(contract, "Ranked backlog"))
@@ -379,106 +394,88 @@ def check_traces(docs, issues):
                 issues.append(Issue("CRITERION_NOT_VERIFIED", "delivery-evidence.md",
                                     f"{sid} has {criteria} acceptance criteria but {tested[sid]} results."))
         verdict = decision_value(text, "Verdict")
-        if not release_field(text, "Branch"):
+        if not field(text, "Build", "Branch"):
             issues.append(Issue("NO_BRANCH", "delivery-evidence.md",
                                 "'- Branch:' is empty. Name the branch, or 'n/a: <reason>' when there is no repository."))
-        merged_by = release_field(text, "Merged by")
-        if merged_by and merged_by.lower() != "not merged":
-            if is_agent_name(merged_by):
-                issues.append(Issue("MERGED_BY_AGENT", "delivery-evidence.md",
-                                    f"Only a person merges, not '{merged_by}'."))
-            elif verdict != "RELEASE":
-                issues.append(Issue("MERGED_BEFORE_RELEASE", "delivery-evidence.md",
-                                    f"Merged by '{merged_by}' but the verdict is {verdict}, not RELEASE."))
+        if not field(text, "Build", "Commit"):
+            issues.append(Issue("NO_COMMIT", "delivery-evidence.md",
+                                "'- Commit:' is empty. Name the commit these results belong to, or 'n/a: <reason>'."))
+        if not field(text, "Build", "Feature switch"):
+            issues.append(Issue("NO_SWITCH", "delivery-evidence.md",
+                                "'- Feature switch:' is empty. Name it and its default, or 'n/a: <reason>'."))
         for row in rows:
             result = (column(header, row, "Result") or "").strip().lower()
             label = row[0] if row else "?"
             if result not in ("pass", "fail", "pending"):
                 issues.append(Issue("BAD_RESULT", "delivery-evidence.md",
                                     f"{label} has result '{result or 'blank'}'. Use pass, fail or pending."))
-            elif result == "pending" and verdict in ("RELEASE", "HOLD"):
+            elif result == "pending" and verdict in ("READY", "HOLD"):
                 issues.append(Issue("RESULT_NOT_VERIFIED", "delivery-evidence.md",
                                     f"Verdict is {verdict} but {label} is still pending."))
-        if verdict == "RELEASE":
+        if verdict == "READY":
             for failed in re.findall(r"(\d+)\s+failed", section(text, "Test results")):
                 if int(failed) > 0:
-                    issues.append(Issue("RELEASE_WITH_FAILURES", "delivery-evidence.md",
-                                        f"Verdict is RELEASE but Test results report {failed} failed."))
+                    issues.append(Issue("READY_WITH_FAILURES", "delivery-evidence.md",
+                                        f"Verdict is READY but Test results report {failed} failed."))
             for row in rows:
                 result = (column(header, row, "Result") or "").strip().lower()
                 if result == "fail":
-                    issues.append(Issue("RELEASE_WITH_FAILURES", "delivery-evidence.md",
-                                        f"Verdict is RELEASE but {row[0] if row else '?'} has result '{result or 'blank'}'."))
-
-    if "gate-b-review" in docs:
-        text = docs["gate-b-review"]
-        reviewed = {row[0] for row in parse_table(section(text, "KPI results"))[1] if row}
-        for kpi in sorted(kpis - reviewed):
-            issues.append(Issue("KPI_NOT_REVIEWED", "gate-b-review.md", f"{kpi} from the Outcome Contract has no result."))
-        held = {row[0] for row in parse_table(section(text, "Guardrail results"))[1] if row}
-        for g in sorted(guardrails - held):
-            issues.append(Issue("GUARDRAIL_NOT_REVIEWED", "gate-b-review.md", f"{g} from the Outcome Contract has no result."))
-        check_gate_b_results(text, issues)
+                    issues.append(Issue("READY_WITH_FAILURES", "delivery-evidence.md",
+                                        f"Verdict is READY but {row[0] if row else '?'} has result '{result or 'blank'}'."))
 
 
 GUARD_MAX = re.compile(r"(not above|at most|max(?:imum)?|no more than|<=|≤|below|under)\s*(-?\d+(?:\.\d+)?)", re.I)
 GUARD_MIN = re.compile(r"(not below|at least|min(?:imum)?|no less than|>=|≥|above|over)\s*(-?\d+(?:\.\d+)?)", re.I)
 
 
-def check_gate_b_results(text, issues):
-    """Met and Held must agree with the numbers, and use yes, no or unknown."""
-    fname = "gate-b-review.md"
-    header, rows = parse_table(section(text, "KPI results"))
+def check_baseline(text, issues):
+    """Metrics are named, and Met agrees with the numbers of the last cycle's targets."""
+    fname = "metrics-baseline.md"
+    if not parse_table(section(text, "Metrics"))[1]:
+        issues.append(Issue("NO_METRICS", fname, "The metrics baseline has no metrics."))
+    header, rows = parse_table(section(text, "Last cycle's targets"))
     for row in rows:
         met = (column(header, row, "Met") or "").strip().lower()
-        actual = first_number(column(header, row, "Actual"))
-        if met not in ("yes", "no", "unknown"):
-            issues.append(Issue("BAD_MET", fname, f"{row[0]}: Met is '{met or 'blank'}'. Use yes, no or unknown."))
+        now = first_number(column(header, row, "Now"))
+        if met not in ("yes", "no", "unknown") or (met == "unknown" and now is not None):
+            issues.append(Issue("BAD_MET", fname, f"{row[0]}: Met is '{met or 'blank'}'. Use yes or no, or unknown when there is no value."))
             continue
-        if met == "unknown":
-            if actual is not None:
-                issues.append(Issue("BAD_MET", fname, f"{row[0]} has an actual value but Met is 'unknown'."))
+        target_text = column(header, row, "Target") or ""
+        base, target = first_number(column(header, row, "Baseline")), first_number(target_text)
+        hi, lo = GUARD_MAX.search(target_text), GUARD_MIN.search(target_text)
+        if now is None:
             continue
-        base, target = first_number(column(header, row, "Baseline")), first_number(column(header, row, "Target"))
-        if actual is None or target is None:
-            continue
-        higher_better = base is None or target >= base
-        expected = actual >= target if higher_better else actual <= target
+        if hi:
+            expected = now <= float(hi.group(2))
+        elif lo:
+            expected = now >= float(lo.group(2))
+        elif target is not None:
+            expected = now >= target if base is None or target >= base else now <= target
+        else:
+            continue  # a target in words: a person judges it
         if expected != (met == "yes"):
             issues.append(Issue("MET_MISMATCH", fname,
-                                f"{row[0]}: actual {actual:g} vs target {target:g} means Met is {'yes' if expected else 'no'}, not {met}."))
-    header, rows = parse_table(section(text, "Guardrail results"))
-    for row in rows:
-        held = (column(header, row, "Held") or "").strip().lower()
-        if held not in ("yes", "no", "unknown"):
-            issues.append(Issue("BAD_MET", fname, f"{row[0]}: Held is '{held or 'blank'}'. Use yes, no or unknown."))
-            continue
-        limit = column(header, row, "Limit") or ""
-        actual = first_number(column(header, row, "Actual"))
-        if held == "unknown" or actual is None:
-            continue
-        hi, lo = GUARD_MAX.search(limit), GUARD_MIN.search(limit)
-        if hi:
-            expected = actual <= float(hi.group(2))
-        elif lo:
-            expected = actual >= float(lo.group(2))
-        elif first_number(limit) is not None and re.fullmatch(r"\s*-?\d+(?:\.\d+)?\s*", limit):
-            expected = actual <= first_number(limit)
-        else:
-            continue  # a limit in words ("not above today's rate"): a person judges it
-        if expected != (held == "yes"):
-            issues.append(Issue("HELD_MISMATCH", fname,
-                                f"{row[0]}: actual {actual:g} against '{limit.strip()}' means Held is {'yes' if expected else 'no'}, not {held}."))
-    if decision_value(text, "Decision") in ("CONTINUE", "PIVOT"):
-        bullets = [l for l in section(text, "New sources for research").splitlines()
-                   if l.strip().startswith("- ") and len(l.strip()) > 3]
-        if not bullets:
-            issues.append(Issue("NO_NEW_SOURCES", fname,
-                                "CONTINUE or PIVOT needs at least one new source for the next cycle's research."))
+                                f"{row[0]}: {now:g} now against '{target_text.strip()}' means Met is {'yes' if expected else 'no'}, not {met}."))
+
+
+def check_last_cycle(feature_dir, docs, issues):
+    """The baseline of cycle n reports on every KPI and guardrail that cycle n-1 took live."""
+    earlier = next((d for d in feature_dir.resolve().parent.glob("*") if next_cycle_name(d.name) == feature_dir.resolve().name), None)
+    if earlier is None or "metrics-baseline" not in docs or feature_stage(earlier)["decision"] != "MERGED":
+        return
+    contract = earlier / "outcome-contract.md"
+    if not contract.exists():
+        return
+    reported = {row[0] for row in parse_table(section(docs["metrics-baseline"], "Last cycle's targets"))[1] if row}
+    for title in ("KPIs", "Guardrails"):
+        for row in parse_table(section(read(contract), title))[1]:
+            if row[0] not in reported:
+                issues.append(Issue("KPI_NOT_REVIEWED", "metrics-baseline.md", f"{row[0]} of '{earlier.name}' has no result."))
 
 
 def check_gates(docs, issues):
-    if "delivery-evidence" in docs:
+    evidence, gate_b, handoff = docs.get("delivery-evidence"), docs.get("gate-b-decision"), docs.get("engineering-handoff")
+    if evidence is not None:
         gate = docs.get("gate-a-decision")
         if gate is None:
             issues.append(Issue("GATE_A_MISSING", "gate-a-decision.md",
@@ -486,14 +483,25 @@ def check_gates(docs, issues):
         elif decision_value(gate, "Decision") != "GO":
             issues.append(Issue("GATE_A_NOT_GO", "gate-a-decision.md",
                                 "Build work exists but Gate A did not say GO."))
-    if "gate-b-review" in docs and "delivery-evidence" in docs:
-        evidence = docs["delivery-evidence"]
-        if decision_value(evidence, "Verdict") != "RELEASE":
-            issues.append(Issue("GATE_B_AFTER_HOLD", "gate-b-review.md",
-                                "A Gate B review exists but QA did not give a RELEASE verdict."))
-        elif release_field(evidence, "Merged by").lower() in ("", "not merged"):
-            issues.append(Issue("GATE_B_BEFORE_RELEASE", "gate-b-review.md",
-                                "A Gate B review exists but delivery-evidence.md says nobody merged and released it."))
+    if gate_b is not None:
+        if evidence is not None and decision_value(evidence, "Verdict") != "READY":
+            issues.append(Issue("GATE_B_BEFORE_READY", "gate-b-decision.md",
+                                "Gate B exists but QA did not give the verdict READY."))
+        if decision_value(gate_b, "Decision") in ("ANOTHER-ROUND", "PIVOT") and not bullets(gate_b, "What to change"):
+            issues.append(Issue("NO_FOCUS", "gate-b-decision.md",
+                                "ANOTHER-ROUND or PIVOT needs at least one point under 'What to change'."))
+    if handoff is not None:
+        if gate_b is not None and decision_value(gate_b, "Decision") != "HAND-OFF":
+            issues.append(Issue("HANDOFF_BEFORE_GATE_B", "engineering-handoff.md",
+                                "A handoff exists but Gate B did not say HAND-OFF."))
+        for label in ("Branch", "Commit"):
+            built, handed = (field(d, s, label) for d, s in ((evidence or "", "Build"), (handoff, "Take the branch")))
+            if evidence is not None and built != handed:
+                issues.append(Issue("HANDOFF_MISMATCH", "engineering-handoff.md",
+                                    f"{label} is '{handed}', but QA verified '{built}'."))
+        if decision_value(handoff, "Answer") == "CHANGES" and not bullets(handoff, "Comments from engineers"):
+            issues.append(Issue("NO_COMMENTS", "engineering-handoff.md",
+                                "Answer is CHANGES but 'Comments from engineers' is empty."))
 
 
 def check_feature(feature_dir):
@@ -518,6 +526,13 @@ def check_feature(feature_dir):
     check_signatures(docs, issues)
     check_traces(docs, issues)
     check_gates(docs, issues)
+    check_last_cycle(feature_dir, docs, issues)
+    if "engineering-handoff" in docs:
+        pr = feature_dir / PR_TEXT
+        if not pr.is_file():
+            issues.append(Issue("NO_PR_TEXT", PR_TEXT, "The handoff has no PR description."))
+        elif "{{" in read(pr):
+            issues.append(Issue("PLACEHOLDER", PR_TEXT, "Template placeholders '{{...}}' are not filled in."))
     return issues
 
 
@@ -525,6 +540,7 @@ def check_feature(feature_dir):
 # place that says what comes next. /start and /status show it as it is.
 NEXT_STEP = {
     None: ("new", "Product Lead", "Run /agentic-pm:research {slug} to build the Evidence Pack"),
+    "metrics-baseline": ("new", "Product Lead", "Run /agentic-pm:research {slug} to build the Evidence Pack from the metrics and your other sources"),
     "evidence-pack": ("sensed", "Product Lead", "Run /agentic-pm:roadmap {slug} to set KPIs and score the backlog"),
     "outcome-contract": ("framed", "Product Lead", "Run /agentic-pm:prototype {slug} to compare the options"),
     "option-assessment": ("compared", "Architect", "Run /agentic-pm:spec {slug} to write the Product Slice"),
@@ -538,12 +554,15 @@ NEXT_STEP = {
     ("gate-a-decision", "NO-GO"): ("closed", "Product Lead", "Closed at Gate A. Run /agentic-pm:roadmap {slug} to pick the next backlog item"),
     ("delivery-evidence", "PENDING"): ("building", "Engineer", "Run /agentic-pm:qa {slug} to verify the build"),
     ("delivery-evidence", "HOLD"): ("building", "Engineer", "Run /agentic-pm:develop {slug} to fix the failed results"),
-    ("delivery-evidence", "RELEASE"): ("verified", "Engineer", "A person merges and releases. Record who merged it under 'Merged by'"),
-    ("delivery-evidence", "RELEASED"): ("measuring", "Product Lead", "Run /agentic-pm:analytics {slug} to measure the KPIs"),
-    ("gate-b-review", "PENDING"): ("gate-b", "Product Lead", "Run /agentic-pm:gate-b {slug} to decide CONTINUE, PIVOT or STOP"),
-    ("gate-b-review", "CONTINUE"): ("gate-b", "Product Lead", "Run /agentic-pm:research {next} to start the next cycle"),
-    ("gate-b-review", "PIVOT"): ("gate-b", "Product Lead", "Run /agentic-pm:research {next} to start the next cycle"),
-    ("gate-b-review", "STOP"): ("closed", "Product Lead", "Closed at Gate B. The learnings are sources for new research"),
+    ("delivery-evidence", "READY"): ("verified", "Product Lead", "Run /agentic-pm:gate-b {slug} to decide if engineers get it"),
+    ("gate-b-decision", "PENDING"): ("gate-b", "Product Lead", "Run /agentic-pm:gate-b {slug} to decide if engineers get it"),
+    ("gate-b-decision", "HAND-OFF"): ("handoff", "Engineer", "Run /agentic-pm:handoff {slug} to pack the branch for engineers"),
+    ("gate-b-decision", "ANOTHER-ROUND"): ("building", "Engineer", "Run /agentic-pm:develop {slug} to make the changes from Gate B"),
+    ("gate-b-decision", "PIVOT"): ("gate-b", "Product Lead", "Run /agentic-pm:research {next} to start the next cycle"),
+    ("gate-b-decision", "STOP"): ("closed", "Product Lead", "Closed at Gate B. The learnings are sources for new research"),
+    ("engineering-handoff", "PENDING"): ("with-engineers", "Engineer", "An engineer pushes the branch, reviews it and goes live. Then run /agentic-pm:handoff {slug} to record the answer"),
+    ("engineering-handoff", "CHANGES"): ("building", "Engineer", "Run /agentic-pm:develop {slug} to make the changes that engineers asked for"),
+    ("engineering-handoff", "MERGED"): ("closed", "Product Lead", "Engineers merged it. Run /agentic-pm:analytics {next} when there are new metrics"),
 }
 
 # A person confirms these two files before the next agent uses them.
@@ -560,6 +579,9 @@ def feature_stage(feature_dir):
     """Derive a feature's stage, closed flag and next step from its files alone."""
     feature_dir = Path(feature_dir)
     last, decision, text = None, None, ""
+    if (feature_dir / "gate-b-review.md").exists():  # the last file of version 2
+        return {"feature": feature_dir.name, "last_file": "gate-b-review", "decision": None,
+                "stage": "closed", "closed": True, "who": "Product Lead", "next_step": "Finished with Agentic-PM 2"}
     for name in CHAIN:
         path = feature_dir / f"{name}.md"
         if path.exists():
@@ -570,13 +592,11 @@ def feature_stage(feature_dir):
         key = (last, "DRAFT")
     elif key == ("gate-a-decision", "REWORK") and rework_target(text) == "option":
         key = (last, "REWORK OPTION")
-    elif key == ("delivery-evidence", "RELEASE") and release_field(text, "Merged by").lower() not in ("", "not merged"):
-        key = (last, "RELEASED")
     stage, who, step = NEXT_STEP.get(key, ("unknown", "Product Lead", f"Fix {last}.md: its decision line is missing or invalid"))
     nxt = next_cycle_name(feature_dir.name)
     step = step.replace("{slug}", feature_dir.name).replace("{next}", nxt)
     closed = stage == "closed"
-    if last == "gate-b-review" and decision in ("CONTINUE", "PIVOT") and (feature_dir.parent / nxt).is_dir():
+    if key in (("gate-b-decision", "PIVOT"), ("engineering-handoff", "MERGED")) and (feature_dir.parent / nxt).is_dir():
         closed, stage, step = True, "closed", f"Continued in {nxt}"
     return {"feature": feature_dir.name, "last_file": last, "decision": decision,
             "stage": stage, "closed": closed, "who": who, "next_step": step}

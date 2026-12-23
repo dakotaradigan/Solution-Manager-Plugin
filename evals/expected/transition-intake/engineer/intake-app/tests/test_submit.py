@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from intake import notify
 from intake.requests import EVENTS, Account, ValidationError, submit_request
@@ -8,6 +9,7 @@ def household_accounts():
     return [Account("taxable", "111-11-1111"), Account("ira", "111-11-1111"), Account("trust", "22-2222222")]
 
 
+@mock.patch.dict("os.environ", SMART_INTAKE="on")
 class S1SubmitRequestTest(unittest.TestCase):
     def test_s1_one_request_links_three_accounts(self):
         req = submit_request("Lee household", "rm@example.com", household_accounts())
@@ -22,6 +24,7 @@ class S1SubmitRequestTest(unittest.TestCase):
         self.assertEqual(len(EVENTS), events_before)
 
 
+@mock.patch.dict("os.environ", SMART_INTAKE="on")
 class S3ReceiptTest(unittest.TestCase):
     def test_s3_receipt_id_shown_and_emailed(self):
         notify.OUTBOX.clear()

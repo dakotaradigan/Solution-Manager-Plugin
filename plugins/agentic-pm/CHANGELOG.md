@@ -1,5 +1,28 @@
 # Changelog
 
+## 3.0.0-alpha.1 (2026-12-23)
+
+First step to version 3. The plugin now builds the complete feature and gives engineers a finished branch. Engineers push it, review it and go live.
+
+### Added
+- `/agentic-pm:handoff`: packs the branch that QA verified, writes the PR text and the exact commands, and later records what the engineers said. MERGED closes the feature. CHANGES starts a new round with their comments.
+- A block on push, pull request, merge, publish and deploy commands. It works for this plugin's agents only. A person can still run them.
+- Feature switches: a new feature is off by default, and QA checks that nothing changes for users while it is off.
+- Rounds: after HOLD, ANOTHER-ROUND or CHANGES, the work continues on the same branch, and the files of the last round stay as a record.
+- `metrics-baseline.md`: `/agentic-pm:analytics` can read your numbers before research starts, or compare new numbers with the last cycle's targets.
+
+### Changed
+- **Gate B has a new question: do engineers get this build?** The answers are HAND-OFF, ANOTHER-ROUND, PIVOT and STOP. It comes before a release, not after.
+- The development agent keeps its work on a local branch. It no longer opens a draft PR.
+- The QA verdict is READY or HOLD. It was RELEASE or HOLD.
+- `/agentic-pm:analytics` is optional, and it starts a cycle. It no longer prepares Gate B.
+- The three README pictures and the diagrams show the new flow.
+
+### If you upgrade with an open feature
+- A feature that has a `gate-b-review.md` counts as closed. Start its next cycle with `/agentic-pm:analytics` or `/agentic-pm:research`.
+- A feature that is in Development or QA: rename its `delivery-evidence.md` to `delivery-evidence-1.md` and run `/agentic-pm:develop` again. The agent continues on the same branch and writes the new file.
+- All earlier files stay valid.
+
 ## 2.0.2 (2026-12-22)
 
 A review of the whole plugin as a first-time user.

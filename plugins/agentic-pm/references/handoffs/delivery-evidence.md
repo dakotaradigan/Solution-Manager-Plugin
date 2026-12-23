@@ -11,11 +11,11 @@ status: {{draft | handed-off}}
 
 development-agent writes this file with `Verdict: PENDING` and every result `pending`. qa-agent then verifies, fills in each result and sets the verdict.
 
-## Release
+## Build
 
-- Branch: {{branch, or "n/a: <reason>" when there is no repository}}
-- Pull request: {{draft PR link, or "n/a: <reason>"}}
-- Merged by: {{"not merged" until a person merges after RELEASE}}
+- Branch: {{local branch, or "n/a: <reason>" when there is no repository}}
+- Commit: {{the commit these results belong to, or "n/a: <reason>"}}
+- Feature switch: {{name and default, for example "SMART_INTAKE, off by default", or "n/a: <reason>"}}
 
 ## Acceptance results
 
@@ -33,16 +33,16 @@ One row for every acceptance criterion in the Product Slice.
 
 - {{issue, severity, follow-up, or "None."}}
 
-## Release verdict
+## QA verdict
 
-Verdict: {{PENDING | RELEASE | HOLD}}
+Verdict: {{PENDING | READY | HOLD}}
 
 - PENDING: built, not yet verified by qa-agent.
-- RELEASE: every result is pass and no test failed. A person merges and releases.
-- HOLD: at least one result failed, or a known issue blocks release.
+- READY: every result is pass and no test failed. The Product Lead decides at Gate B.
+- HOLD: at least one result failed, or a known issue blocks the handoff.
 
 ## Handoff
 
 - On PENDING: qa-agent verifies (`/agentic-pm:qa`).
-- On RELEASE: a person merges and releases, then analytics-agent measures.
+- On READY: Gate B (`/agentic-pm:gate-b`).
 - On HOLD: back to development-agent with the failed results and known issues.

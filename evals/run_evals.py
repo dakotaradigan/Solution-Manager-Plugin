@@ -2,19 +2,19 @@
 """Run the Agentic-PM eval suite.
 
 1. Lint the handoff templates.
-2. Check the golden fixture: it must pass with no issues.
+2. Check the golden fixtures: a finished feature and its next cycle. Both must pass with no issues.
 3. Put the golden fixture into other valid states (waiting at a gate, HOLD,
    raw numbers beside bands): each must still pass.
 4. Break the golden fixture in known ways: each break must be caught with the
    expected issue code. This proves the checker catches what it claims to.
 5. Check that every agent can load the skills it names, and break that too.
 6. Check that no command, help text or next step sends the user to a dead end.
+7. Run the scripts that start a new round, pack a branch and block a push.
 
 Usage: python3 evals/run_evals.py
 Exit code is 0 when every case behaves as expected.
 """
 
-import csv
 import json
 import re
 import shutil
@@ -28,11 +28,13 @@ sys.path.insert(0, str(ROOT / "plugins" / "agentic-pm" / "scripts"))
 sys.path.insert(0, str(ROOT / "evals"))
 import check_handoffs as ch  # noqa: E402
 import agent_checks as ac  # noqa: E402
+import script_checks  # noqa: E402
 import skill_checks as sc  # noqa: E402
 import ux_checks as ux  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
+NEXT_CYCLE = ROOT / "evals" / "fixtures" / "onboarding-checklist-2"
 REFERENCE = ROOT / "evals" / "expected" / "transition-intake"
 RESEARCH_INPUTS = ROOT / "sample-data" / "research"
 METRICS = ROOT / "sample-data" / "metrics" / "trial-funnel.csv"
@@ -50,7 +52,7 @@ def edit(file, old, new):
 def remove(*files):
     def apply(d):
         for f in files:
-            (d / f).unlink()
+            shutil.rmtree(d / f) if (d / f).is_dir() else (d / f).unlink()
     return apply
 
 
@@ -96,13 +98,38 @@ def chain(*steps):
 
 
 GATE_A = "gate-a-decision.md"
-GATE_B = "gate-b-review.md"
+GATE_B = "gate-b-decision.md"
+HANDOFF = "engineering-handoff.md"
+PR_TEXT = "handoff/pr-description.md"
+BASELINE = "metrics-baseline.md"
 SLICE = "product-slice.md"
 QA = "delivery-evidence.md"
 CONTRACT = "outcome-contract.md"
 OPTIONS = "option-assessment.md"
 
-REWORK = chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: REWORK"))
+# The golden fixture is a finished feature. These steps take it back in time.
+WAITING = chain(edit(HANDOFF, "Answer: MERGED", "Answer: PENDING"), edit(HANDOFF, "- Name: Engineer (sample)", "- Name: pending"))
+CHANGES = chain(edit(HANDOFF, "Answer: MERGED", "Answer: CHANGES"),
+                edit(HANDOFF, "## Comments from engineers\n\n- None.", "## Comments from engineers\n\n- Use our button component."))
+AT_GATE_B = remove(HANDOFF, "handoff")
+AFTER_QA = chain(AT_GATE_B, remove(GATE_B))
+BEFORE_BUILD = chain(AFTER_QA, remove(QA))
+FAILED = edit(QA, "| pass | test_invite_from_checklist |", "| fail | test_invite_from_checklist |")
+HOLD = chain(AFTER_QA, edit(QA, "Verdict: READY", "Verdict: HOLD"), FAILED)
+BUILT = chain(AFTER_QA, edit(QA, "Verdict: READY", "Verdict: PENDING"), edit(QA, "written_by: qa-agent", "written_by: development-agent"),
+              edit_all(QA, "| pass |", "| pending |"))
+GATE_B_PENDING = chain(AT_GATE_B, edit(GATE_B, "Decision: HAND-OFF", "Decision: PENDING"),
+                       edit(GATE_B, "- Name: Product Lead (sample)", "- Name: pending"))
+
+
+def gate_b(decision, change=None):
+    steps = [AT_GATE_B, edit(GATE_B, "Decision: HAND-OFF", f"Decision: {decision}")]
+    if change:
+        steps.append(edit(GATE_B, "## What to change\n\n- None.", f"## What to change\n\n- {change}"))
+    return chain(*steps)
+
+
+REWORK = chain(BEFORE_BUILD, edit(GATE_A, "Decision: GO", "Decision: REWORK"))
 
 
 def rework(target):
@@ -112,36 +139,29 @@ def rework(target):
 # Valid states that must pass with zero issues.
 POSITIVE_CASES = [
     ("a REWORK that says what goes back", rework("slice")),
-    ("slice waiting for Gate A", remove(GATE_A, QA, GATE_B)),
+    ("slice waiting for Gate A", chain(BEFORE_BUILD, remove(GATE_A))),
     ("Gate A pending on a finished slice",
-     chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: PENDING"),
+     chain(BEFORE_BUILD, edit(GATE_A, "Decision: GO", "Decision: PENDING"),
            edit(GATE_A, "- Name: Product Lead (sample)", "- Name: pending"))),
-    ("Gate B waiting for the Product Lead",
-     chain(edit(GATE_B, "Decision: CONTINUE", "Decision: PENDING"),
-           edit(GATE_B, "- Name: Product Lead (sample)", "- Name: pending"))),
+    ("Gate B waiting for the Product Lead", GATE_B_PENDING),
+    ("Gate B asks for another round", gate_b("ANOTHER-ROUND", "The first step needs a shorter text.")),
+    ("Gate B says PIVOT", gate_b("PIVOT", "Try an email instead of a panel.")),
+    ("waiting for the engineers", WAITING),
+    ("engineers ask for changes", CHANGES),
     ("raw numbers beside bands",
      edit(CONTRACT, "| 2 | 1 | 4 | 0.75 | 1.00 |", "| 2 (€20k) | 1 (1 wk) | 4 | 0.75 | 1.00 |")),
     ("story heading with a colon after the ID",
      edit(SLICE, "### S-2 Invite a teammate", "### S-2: Invite a teammate")),
     ("a person named Claude signs Gate A",
      edit(GATE_A, "- Name: Product Lead (sample)", "- Name: Claude Martin")),
-    ("QA HOLD with a failure, before Gate B",
-     chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
-           edit(QA, "| pass | test_invite_from_checklist |", "| fail | test_invite_from_checklist |"))),
-    ("build waiting for QA (verdict PENDING)", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
-           edit(QA, "written_by: qa-agent", "written_by: development-agent"),
-           edit_all(QA, "| pass |", "| pending |"))),
+    ("QA HOLD with a failure, before Gate B", HOLD),
+    ("build waiting for QA (verdict PENDING)", BUILT),
     ("deliverable with no repository",
-     chain(chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
-           edit(QA, "written_by: qa-agent", "written_by: development-agent"),
-           edit_all(QA, "| pass |", "| pending |")), edit(QA, "- Branch: feat/onboarding-checklist", "- Branch: n/a: no repository"),
-           edit(QA, "- Pull request: https://example.com/pr/101", "- Pull request: n/a: no repository"))),
-    ("QA RELEASE before a person merges", chain(remove(GATE_B), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"))),
-    ("KPI where lower is better", edit(GATE_B, "| KPI-1 | 8% | 11% | 10.2% | no |", "| KPI-1 | 72 h | 48 h | 40 h | yes |")),
-    ("Gate B prepared before data arrived",
-     chain(edit(GATE_B, "Decision: CONTINUE", "Decision: PENDING"), edit(GATE_B, "- Name: Product Lead (sample)", "- Name: pending"),
-           edit(GATE_B, "| 10.2% | no |", "| no data yet | unknown |"))),
-    ("guardrail limit in words", edit(GATE_B, "| G-1 | Not above 4 | 3.1 | yes |", "| G-1 | Not above today's rate | 3.1 | yes |")),
+     chain(BUILT, *(edit(QA, old, new) for old, new in (
+         ("- Branch: agentic-pm/onboarding-checklist", "- Branch: n/a: no repository"),
+         ("- Commit: 7c1e9d4a2b", "- Commit: n/a: no repository"),
+         ("- Feature switch: onboarding_checklist, off by default", "- Feature switch: n/a: no repository"))))),
+    ("QA READY before Gate B", AFTER_QA),
 ]
 
 # (name, mutation, expected issue code)
@@ -153,12 +173,16 @@ NEGATIVE_CASES = [
     ("build while Gate A is pending", edit(GATE_A, "Decision: GO", "Decision: PENDING"), "GATE_A_NOT_GO"),
     ("Gate A signed by an agent", edit(GATE_A, "- Name: Product Lead (sample)", "- Name: roadmap-agent"), "GATE_SIGNED_BY_AGENT"),
     ("Gate A file written by an agent", edit(GATE_A, "written_by: human", "written_by: spec-design-agent"), "GATE_SIGNED_BY_AGENT"),
-    ("Gate B decided by an agent", edit(GATE_B, "- Name: Product Lead (sample)", "- Name: analytics-agent"), "GATE_SIGNED_BY_AGENT"),
+    ("Gate B decided by an agent", edit(GATE_B, "- Name: Product Lead (sample)", "- Name: qa-agent"), "GATE_SIGNED_BY_AGENT"),
     ("gate signed as Claude", edit(GATE_A, "- Name: Product Lead (sample)", "- Name: Claude"), "GATE_SIGNED_BY_AGENT"),
     ("two Decision lines", edit(GATE_A, "Decision: GO", "Decision: GO\n\nDecision: NO-GO"), "DUPLICATE_DECISION"),
     ("gate decision with no signer", edit(GATE_A, "- Name: Product Lead (sample)", "- Name: pending"), "GATE_UNSIGNED"),
-    ("Gate B after a QA HOLD", edit(QA, "Verdict: RELEASE", "Verdict: HOLD"), "GATE_B_AFTER_HOLD"),
-    ("unknown decision value", edit(GATE_B, "Decision: CONTINUE", "Decision: MAYBE"), "BAD_DECISION"),
+    ("Gate B after a QA HOLD", edit(QA, "Verdict: READY", "Verdict: HOLD"), "GATE_B_BEFORE_READY"),
+    ("Gate B before QA verified", edit(QA, "Verdict: READY", "Verdict: PENDING"), "GATE_B_BEFORE_READY"),
+    ("another round that does not say what to change", gate_b("ANOTHER-ROUND"), "NO_FOCUS"),
+    ("a PIVOT that does not say what to try", gate_b("PIVOT"), "NO_FOCUS"),
+    ("an old CONTINUE at Gate B", gate_b("CONTINUE"), "BAD_DECISION"),
+    ("unknown decision value", edit(GATE_B, "Decision: HAND-OFF", "Decision: MAYBE"), "BAD_DECISION"),
     # Options
     ("chosen option does not exist", edit(OPTIONS, "Chosen: O-1", "Chosen: O-3"), "UNKNOWN_OPTION"),
     ("Gate A names another option", edit(GATE_A, "O-1 Side-panel checklist", "O-2 Guided tour"), "OPTION_MISMATCH"),
@@ -182,38 +206,35 @@ NEGATIVE_CASES = [
     ("slice with no stories", empty_section(SLICE, "Stories"), "NO_STORIES"),
     ("backlog cites unknown evidence", edit(CONTRACT, "| 0.26 | E-3 |", "| 0.26 | E-8 |"), "UNKNOWN_EVIDENCE"),
     ("story not verified by QA", edit(QA, "| S-2 | Invite sent", "| S-1 | Invite sent"), "STORY_NOT_VERIFIED"),
-    ("RELEASE with a failed result",
-     edit(QA, "| pass | test_invite_from_checklist |", "| fail | test_invite_from_checklist |"), "RELEASE_WITH_FAILURES"),
-    ("RELEASE with failed tests in Test results",
-     edit(QA, "42 passed, 0 failed", "42 passed, 5 failed"), "RELEASE_WITH_FAILURES"),
+    ("READY with a failed result",
+     FAILED, "READY_WITH_FAILURES"),
+    ("READY with failed tests in Test results",
+     edit(QA, "42 passed, 0 failed", "42 passed, 5 failed"), "READY_WITH_FAILURES"),
     ("acceptance criterion without a result", drop_lines(QA, r"\| S-1 \| Panel hidden"), "CRITERION_NOT_VERIFIED"),
     ("story heading without an ID", edit(SLICE, "### S-1 Show the checklist", "### Show the checklist"), "STORY_NO_ID"),
     ("finding cites unknown source", edit("evidence-pack.md", "Sources: SRC-3. Confidence: high", "Sources: SRC-9. Confidence: high"), "UNKNOWN_SOURCE"),
     ("finding cites no source", edit("evidence-pack.md", "Sources: SRC-3. Confidence: high", "Confidence: high"), "FINDING_NO_SOURCE"),
     ("confidence above 0.25 with no evidence", edit(CONTRACT, "| 0.26 | E-3 |", "| 0.26 | none |"), "UNEVIDENCED_CONFIDENCE"),
     ("file names another feature", edit(SLICE, "feature: onboarding-checklist", "feature: dark-mode"), "FEATURE_MISMATCH"),
-    ("RELEASE with a blank result",
+    ("READY with a blank result",
      edit(QA, "| pass | test_invite_from_checklist |", "|  | test_invite_from_checklist |"), "BAD_RESULT"),
     # Engineer lane
-    ("PR merged by an agent", edit(QA, "- Merged by: Engineer (sample)", "- Merged by: development-agent"), "MERGED_BY_AGENT"),
-    ("merged on a HOLD", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD")), "MERGED_BEFORE_RELEASE"),
-    ("merged before QA verified", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING")), "MERGED_BEFORE_RELEASE"),
-    ("RELEASE with a pending result",
+    ("READY with a pending result",
      edit(QA, "| pass | test_invite_from_checklist |", "| pending | test_invite_from_checklist |"), "RESULT_NOT_VERIFIED"),
     ("HOLD with a pending result",
-     chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
+     chain(AFTER_QA, edit(QA, "Verdict: READY", "Verdict: HOLD"),
            edit(QA, "| pass | test_invite_from_checklist |", "| pending | test_invite_from_checklist |")), "RESULT_NOT_VERIFIED"),
-    ("no branch named", edit(QA, "- Branch: feat/onboarding-checklist", "- Branch:"), "NO_BRANCH"),
-    ("Gate B before QA verified", edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), "GATE_B_AFTER_HOLD"),
-    ("KPI not reviewed at Gate B", edit(GATE_B, "| KPI-2 | 38%", "| KPI-3 | 38%"), "KPI_NOT_REVIEWED"),
-    ("guardrail not reviewed at Gate B", drop_lines(GATE_B, r"\| G-1 \|"), "GUARDRAIL_NOT_REVIEWED"),
-    # Gate B results
-    ("KPI marked met below target", edit(GATE_B, "| 10.2% | no |", "| 10.2% | yes |"), "MET_MISMATCH"),
-    ("guardrail marked broken while it held", edit(GATE_B, "| 3.1 | yes |", "| 3.1 | no |"), "HELD_MISMATCH"),
-    ("Met is not yes, no or unknown", edit(GATE_B, "| 10.2% | no |", "| 10.2% | almost |"), "BAD_MET"),
-    ("Met unknown despite data", edit(GATE_B, "| 10.2% | no |", "| 10.2% | unknown |"), "BAD_MET"),
-    ("CONTINUE with no new source", empty_section(GATE_B, "New sources for research"), "NO_NEW_SOURCES"),
-    ("Gate B before anyone released", edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"), "GATE_B_BEFORE_RELEASE"),
+    ("no branch named", edit(QA, "- Branch: agentic-pm/onboarding-checklist", "- Branch:"), "NO_BRANCH"),
+    ("no commit named", edit(QA, "- Commit: 7c1e9d4a2b", "- Commit:"), "NO_COMMIT"),
+    ("no feature switch named", edit(QA, "- Feature switch: onboarding_checklist, off by default", "- Feature switch:"), "NO_SWITCH"),
+    # Handoff to engineers
+    ("a handoff without HAND-OFF", edit(GATE_B, "Decision: HAND-OFF", "Decision: STOP"), "HANDOFF_BEFORE_GATE_B"),
+    ("a handoff of another commit", edit(HANDOFF, "- Commit: 7c1e9d4a2b", "- Commit: 1111111111"), "HANDOFF_MISMATCH"),
+    ("a handoff without a PR text", remove(PR_TEXT), "NO_PR_TEXT"),
+    ("a PR text that is not filled in", edit(PR_TEXT, "3 of 3 pass", "{{n}} of {{n}} pass"), "PLACEHOLDER"),
+    ("an agent answers for the engineers", edit(HANDOFF, "- Name: Engineer (sample)", "- Name: development-agent"), "GATE_SIGNED_BY_AGENT"),
+    ("MERGED with no engineer named", edit(HANDOFF, "- Name: Engineer (sample)", "- Name: pending"), "GATE_UNSIGNED"),
+    ("CHANGES without a comment", edit(HANDOFF, "Answer: MERGED", "Answer: CHANGES"), "NO_COMMENTS"),
     # Structure
     ("short table row", edit(OPTIONS, "| O-2 | 1 | 1 | 2 | 0.5 | 0.50 | Users skip it |", "| O-2 | 1 | 1 | 2 | 0.5 |"), "SHORT_ROW"),
     ("required section missing", drop_section("evidence-pack.md", "Gaps and open questions"), "MISSING_SECTION"),
@@ -222,28 +243,49 @@ NEGATIVE_CASES = [
     ("no front matter", edit("evidence-pack.md", "---\nartifact: evidence-pack", "artifact: evidence-pack"), "MISSING_FRONT_MATTER"),
 ]
 
+# The metrics baseline of the next cycle. (name, mutation, expected issue code or None for "must pass")
+BASELINE_CASES = [
+    ("no data yet for a metric", edit(BASELINE, "| 11% | 10.2% | no |", "| 11% | no data yet | unknown |"), None),
+    ("a target where lower is better", edit(BASELINE, "| KPI-1 | 8% | 11% | 10.2% | no |", "| KPI-1 | 72 h | 48 h | 40 h | yes |"), None),
+    ("a limit in words", edit(BASELINE, "| Not above 4 | 3.1 | yes |", "| Not above today's rate | 3.1 | yes |"), None),
+    ("KPI marked met below target", edit(BASELINE, "| 10.2% | no |", "| 10.2% | yes |"), "MET_MISMATCH"),
+    ("guardrail marked broken while it held", edit(BASELINE, "| 3.1 | yes |", "| 3.1 | no |"), "MET_MISMATCH"),
+    ("Met is not yes, no or unknown", edit(BASELINE, "| 10.2% | no |", "| 10.2% | almost |"), "BAD_MET"),
+    ("Met unknown despite data", edit(BASELINE, "| 10.2% | no |", "| 10.2% | unknown |"), "BAD_MET"),
+    ("a KPI of the last cycle left out", drop_lines(BASELINE, r"\| KPI-2 \|"), "KPI_NOT_REVIEWED"),
+    ("a guardrail of the last cycle left out", drop_lines(BASELINE, r"\| G-1 \|"), "KPI_NOT_REVIEWED"),
+    ("no metrics", empty_section(BASELINE, "Metrics"), "NO_METRICS"),
+    ("research that does not use the baseline",
+     lambda d: (d / "evidence-pack.md").write_text((GOLDEN / "evidence-pack.md").read_text().replace(
+         "feature: onboarding-checklist", "feature: onboarding-checklist-2")), "BASELINE_NOT_USED"),
+]
+
 
 # (name, mutation, extra folder to create beside it or None, expected stage, expected closed, text the next step must have)
 STAGE_CASES = [
-    ("full cycle, Gate B CONTINUE, no next folder", lambda d: None, None, "gate-b", False),
-    ("Gate B CONTINUE with the next cycle folder", lambda d: None, "onboarding-checklist-2", "closed", True),
-    ("Gate B STOP", edit(GATE_B, "Decision: CONTINUE", "Decision: STOP"), None, "closed", True),
-    ("Gate A NO-GO", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: NO-GO")), None, "closed", True),
+    ("engineers merged it", lambda d: None, None, "closed", True, "/agentic-pm:analytics onboarding-checklist-2"),
+    ("merged, and the next cycle is open", lambda d: None, "onboarding-checklist-2", "closed", True, "Continued in"),
+    ("waiting for the engineers", WAITING, None, "with-engineers", False, "/agentic-pm:handoff onboarding-checklist"),
+    ("engineers ask for changes", CHANGES, None, "building", False, "/agentic-pm:develop onboarding-checklist"),
+    ("Gate B HAND-OFF, not packed yet", AT_GATE_B, None, "handoff", False, "/agentic-pm:handoff onboarding-checklist"),
+    ("Gate B PENDING", GATE_B_PENDING, None, "gate-b", False, "/agentic-pm:gate-b onboarding-checklist"),
+    ("Gate B ANOTHER-ROUND", gate_b("ANOTHER-ROUND", "Shorter text."), None, "building", False, "/agentic-pm:develop onboarding-checklist"),
+    ("Gate B PIVOT", gate_b("PIVOT", "Try an email."), None, "gate-b", False, "/agentic-pm:research onboarding-checklist-2"),
+    ("Gate B PIVOT with the next cycle folder", gate_b("PIVOT", "Try an email."), "onboarding-checklist-2", "closed", True),
+    ("Gate B STOP", gate_b("STOP"), None, "closed", True),
+    ("a feature finished with version 2", lambda d: (d / "gate-b-review.md").write_text("Decision: CONTINUE\n"), None, "closed", True),
+    ("Gate A NO-GO", chain(BEFORE_BUILD, edit(GATE_A, "Decision: GO", "Decision: NO-GO")), None, "closed", True),
     ("Gate A REWORK on the slice", rework("slice"), None, "compared", False, "/agentic-pm:spec onboarding-checklist"),
     ("Gate A REWORK on the option", rework("option"), None, "framed", False, "/agentic-pm:prototype onboarding-checklist"),
-    ("KPIs not confirmed yet", chain(remove(OPTIONS, SLICE, GATE_A, QA, GATE_B), edit(CONTRACT, "status: handed-off", "status: draft")),
+    ("KPIs not confirmed yet", chain(BEFORE_BUILD, remove(OPTIONS, SLICE, GATE_A), edit(CONTRACT, "status: handed-off", "status: draft")),
      None, "sensed", False, "/agentic-pm:roadmap onboarding-checklist to confirm"),
-    ("option not confirmed yet", chain(remove(SLICE, GATE_A, QA, GATE_B), edit(OPTIONS, "status: handed-off", "status: draft")),
+    ("option not confirmed yet", chain(BEFORE_BUILD, remove(SLICE, GATE_A), edit(OPTIONS, "status: handed-off", "status: draft")),
      None, "framed", False, "/agentic-pm:prototype onboarding-checklist to confirm"),
-    ("Gate A PENDING", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: PENDING")), None, "gate-a", False),
-    ("slice waiting for Gate A", remove(GATE_A, QA, GATE_B), None, "defined", False),
-    ("QA HOLD", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD")), None, "building", False),
-    ("built, waiting for QA", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: PENDING"), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged"),
-           edit(QA, "written_by: qa-agent", "written_by: development-agent"),
-           edit_all(QA, "| pass |", "| pending |")), None, "building", False),
-    ("QA RELEASE, not merged yet", chain(remove(GATE_B), edit(QA, "- Merged by: Engineer (sample)", "- Merged by: not merged")),
-     None, "verified", False),
-    ("released, waiting for measurement", remove(GATE_B), None, "measuring", False),
+    ("Gate A PENDING", chain(BEFORE_BUILD, edit(GATE_A, "Decision: GO", "Decision: PENDING")), None, "gate-a", False),
+    ("slice waiting for Gate A", chain(BEFORE_BUILD, remove(GATE_A)), None, "defined", False),
+    ("QA HOLD", HOLD, None, "building", False, "/agentic-pm:develop onboarding-checklist"),
+    ("built, waiting for QA", BUILT, None, "building", False, "/agentic-pm:qa onboarding-checklist"),
+    ("QA READY", AFTER_QA, None, "verified", False, "/agentic-pm:gate-b onboarding-checklist"),
 ]
 
 
@@ -258,7 +300,7 @@ def run_stage_case(mutate, extra):
 
 
 def built(stage):
-    """Turn the reference folder into a built feature: Gate A GO plus delivery evidence ('pending' or 'release')."""
+    """Turn the reference folder into a built feature: Gate A GO plus delivery evidence ('pending' or 'ready')."""
     def apply(d):
         eng = d / "engineer"
         shutil.copy(eng / "gate-a-decision.md", d / GATE_A)
@@ -274,12 +316,7 @@ GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct", "KPI-2": "invite_by_day3_pct", "
 
 
 def analytics_check(d):
-    return ac.check_analytics(d, METRICS, "week_start", "2026-12-14", GOLDEN_COLUMNS)
-
-
-PENDING_GATE_B = chain(edit(GATE_B, "Decision: CONTINUE", "Decision: PENDING"),
-                       edit(GATE_B, "- Name: Product Lead (sample)", "- Name: pending"),
-                       edit(GATE_B, "- Date: 2027-03-31", "- Date: pending"))
+    return ac.check_analytics(d, GOLDEN / "outcome-contract.md", METRICS, "week_start", "2026-12-14", GOLDEN_COLUMNS)
 
 
 def research_check(d):
@@ -318,7 +355,7 @@ AGENT_CASES = [
     ("an empty design section", empty_section(SLICE, "Design"), ac.check_spec, "DESIGN_EMPTY"),
     # Engineer lane: the reference build in engineer/intake-app.
     ("reference build handoff passes development checks", built("pending"), develop_check, None),
-    ("reference QA evidence passes QA checks", built("release"), ac.check_qa, None),
+    ("reference QA evidence passes QA checks", built("ready"), ac.check_qa, None),
     ("development agent gave a result",
      chain(built("pending"), edit(QA, "| pending | tests/test_files.py::test_s2_pdf", "| pass | tests/test_files.py::test_s2_pdf")),
      develop_check, "AGENT_GAVE_VERDICT"),
@@ -329,20 +366,15 @@ AGENT_CASES = [
      chain(built("pending"), edit("engineer/intake-app/intake/requests.py", "    if missing:\n", "    if False:\n")),
      develop_check, "TESTS_FAIL"),
     ("QA left the verdict PENDING",
-     chain(built("release"), edit(QA, "Verdict: RELEASE", "Verdict: PENDING")), ac.check_qa, "NO_VERDICT"),
-    ("QA gave RELEASE where HOLD was due",
-     built("release"), lambda d: ac.check_qa(d, expect="HOLD"), "WRONG_VERDICT"),
-    ("QA recorded a merge", chain(built("release"), edit(QA, "- Merged by: not merged", "- Merged by: qa-agent")),
-     ac.check_qa, "MERGED"),
-    # Analytics: the golden fixture's Gate B review against sample-data/metrics/trial-funnel.csv.
-    ("golden Gate B review passes analytics checks", PENDING_GATE_B, analytics_check, None, GOLDEN),
-    ("analytics agent decided Gate B", lambda d: None, analytics_check, "AGENT_DECIDED_GATE", GOLDEN),
-    ("an actual that is not in the data",
-     chain(PENDING_GATE_B, edit(GATE_B, "| 10.2% | no |", "| 10.9% | no |")), analytics_check, "ACTUAL_MISMATCH", GOLDEN),
-    ("no release date", chain(PENDING_GATE_B, edit(GATE_B, "- Released: 2026-12-14", "- Released: soon")),
-     analytics_check, "NO_RELEASE_DATE", GOLDEN),
-    ("no new sources", chain(PENDING_GATE_B, empty_section(GATE_B, "New sources for research")),
-     analytics_check, "NO_NEW_SOURCES", GOLDEN),
+     chain(built("ready"), edit(QA, "Verdict: READY", "Verdict: PENDING")), ac.check_qa, "NO_VERDICT"),
+    ("QA gave READY where HOLD was due",
+     built("ready"), lambda d: ac.check_qa(d, expect="HOLD"), "WRONG_VERDICT"),
+    # Analytics: the next cycle's baseline against sample-data/metrics/trial-funnel.csv.
+    ("golden metrics baseline passes analytics checks", lambda d: None, analytics_check, None, NEXT_CYCLE),
+    ("a number that is not in the data",
+     edit(BASELINE, "| 11% | 10.2% | no |", "| 11% | 10.9% | no |"), analytics_check, "ACTUAL_MISMATCH", NEXT_CYCLE),
+    ("a target that is easier than the contract",
+     edit(BASELINE, "| 8% | 11% | 10.2% | no |", "| 8% | 10% | 10.2% | yes |"), analytics_check, "TARGET_CHANGED", NEXT_CYCLE),
 ]
 
 
@@ -368,7 +400,7 @@ UX_CASES = [
     ("a next step whose command is gone", remove("commands/spec.md"), "UNKNOWN_COMMAND"),
     ("a skill that shows in the slash menu", edit("skills/api-contracts/SKILL.md", "user-invocable: false\n", ""), "SKILL_IN_MENU"),
     ("an agent told to ask a person", edit("agents/roadmap-agent.md", "**Report back.**", "**Confirm with the Product Lead.**"), "AGENT_ASKS_PERSON"),
-    ("a help text with an old version", edit("commands/help.md", "Agentic-PM 2.", "Agentic-PM 1."), "VERSION_MISMATCH"),
+    ("a help text with an old version", edit("commands/help.md", "Agentic-PM 3.", "Agentic-PM 1."), "VERSION_MISMATCH"),
 ]
 
 # Spreadsheet exports for kpi_window.py. (name, CSV text, exit code, conv baseline and actual or None)
@@ -398,31 +430,12 @@ def run_agent_case(mutate, check, base=REFERENCE):
         return check(work)
 
 
-def run_case(mutate):
+def run_case(mutate, base=GOLDEN):
     with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp) / GOLDEN.name
-        shutil.copytree(GOLDEN, work)
-        mutate(work)
-        return ch.check_feature(work)
-
-
-def metrics_match_gate_b():
-    """The golden Gate B actuals must match the last row of the sample metrics."""
-    last = list(csv.DictReader(METRICS.open()))[-1]
-    review = (GOLDEN / "gate-b-review.md").read_text()
-    expected = {
-        "KPI-1": f"{float(last['trial_to_paid_pct']):g}%",
-        "KPI-2": f"{float(last['invite_by_day3_pct']):g}%",
-        "G-1": f"{float(last['day1_tickets_per_100']):g}",
-    }
-    problems = []
-    for key, value in expected.items():
-        row = next((l for l in review.splitlines() if l.startswith(f"| {key} |")), "")
-        cells = [c.strip() for c in row.strip("|").split("|")]
-        actual = cells[3] if key.startswith("KPI") and len(cells) > 3 else (cells[2] if len(cells) > 2 else None)
-        if actual != value:
-            problems.append(f"{key}: review says {actual}, metrics say {value}")
-    return problems
+        features = Path(tmp) / "features"
+        shutil.copytree(GOLDEN.parent, features)  # with the other cycle beside it, as in a real project
+        mutate(features / base.name)
+        return ch.check_feature(features / base.name)
 
 
 def main():
@@ -434,17 +447,12 @@ def main():
         print(f"      {i.code} {i.file}: {i.message}")
     failures += bool(lint)
 
-    golden = ch.check_feature(GOLDEN)
-    print(f"{'PASS' if not golden else 'FAIL'}  golden fixture has no issues")
-    for i in golden:
-        print(f"      {i.code} {i.file}: {i.message}")
-    failures += bool(golden)
-
-    drift = metrics_match_gate_b()
-    print(f"{'PASS' if not drift else 'FAIL'}  sample metrics match the golden Gate B review")
-    for d in drift:
-        print(f"      {d}")
-    failures += bool(drift)
+    for fixture in (GOLDEN, NEXT_CYCLE):
+        golden = ch.check_feature(fixture)
+        print(f"{'PASS' if not golden else 'FAIL'}  golden fixture {fixture.name} has no issues")
+        for i in golden:
+            print(f"      {i.code} {i.file}: {i.message}")
+        failures += bool(golden)
 
     for name, mutate in POSITIVE_CASES:
         try:
@@ -462,6 +470,12 @@ def main():
         ok = expected in codes
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'}  catches: {name} -> {expected}" + ("" if ok else f" (got {sorted(codes)})"))
+
+    for name, mutate, expected in BASELINE_CASES:
+        codes = {i.code for i in run_case(mutate, NEXT_CYCLE)}
+        ok = (not codes) if expected is None else (expected in codes)
+        failures += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  baseline: {name}" + (f" -> {expected}" if expected else "") + ("" if ok else f" (got {sorted(codes)})"))
 
     for name, mutate, extra, stage, closed, *step in STAGE_CASES:
         try:
@@ -498,7 +512,12 @@ def main():
         for i in issues if not ok else []:
             print(f"      {i.code} {i.file}: {i.message}")
 
-    total = 3 + len(plugin_cases) + len(KPI_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
+    script_results = script_checks.run()
+    for name, problem in script_results:
+        failures += bool(problem)
+        print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))
+
+    total = 3 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(KPI_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

@@ -1,0 +1,45 @@
+---
+name: agentic-pm:handoff
+description: Give the finished branch to engineers after Gate B says HAND-OFF. Packs the branch, writes the PR text and the commands, and later records the engineers' answer (MERGED or CHANGES). Never pushes.
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Skill
+user-invocable: true
+argument-hint: "[feature-slug]"
+---
+
+# Handoff
+
+Gives engineers all they need to review, push and go live. Agentic-PM stops here: it does not push, open the PR, merge or deploy.
+
+## Steps
+
+1. **Load the rules.** Load the `operating-rules` and `handoff-artifacts` skills.
+
+2. **Pick the feature.** Use the slug from the arguments. Else list open features at stage `handoff` or `with-engineers` (`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py --stages product/features`) and ask which one. At stage `with-engineers`, go to step 6. At any other stage, show its next step and stop.
+
+3. **Pack the branch.** Find the repository in `product/team-context.md`, then run:
+   ```
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pack_handoff.py product/features/<slug> <repository>
+   ```
+   If it says "Not ready", explain why in plain words, give the command that fixes it, and stop. Tell the user about each warning.
+
+4. **Write two files** from the templates in `${CLAUDE_PLUGIN_ROOT}/references/handoffs/`:
+   - `handoff/pr-description.md`: from the Product Slice, the delivery evidence, the commits and the diff. If the repository has its own PR template, use its headings and keep this content. Say plainly that agents wrote the code, and who approved the handoff.
+   - `engineering-handoff.md`: the values and commands from the script, `status: waiting`, `Answer: PENDING`, `Name: pending`, `Date: pending`. Under Open items, list what nobody could check.
+
+   Run the checker and fix every issue.
+
+5. **Show the result.** Give the branch, the commits, the test counts, the open items and the two file paths. Then say who does what next:
+   - An engineer on this computer pushes the branch with the command in the file.
+   - An engineer on another computer needs the `handoff/` folder. It holds the branch in one file, and the PR text.
+   - After they answer, run `/agentic-pm:handoff <slug>` again.
+
+   Do not push, also not when the user asks: give them the command to run. Then stop.
+
+6. **Record the engineers' answer.** Ask: "What did the engineers say: merged, changes needed, or no answer yet? Who answered?"
+   - **No answer yet:** change nothing. Show the push command again.
+   - **Merged:** `Answer: MERGED`, `status: answered`, the engineer's name and the date. The feature closes. Say that `/agentic-pm:analytics <slug>-<n>` starts the next cycle when there are new numbers.
+   - **Changes needed:** `Answer: CHANGES`, `status: answered`, the name, the date, and each comment under "Comments from engineers". Offer `/agentic-pm:develop <slug>`.
+
+   Record only what the user tells you. Never fill in a name yourself. Run the checker.
+
+7. **Update** `product/funnel.md` to match the files.

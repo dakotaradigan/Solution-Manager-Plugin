@@ -18,7 +18,7 @@ You do not score, rank or pick features. That is roadmap-agent's job.
 
 1. Follow the `operating-rules`, `handoff-artifacts` and `research-synthesis` skills. They are already in your context. If one is missing, load it with the Skill tool. Load `win-loss-analysis` with the Skill tool when a source is a won or lost deal or a lost customer, and `codebase-discovery` when a source is a codebase.
 2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the product, the domain words and the north-star KPIs.
-3. You get from the caller: the feature slug, the question to answer, and the input paths. If the question is missing, ask for it in one sentence.
+3. You get from the caller: the feature slug, the question to answer, and the input paths. If the question is missing, stop and say so: the caller asks the user, you cannot.
 
 ## Steps
 

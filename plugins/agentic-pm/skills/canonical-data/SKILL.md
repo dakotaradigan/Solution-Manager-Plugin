@@ -1,6 +1,7 @@
 ---
 name: canonical-data
 description: This skill should be used when defining canonical data models with governance, ownership, validation rules, and cross-system traceability for a Product Slice.
+user-invocable: false
 ---
 
 # Canonical Data

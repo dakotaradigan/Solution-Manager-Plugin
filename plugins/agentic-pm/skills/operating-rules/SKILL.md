@@ -1,6 +1,7 @@
 ---
 name: operating-rules
 description: Load first, before any Agentic-PM command or agent does work. Holds the lanes, the handoff chain, the gate order and the rules no agent may break (never sign a gate, never merge, never deploy).
+user-invocable: false
 ---
 
 # Agentic-PM operating rules
@@ -17,6 +18,14 @@ Every Agentic-PM command and agent follows these rules. They are the plugin's co
 - **Handoff chain**: Evidence Pack → Outcome Contract → Option Assessment → Product Slice → **Gate A** → Delivery evidence → **Gate B**. Details: the `handoff-artifacts` skill.
 - **Gate A** approves the finished Product Slice before any code. **Gate B** reviews the outcome after release. Details: `${CLAUDE_PLUGIN_ROOT}/references/gates.md`.
 - **Scoring**: cost, time to market, value. Details: the `prioritization-scoring` skill.
+
+## How a command talks to the user
+
+- **Ask in the command, never in an agent.** An agent cannot ask a person. It returns its proposal and its open questions, and the command asks them.
+- **Ask with choices.** Use the question tool (`AskUserQuestion`) if you have it. Ask only what blocks the step. At a gate, never mark a choice as recommended.
+- **Say what is running.** An agent can take several minutes. Say what it does and that its result comes here.
+- **Result first.** Say in plain words what was found, decided or built, then give the file path. Do not print a whole handoff file.
+- **End with one next step.** Give the full command with the slug and ask "Run it now?" After a yes, run it with the Skill tool.
 
 ## Rules
 

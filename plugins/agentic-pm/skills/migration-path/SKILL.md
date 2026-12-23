@@ -1,6 +1,7 @@
 ---
 name: migration-path
 description: This skill should be used when defining staged migration plans with rollback options for transitioning from current state to future state.
+user-invocable: false
 ---
 
 # Migration Path

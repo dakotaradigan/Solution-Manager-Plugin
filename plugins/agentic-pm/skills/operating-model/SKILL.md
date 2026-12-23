@@ -1,6 +1,7 @@
 ---
 name: operating-model
 description: This skill should be used when defining how people and processes change when a new system goes live — the target operating model.
+user-invocable: false
 ---
 
 # Target Operating Model

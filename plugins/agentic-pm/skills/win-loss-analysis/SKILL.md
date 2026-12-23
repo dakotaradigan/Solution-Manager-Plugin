@@ -1,6 +1,7 @@
 ---
 name: win-loss-analysis
 description: Use when a source is a won or lost deal, a churned customer, or a lost evaluation. Gives the debrief structure research-agent uses to turn it into market findings.
+user-invocable: false
 ---
 
 # Win/loss analysis

@@ -1,7 +1,7 @@
 ---
 name: agentic-pm:research
 description: Product Lead lane. Run the research agent on your inputs to build a feature's Evidence Pack. Use to start a new feature, or a new cycle after Gate B.
-allowed-tools: Read, Glob, Grep, Write, Bash, Agent
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Agent, Skill
 user-invocable: true
 argument-hint: "[feature-slug] [input paths]"
 ---
@@ -14,7 +14,7 @@ Builds the Evidence Pack for one feature.
 
 1. **Load the rules.** Load the `operating-rules` skill.
 
-2. **Set up.** If `product/` does not exist, run the first-run setup from `/agentic-pm:start` first.
+2. **Set up.** If `product/` does not exist, create `product/funnel.md` from `${CLAUDE_PLUGIN_ROOT}/references/funnel-state-template.md`, `product/team-context.md` from `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`, and `product/features/`. Say that the team can fill in `team-context.md` later.
 
 3. **Pick the feature.** Use the slug from the arguments, or ask for one (lowercase, hyphens). If the folder already has `evidence-pack.md`, ask whether to revise it or start a new cycle folder (`<slug>-<n>`).
 
@@ -26,4 +26,4 @@ Builds the Evidence Pack for one feature.
 
 6. **Show the result.** Print the agent's short report and the path. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<slug>` and show its result.
 
-7. **Next step.** Suggest `/agentic-pm:roadmap <slug>`.
+7. **Next step.** Offer `/agentic-pm:roadmap <slug>`.

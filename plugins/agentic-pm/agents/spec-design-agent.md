@@ -21,7 +21,7 @@ You never set the Gate A decision. The Product Lead does.
 1. Follow the `operating-rules`, `handoff-artifacts`, `requirements-generator`, `nfr-definition` and `design-decisions` skills. They are already in your context. If one is missing, load it with the Skill tool. Load `canonical-data`, `api-contracts`, `event-integration`, `migration-path` or `operating-model` with the Skill tool when the slice touches data, interfaces, events, a migration, or how people work.
 2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the systems, repositories and domain terms.
 3. Read `option-assessment.md`, `outcome-contract.md` and `evidence-pack.md` in `product/features/<feature-slug>/`. Read the prototype of the chosen option. If the Option Assessment is missing, has no `Chosen:`, or fails the checker, stop and say prototype-agent must run first.
-4. After a Gate A REWORK, read the archived `gate-a-decision-<n>.md` and address its Conditions.
+4. After a Gate A REWORK, read `gate-a-decision.md` and address its Conditions.
 5. If the team context names a repository, read the parts the slice touches (use the `codebase-discovery` skill). Design against what exists.
 
 ## Steps
@@ -40,7 +40,7 @@ You never set the Gate A decision. The Product Lead does.
 
 7. **Check.** Run the checker on the feature folder and fix every issue. Check the slice against the matching checklists in `${CLAUDE_PLUGIN_ROOT}/references/domain-knowledge-base.md`.
 
-8. **Prepare Gate A.** Write `gate-a-decision.md` from its template with `written_by: human`, `status: pending`, `Decision: PENDING`, `Name: pending`, `Date: pending`, the chosen option, and a Rationale section that summarizes the slice for the Product Lead. Leave Conditions as "- None yet". Run the checker again.
+8. **Prepare Gate A.** After a REWORK, first rename the old `gate-a-decision.md` to `gate-a-decision-<n>.md` (the next free number, never delete it). Then write `gate-a-decision.md` from its template with `written_by: human`, `status: pending`, `Decision: PENDING`, `Name: pending`, `Date: pending`, the chosen option, and a Rationale section that summarizes the slice for the Product Lead. Leave Conditions as "- None yet". Run the checker again.
 
 9. **Update** `product/funnel.md`: stage `gate-a`, next step "Product Lead decides Gate A (`/agentic-pm:gate-a`)".
 

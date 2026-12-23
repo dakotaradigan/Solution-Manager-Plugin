@@ -1,6 +1,7 @@
 ---
 name: handoff-artifacts
 description: Use when an Agentic-PM agent reads or writes a handoff file (Evidence Pack, Outcome Contract, Option Assessment, Product Slice, Gate A decision, Delivery evidence, Gate B review). Gives the chain, the file locations and the rules every handoff must meet.
+user-invocable: false
 ---
 
 # Handoff artifacts

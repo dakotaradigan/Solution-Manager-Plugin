@@ -9,7 +9,7 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 - **Order:** Option Assessment (prototype-agent records `Chosen: O-n`) → Product Slice (spec-design-agent) → Gate A → development-agent.
 - **Input:** `product-slice.md`, `option-assessment.md`, `outcome-contract.md`. Optional pre-read: a multi-perspective review.
 - **Output:** `gate-a-decision.md` with `Decision: GO`, `NO-GO` or `REWORK`. An agent may prepare the file with `Decision: PENDING`. The chosen option must match the Option Assessment.
-- **Effect:** GO lets development-agent start. REWORK sends the work back to spec-design-agent (slice) or prototype-agent (option). NO-GO closes the feature, and roadmap-agent picks the next backlog item.
+- **Effect:** GO lets development-agent start. REWORK sends the work back to spec-design-agent (slice) or prototype-agent (option): the first line under Conditions says `Rework: slice` or `Rework: option`. The file stays until that agent has done the rework, then it becomes `gate-a-decision-<n>.md`. NO-GO closes the feature, and roadmap-agent picks the next backlog item.
 
 ## Gate B: outcome review
 

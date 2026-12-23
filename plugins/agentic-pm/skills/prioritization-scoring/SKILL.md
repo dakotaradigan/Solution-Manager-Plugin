@@ -1,6 +1,7 @@
 ---
 name: prioritization-scoring
 description: Use when ranking backlog items or comparing options by cost, time to market and value. Gives the scoring bands, the formula, and the rules the Roadmap and Prototype agents follow.
+user-invocable: false
 ---
 
 # Prioritization scoring

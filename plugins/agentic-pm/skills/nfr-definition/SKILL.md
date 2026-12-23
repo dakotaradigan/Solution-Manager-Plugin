@@ -1,6 +1,7 @@
 ---
 name: nfr-definition
 description: This skill should be used when defining non-functional requirements with measurable targets, test conditions, and verification methods, using domain-specific defaults from domain knowledge.
+user-invocable: false
 ---
 
 # NFR Definition

@@ -1,6 +1,7 @@
 ---
 name: api-contracts
 description: This skill should be used when defining contract-first API specifications with schemas, error handling, versioning, and consumer alignment for a Product Slice.
+user-invocable: false
 ---
 
 # API Contracts

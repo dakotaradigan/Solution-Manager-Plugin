@@ -1,6 +1,7 @@
 ---
 name: research-synthesis
 description: Use when turning raw inputs (interviews, surveys, workshop notes, support tickets, analytics exports, goals, tech-debt notes) into the findings of an Evidence Pack. Gives the source types, ID rules and confidence rules.
+user-invocable: false
 ---
 
 # Research synthesis

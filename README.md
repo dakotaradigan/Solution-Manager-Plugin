@@ -17,14 +17,24 @@ Time runs down the page. Each step hands a file to the next one.
 
 ## Install
 
+In your terminal:
+
 ```bash
 claude plugin marketplace add https://github.com/dakotaradigan/Agentic-PM
 claude plugin install agentic-pm@agentic-pm
-claude plugin enable agentic-pm@agentic-pm
-# Restart Claude Code
 ```
 
-Then run `/agentic-pm:start`.
+Then start Claude Code in your project folder. If it is already open, run `/reload-plugins`. The handoff checker needs Python 3.9 or later.
+
+## Your first feature
+
+1. Put your notes in a `research/` folder: interviews, survey results, tickets, metrics. Text, Markdown and CSV files work.
+2. Run `/agentic-pm:start`. It sets up a `product/` folder and asks what you want to work on.
+3. Say yes to the next step. Each step ends with one, so you never need to remember a command.
+
+You confirm the KPIs, the option and both gates. Stop at any time: `/agentic-pm:start` finds your place again from the files.
+
+No notes yet? [Try it on sample data](plugins/agentic-pm/README.md#try-it-on-sample-data).
 
 ## Update
 
@@ -32,6 +42,8 @@ Then run `/agentic-pm:start`.
 claude plugin marketplace update agentic-pm
 claude plugin update agentic-pm@agentic-pm
 ```
+
+Then run `/reload-plugins` or restart Claude Code.
 
 ## Steps and skills
 

@@ -1,6 +1,7 @@
 ---
 name: perspective-reviewer
 description: Optional Gate A pre-read. Reviews a Product Slice and its Option Assessment from one stakeholder perspective (CTO, UX Lead, Sales, Executive, or Devil's Advocate) and returns findings. Launched in parallel, once per perspective.
+tools: Read, Glob, Grep
 ---
 
 # Perspective Reviewer Agent

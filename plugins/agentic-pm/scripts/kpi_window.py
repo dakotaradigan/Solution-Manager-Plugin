@@ -10,14 +10,21 @@ For each metric:
             or the mean of the last WINDOW rows on or after it (--actual mean),
 - rows_after: how many rows exist on or after the release.
 
-Dates must sort as text (ISO format, YYYY-MM-DD). Blank cells are skipped.
+Dates must be ISO dates (YYYY-MM-DD). Blank cells are skipped. Numbers may carry a
+%, a currency sign or thousands commas, as spreadsheet exports do.
 Exit code 2 on bad input, 1 when a metric has no rows after the release.
 """
 
 import argparse
 import csv
 import json
+import re
 import sys
+
+
+def number(cell):
+    """'8.1%', '$1,200' and '8.1' are numbers. Anything else raises ValueError."""
+    return float(re.sub(r"[%$€£\s]|,(?=\d{3}(?!\d))", "", cell))
 
 
 def summarize(rows, date_col, release, metrics, window=4, actual="last"):
@@ -26,8 +33,8 @@ def summarize(rows, date_col, release, metrics, window=4, actual="last"):
     after = [r for r in rows if r[date_col] >= release]
     out = {}
     for m in metrics:
-        pre = [float(r[m]) for r in before if (r.get(m) or "").strip()][-window:]
-        post = [float(r[m]) for r in after if (r.get(m) or "").strip()]
+        pre = [number(r[m]) for r in before if (r.get(m) or "").strip()][-window:]
+        post = [number(r[m]) for r in after if (r.get(m) or "").strip()]
         if not post:
             value = None
         elif actual == "mean":
@@ -54,14 +61,22 @@ def main(argv):
     p.add_argument("--actual", choices=["last", "mean"], default="last")
     p.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
-    with open(a.csv, newline="") as fh:
+    with open(a.csv, newline="", encoding="utf-8-sig") as fh:
         rows = list(csv.DictReader(fh))
     metrics = [m.strip() for m in a.metrics.split(",") if m.strip()]
     missing = [c for c in [a.date_col, *metrics] if rows and c not in rows[0]]
     if not rows or missing:
         print(f"Bad input: no rows, or missing columns {missing}", file=sys.stderr)
         return 2
-    result = summarize(rows, a.date_col, a.release, metrics, a.window, a.actual)
+    bad_dates = [d for d in [a.release, *(r[a.date_col] for r in rows)] if not re.match(r"\d{4}-\d{2}-\d{2}", d or "")]
+    if bad_dates:
+        print(f"Bad input: dates must be YYYY-MM-DD, got {bad_dates[0]!r}", file=sys.stderr)
+        return 2
+    try:
+        result = summarize(rows, a.date_col, a.release, metrics, a.window, a.actual)
+    except ValueError as exc:
+        print(f"Bad input: a metric cell is not a number ({exc})", file=sys.stderr)
+        return 2
     if a.json:
         print(json.dumps(result, indent=2))
     else:

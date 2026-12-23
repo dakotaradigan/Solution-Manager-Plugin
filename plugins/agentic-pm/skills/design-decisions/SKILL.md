@@ -1,6 +1,7 @@
 ---
 name: design-decisions
 description: Use when comparing options (prototype-agent) or making a design choice inside a Product Slice (spec-design-agent). Gives the tradeoff dimensions and a short decision-record format.
+user-invocable: false
 ---
 
 # Design decisions

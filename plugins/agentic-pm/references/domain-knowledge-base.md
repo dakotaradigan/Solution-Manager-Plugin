@@ -2,10 +2,7 @@
 
 Generic structural checklists used by the Spec & design and QA agents. Domain-neutral.
 
-> **For teams customizing this toolkit:**
-> - This file contains generic checklists that apply broadly. You should NOT need to modify it.
-> - If your team has additional checklist items beyond what's here, ADD them to the relevant section — don't remove existing items.
-> - Domain and team details go in `team-context.md`.
+> Put your team's own checklist items in `product/team-context.md`. A plugin update replaces this file.
 
 ## Data Model Completeness Checklist
 
@@ -112,25 +109,3 @@ Decision criteria (rank by priority for this context):
 1. [Most important quality attribute]
 2. [Second most important]
 3. [Third most important]
-
-## Solution State Template Structure
-
-The `solution_state.md` file tracks cumulative progress:
-
-```yaml
-project: [Project name]
-status: [discovery | definition | design | delivery]
-last_updated: [ISO date]
-
-artifacts:
-  research_synthesis: [not started | in progress | complete]
-  data_model: [not started | in progress | complete]
-  api_contracts: [not started | in progress | complete]
-  event_specs: [not started | in progress | complete]
-  nfrs: [not started | in progress | complete]
-  architecture: [not started | in progress | complete]
-
-open_questions: []
-decisions: []
-risks: []
-```

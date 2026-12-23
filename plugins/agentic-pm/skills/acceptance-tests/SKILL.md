@@ -1,6 +1,7 @@
 ---
 name: acceptance-tests
 description: Use when turning Product Slice acceptance criteria into tests or checks, or when verifying them. Maps each Given/When/Then criterion to one named test and one row of delivery evidence.
+user-invocable: false
 ---
 
 # Acceptance tests

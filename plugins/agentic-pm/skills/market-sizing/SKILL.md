@@ -1,6 +1,7 @@
 ---
 name: market-sizing
 description: Use when sizing an opportunity or building a business case with TAM/SAM/SOM, top-down and bottom-up. Domain-neutral; units come from the team context.
+user-invocable: false
 ---
 
 # Market sizing

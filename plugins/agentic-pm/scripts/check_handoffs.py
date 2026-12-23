@@ -146,8 +146,19 @@ def decision_value(text, label):
     return match.group(1) if match else None
 
 
+def read(path):
+    """Handoff files hold characters such as the euro sign, so never use the system encoding."""
+    return Path(path).read_text(encoding="utf-8")
+
+
 def load_template(name):
-    return (TEMPLATE_DIR / f"{name}.md").read_text()
+    return read(TEMPLATE_DIR / f"{name}.md")
+
+
+def rework_target(text):
+    """What a REWORK sends back: 'slice', 'option', or None when Conditions do not say."""
+    match = re.search(r"^- Rework:\s*(slice|option)\b", section(text, "Conditions"), re.M | re.I)
+    return match.group(1).lower() if match else None
 
 
 # ---------------------------------------------------------------- checks
@@ -289,6 +300,9 @@ def check_signatures(docs, issues):
             issues.append(Issue("GATE_UNSIGNED", fname, "A decision is set but 'Decided by' names no person."))
         elif is_agent_name(who):
             issues.append(Issue("GATE_SIGNED_BY_AGENT", fname, f"Only a person can decide a gate, not '{who}'."))
+        if name == "gate-a-decision" and decision_value(text, "Decision") == "REWORK" and not rework_target(text):
+            issues.append(Issue("REWORK_NO_TARGET", fname,
+                                "REWORK needs the line '- Rework: slice' or '- Rework: option' under Conditions."))
 
 
 def check_traces(docs, issues):
@@ -491,7 +505,7 @@ def check_feature(feature_dir):
     for name in CHAIN:
         path = feature_dir / f"{name}.md"
         if path.exists():
-            docs[name] = path.read_text()
+            docs[name] = read(path)
     if not docs:
         return [Issue("NO_ARTIFACTS", str(feature_dir), "No handoff files found.")]
     for name, text in docs.items():
@@ -507,25 +521,33 @@ def check_feature(feature_dir):
     return issues
 
 
+# (last file, decision) -> (stage, who acts next, next step). This table is the only
+# place that says what comes next. /start and /status show it as it is.
 NEXT_STEP = {
-    None: ("new", "research-agent: build the Evidence Pack"),
-    "evidence-pack": ("sensed", "roadmap-agent: score and write the Outcome Contract"),
-    "outcome-contract": ("framed", "prototype-agent: build options, record Chosen: O-n"),
-    "option-assessment": ("compared", "spec-design-agent: write the Product Slice"),
-    "product-slice": ("defined", "Gate A: prepare gate-a-decision.md as PENDING, ask the Product Lead"),
-    ("gate-a-decision", "PENDING"): ("gate-a", "Waiting on the Product Lead (Gate A)"),
-    ("gate-a-decision", "GO"): ("building", "development-agent: code and tests on a branch, draft PR"),
-    ("gate-a-decision", "REWORK"): ("defined", "Archive the gate file as gate-a-decision-<n>.md, then rework the slice or option"),
-    ("gate-a-decision", "NO-GO"): ("closed", "Closed at Gate A. roadmap-agent can pick the next backlog item"),
-    ("delivery-evidence", "PENDING"): ("building", "qa-agent: verify every acceptance criterion and give the release verdict"),
-    ("delivery-evidence", "HOLD"): ("building", "development-agent: archive as delivery-evidence-<n>.md, fix the failed results, then qa-agent re-verifies"),
-    ("delivery-evidence", "RELEASE"): ("verified", "A person merges and releases, and records their name under 'Merged by'"),
-    ("delivery-evidence", "RELEASED"): ("measuring", "analytics-agent: measure the KPIs and guardrails, prepare Gate B (/agentic-pm:analytics)"),
-    ("gate-b-review", "PENDING"): ("gate-b", "Waiting on the Product Lead (Gate B)"),
-    ("gate-b-review", "CONTINUE"): ("gate-b", "Start the next cycle folder"),
-    ("gate-b-review", "PIVOT"): ("gate-b", "Start the next cycle folder"),
-    ("gate-b-review", "STOP"): ("closed", "Closed at Gate B. Learnings go to Sources waiting for research"),
+    None: ("new", "Product Lead", "Run /agentic-pm:research {slug} to build the Evidence Pack"),
+    "evidence-pack": ("sensed", "Product Lead", "Run /agentic-pm:roadmap {slug} to set KPIs and score the backlog"),
+    "outcome-contract": ("framed", "Product Lead", "Run /agentic-pm:prototype {slug} to compare the options"),
+    "option-assessment": ("compared", "Architect", "Run /agentic-pm:spec {slug} to write the Product Slice"),
+    "product-slice": ("defined", "Product Lead", "Run /agentic-pm:gate-a {slug} to decide GO, NO-GO or REWORK"),
+    ("outcome-contract", "DRAFT"): ("sensed", "Product Lead", "Run /agentic-pm:roadmap {slug} to confirm the KPIs and the pick"),
+    ("option-assessment", "DRAFT"): ("framed", "Product Lead", "Run /agentic-pm:prototype {slug} to confirm the chosen option"),
+    ("gate-a-decision", "PENDING"): ("gate-a", "Product Lead", "Run /agentic-pm:gate-a {slug} to decide GO, NO-GO or REWORK"),
+    ("gate-a-decision", "GO"): ("building", "Engineer", "Run /agentic-pm:develop {slug} to build the slice on a branch"),
+    ("gate-a-decision", "REWORK"): ("compared", "Architect", "Run /agentic-pm:spec {slug} to rework the slice"),
+    ("gate-a-decision", "REWORK OPTION"): ("framed", "Product Lead", "Run /agentic-pm:prototype {slug} to rework the option"),
+    ("gate-a-decision", "NO-GO"): ("closed", "Product Lead", "Closed at Gate A. Run /agentic-pm:roadmap {slug} to pick the next backlog item"),
+    ("delivery-evidence", "PENDING"): ("building", "Engineer", "Run /agentic-pm:qa {slug} to verify the build"),
+    ("delivery-evidence", "HOLD"): ("building", "Engineer", "Run /agentic-pm:develop {slug} to fix the failed results"),
+    ("delivery-evidence", "RELEASE"): ("verified", "Engineer", "A person merges and releases. Record who merged it under 'Merged by'"),
+    ("delivery-evidence", "RELEASED"): ("measuring", "Product Lead", "Run /agentic-pm:analytics {slug} to measure the KPIs"),
+    ("gate-b-review", "PENDING"): ("gate-b", "Product Lead", "Run /agentic-pm:gate-b {slug} to decide CONTINUE, PIVOT or STOP"),
+    ("gate-b-review", "CONTINUE"): ("gate-b", "Product Lead", "Run /agentic-pm:research {next} to start the next cycle"),
+    ("gate-b-review", "PIVOT"): ("gate-b", "Product Lead", "Run /agentic-pm:research {next} to start the next cycle"),
+    ("gate-b-review", "STOP"): ("closed", "Product Lead", "Closed at Gate B. The learnings are sources for new research"),
 }
+
+# A person confirms these two files before the next agent uses them.
+CONFIRMED_FILES = ("outcome-contract", "option-assessment")
 
 
 def next_cycle_name(slug):
@@ -537,30 +559,27 @@ def next_cycle_name(slug):
 def feature_stage(feature_dir):
     """Derive a feature's stage, closed flag and next step from its files alone."""
     feature_dir = Path(feature_dir)
-    last, decision = None, None
+    last, decision, text = None, None, ""
     for name in CHAIN:
         path = feature_dir / f"{name}.md"
         if path.exists():
-            last = name
-            if name in DECISIONS:
-                decision = decision_value(path.read_text(), DECISIONS[name][0])
-            else:
-                decision = None
+            last, text = name, read(path)
+            decision = decision_value(text, DECISIONS[name][0]) if name in DECISIONS else None
     key = (last, decision) if last in DECISIONS else last
-    if key == ("delivery-evidence", "RELEASE"):
-        merged = release_field((feature_dir / "delivery-evidence.md").read_text(), "Merged by").lower()
-        if merged not in ("", "not merged"):
-            key = ("delivery-evidence", "RELEASED")
-    stage, step = NEXT_STEP.get(key, ("unknown", f"Fix {last}.md: its decision line is missing or invalid"))
+    if last in CONFIRMED_FILES and (parse_front_matter(text) or {}).get("status") == "draft":
+        key = (last, "DRAFT")
+    elif key == ("gate-a-decision", "REWORK") and rework_target(text) == "option":
+        key = (last, "REWORK OPTION")
+    elif key == ("delivery-evidence", "RELEASE") and release_field(text, "Merged by").lower() not in ("", "not merged"):
+        key = (last, "RELEASED")
+    stage, who, step = NEXT_STEP.get(key, ("unknown", "Product Lead", f"Fix {last}.md: its decision line is missing or invalid"))
+    nxt = next_cycle_name(feature_dir.name)
+    step = step.replace("{slug}", feature_dir.name).replace("{next}", nxt)
     closed = stage == "closed"
-    if last == "gate-b-review" and decision in ("CONTINUE", "PIVOT"):
-        nxt = next_cycle_name(feature_dir.name)
-        if (feature_dir.parent / nxt).is_dir():
-            closed, stage, step = True, "closed", f"Continued in {nxt}"
-        else:
-            step = f"Next cycle: create product/features/{nxt}/ and run research-agent with this Gate B review as a source"
+    if last == "gate-b-review" and decision in ("CONTINUE", "PIVOT") and (feature_dir.parent / nxt).is_dir():
+        closed, stage, step = True, "closed", f"Continued in {nxt}"
     return {"feature": feature_dir.name, "last_file": last, "decision": decision,
-            "stage": stage, "closed": closed, "next_step": step}
+            "stage": stage, "closed": closed, "who": who, "next_step": step}
 
 
 def stages(features_dir):
@@ -577,7 +596,7 @@ def lint_templates():
         if not path.exists():
             issues.append(Issue("MISSING_TEMPLATE", path.name, "Template file is missing."))
             continue
-        text = path.read_text()
+        text = read(path)
         fm = parse_front_matter(text)
         if fm is None or fm.get("artifact") != name:
             issues.append(Issue("WRONG_ARTIFACT", path.name, "Front matter 'artifact' must match the file name."))
@@ -604,7 +623,7 @@ def main(argv):
         return 0
     if args == ["--lint-templates"]:
         issues = lint_templates()
-    elif len(args) == 1:
+    elif len(args) == 1 and not args[0].startswith("-"):
         issues = check_feature(args[0])
     else:
         print(__doc__)

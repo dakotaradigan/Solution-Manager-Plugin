@@ -8,14 +8,17 @@
 4. Break the golden fixture in known ways: each break must be caught with the
    expected issue code. This proves the checker catches what it claims to.
 5. Check that every agent can load the skills it names, and break that too.
+6. Check that no command, help text or next step sends the user to a dead end.
 
 Usage: python3 evals/run_evals.py
 Exit code is 0 when every case behaves as expected.
 """
 
 import csv
+import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -26,6 +29,7 @@ sys.path.insert(0, str(ROOT / "evals"))
 import check_handoffs as ch  # noqa: E402
 import agent_checks as ac  # noqa: E402
 import skill_checks as sc  # noqa: E402
+import ux_checks as ux  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
@@ -98,8 +102,16 @@ QA = "delivery-evidence.md"
 CONTRACT = "outcome-contract.md"
 OPTIONS = "option-assessment.md"
 
+REWORK = chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: REWORK"))
+
+
+def rework(target):
+    return chain(REWORK, edit(GATE_A, "## Conditions\n\n", f"## Conditions\n\n- Rework: {target}\n"))
+
+
 # Valid states that must pass with zero issues.
 POSITIVE_CASES = [
+    ("a REWORK that says what goes back", rework("slice")),
     ("slice waiting for Gate A", remove(GATE_A, QA, GATE_B)),
     ("Gate A pending on a finished slice",
      chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: PENDING"),
@@ -134,6 +146,7 @@ POSITIVE_CASES = [
 
 # (name, mutation, expected issue code)
 NEGATIVE_CASES = [
+    ("a REWORK that does not say what goes back", REWORK, "REWORK_NO_TARGET"),
     # Gates
     ("build without Gate A", remove(GATE_A), "GATE_A_MISSING"),
     ("build after NO-GO", edit(GATE_A, "Decision: GO", "Decision: NO-GO"), "GATE_A_NOT_GO"),
@@ -210,13 +223,18 @@ NEGATIVE_CASES = [
 ]
 
 
-# (name, mutation, extra folder to create beside it or None, expected stage, expected closed)
+# (name, mutation, extra folder to create beside it or None, expected stage, expected closed, text the next step must have)
 STAGE_CASES = [
     ("full cycle, Gate B CONTINUE, no next folder", lambda d: None, None, "gate-b", False),
     ("Gate B CONTINUE with the next cycle folder", lambda d: None, "onboarding-checklist-2", "closed", True),
     ("Gate B STOP", edit(GATE_B, "Decision: CONTINUE", "Decision: STOP"), None, "closed", True),
     ("Gate A NO-GO", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: NO-GO")), None, "closed", True),
-    ("Gate A REWORK", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: REWORK")), None, "defined", False),
+    ("Gate A REWORK on the slice", rework("slice"), None, "compared", False, "/agentic-pm:spec onboarding-checklist"),
+    ("Gate A REWORK on the option", rework("option"), None, "framed", False, "/agentic-pm:prototype onboarding-checklist"),
+    ("KPIs not confirmed yet", chain(remove(OPTIONS, SLICE, GATE_A, QA, GATE_B), edit(CONTRACT, "status: handed-off", "status: draft")),
+     None, "sensed", False, "/agentic-pm:roadmap onboarding-checklist to confirm"),
+    ("option not confirmed yet", chain(remove(SLICE, GATE_A, QA, GATE_B), edit(OPTIONS, "status: handed-off", "status: draft")),
+     None, "framed", False, "/agentic-pm:prototype onboarding-checklist to confirm"),
     ("Gate A PENDING", chain(remove(QA, GATE_B), edit(GATE_A, "Decision: GO", "Decision: PENDING")), None, "gate-a", False),
     ("slice waiting for Gate A", remove(GATE_A, QA, GATE_B), None, "defined", False),
     ("QA HOLD", chain(remove(GATE_B), edit(QA, "Verdict: RELEASE", "Verdict: HOLD")), None, "building", False),
@@ -342,6 +360,35 @@ SKILL_CASES = [
     ("a README picture with old skills", edit("agents/analytics-agent.md", "  - handoff-artifacts\n", "  - handoff-artifacts\n  - market-sizing\n"), "PICTURE_OUTDATED"),
 ]
 
+# The commands, help and next steps as a user meets them. (name, mutation, expected code or None for "must pass")
+UX_CASES = [
+    ("no command or next step is a dead end", lambda d: None, None),
+    ("a command that /help does not list", edit("commands/help.md", "/agentic-pm:qa", "QA"), "COMMAND_NOT_LISTED"),
+    ("a README that names a command that is gone", edit("README.md", "| `/agentic-pm:qa` |", "| `/agentic-pm:qa` `/agentic-pm:test` |"), "UNKNOWN_COMMAND"),
+    ("a next step whose command is gone", remove("commands/spec.md"), "UNKNOWN_COMMAND"),
+    ("a skill that shows in the slash menu", edit("skills/api-contracts/SKILL.md", "user-invocable: false\n", ""), "SKILL_IN_MENU"),
+    ("an agent told to ask a person", edit("agents/roadmap-agent.md", "**Report back.**", "**Confirm with the Product Lead.**"), "AGENT_ASKS_PERSON"),
+    ("a help text with an old version", edit("commands/help.md", "Agentic-PM 2.", "Agentic-PM 1."), "VERSION_MISMATCH"),
+]
+
+# Spreadsheet exports for kpi_window.py. (name, CSV text, exit code, conv baseline and actual or None)
+KPI_CASES = [
+    ("an Excel export with a BOM, percent and money", '\ufeffweek,conv,rev\n2026-01-05,8.1%,"$1,200"\n2026-01-12,9%,"$1,300"\n', 0, (8.1, 9.0)),
+    ("dates that are not YYYY-MM-DD", "week,conv,rev\n10/05/2026,8,1\n12/01/2026,9,1\n", 2, None),
+    ("a cell that is not a number", "week,conv,rev\n2026-01-05,n/a,1\n2026-01-12,9,1\n", 2, None),
+    ("a decimal comma", 'week,conv,rev\n2026-01-05,"8,1",1\n2026-01-12,9,1\n', 2, None),
+]
+
+
+def run_kpi_case(text):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "export.csv"
+        path.write_text(text, encoding="utf-8")
+        out = subprocess.run([sys.executable, str(PLUGIN / "scripts" / "kpi_window.py"), str(path), "--date-col", "week",
+                              "--release", "2026-01-12", "--metrics", "conv,rev", "--json"], capture_output=True, text=True)
+    conv = json.loads(out.stdout)["conv"] if out.returncode == 0 else None
+    return out.returncode, (conv["baseline"], conv["actual"]) if conv else None
+
 
 def run_agent_case(mutate, check, base=REFERENCE):
     with tempfile.TemporaryDirectory() as tmp:
@@ -416,11 +463,11 @@ def main():
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'}  catches: {name} -> {expected}" + ("" if ok else f" (got {sorted(codes)})"))
 
-    for name, mutate, extra, stage, closed in STAGE_CASES:
+    for name, mutate, extra, stage, closed, *step in STAGE_CASES:
         try:
             got = run_stage_case(mutate, extra)
-            ok = got["stage"] == stage and got["closed"] == closed
-            detail = f"(got {got['stage']}, closed={got['closed']})"
+            ok = got["stage"] == stage and got["closed"] == closed and all(s in got["next_step"] for s in step)
+            detail = f"(got {got['stage']}, closed={got['closed']}, next: {got['next_step']})"
         except Exception as exc:
             ok, detail = False, f"(crash {exc!r})"
         failures += not ok
@@ -436,16 +483,22 @@ def main():
         label = name if expected is None else f"{name} -> {expected}"
         print(f"{'PASS' if ok else 'FAIL'}  agent: {label}" + ("" if ok else f" (got {sorted(codes)})"))
 
-    for name, mutate, expected in SKILL_CASES:
-        issues = run_agent_case(mutate, skills_check, PLUGIN)
+    for name, text, code, numbers in KPI_CASES:
+        ok = run_kpi_case(text) == (code, numbers)
+        failures += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  metrics: {name}" + ("" if ok else f" (got {run_kpi_case(text)})"))
+
+    plugin_cases = [("skills", skills_check, *c) for c in SKILL_CASES] + [("ux", ux.check_ux, *c) for c in UX_CASES]
+    for kind, check, name, mutate, expected in plugin_cases:
+        issues = run_agent_case(mutate, check, PLUGIN)
         codes = {i.code for i in issues}
         ok = (not codes) if expected is None else (expected in codes)
         failures += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  skills: {name}" + (f" -> {expected}" if expected else ""))
+        print(f"{'PASS' if ok else 'FAIL'}  {kind}: {name}" + (f" -> {expected}" if expected else ""))
         for i in issues if not ok else []:
             print(f"      {i.code} {i.file}: {i.message}")
 
-    total = 3 + len(SKILL_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
+    total = 3 + len(plugin_cases) + len(KPI_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

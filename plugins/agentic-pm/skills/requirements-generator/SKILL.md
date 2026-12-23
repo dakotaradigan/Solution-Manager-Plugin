@@ -1,6 +1,7 @@
 ---
 name: requirements-generator
 description: Use when writing the stories, acceptance criteria and NFRs of a Product Slice from the chosen option, the Outcome Contract KPIs and the Evidence Pack findings.
+user-invocable: false
 ---
 
 # Requirements Generator

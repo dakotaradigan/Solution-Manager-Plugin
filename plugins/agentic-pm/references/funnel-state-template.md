@@ -1,17 +1,12 @@
-# Funnel state template
+# Funnel
 
-Copy to `product/funnel.md` in your project. Every agent updates its row when it writes a handoff.
-
-Stages, in order: `sensed`, `framed`, `compared`, `defined`, `gate-a`, `building`, `verified`, `measuring`, `gate-b`, `closed`.
-
-A second cycle after Gate B (CONTINUE or PIVOT) is a new row with its own folder, `<feature-slug>-2`. Close the old row.
+All features at a glance. Agentic-PM keeps this file current from the files in `product/features/`. When they disagree, the files win.
 
 | Feature | Stage | Last handoff | Gate A | Gate B | Next step | Updated |
 |---------|-------|--------------|--------|--------|-----------|---------|
-| example-feature | framed | outcome-contract.md | pending | pending | prototype-agent | YYYY-MM-DD |
+
+Stages, in order: `new`, `sensed`, `framed`, `compared`, `defined`, `gate-a`, `building`, `verified`, `measuring`, `gate-b`, `closed`. A new cycle after Gate B is a new row, `<feature>-2`.
 
 ## Sources waiting for research
 
-New inputs that are not part of a feature yet (goals, market research, customer requests, tech debt, analytics findings, Gate B learnings).
-
-- YYYY-MM-DD: [source], [file or link]
+Inputs that are not part of a feature yet: goals, customer requests, tech debt, Gate B learnings. One line each: date, source, link.

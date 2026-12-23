@@ -1,6 +1,7 @@
 ---
 name: event-integration
 description: This skill should be used when defining event schemas, delivery guarantees, and integration patterns for asynchronous communication in solution architectures.
+user-invocable: false
 ---
 
 # Event Integration

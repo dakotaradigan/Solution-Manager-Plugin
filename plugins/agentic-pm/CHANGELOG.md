@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.0.2 (2026-12-22)
+
+A review of the whole plugin as a first-time user.
+
+### Fixed
+- After a Gate A REWORK, `/agentic-pm:start` sent you back to Gate A on the old slice. The REWORK now stays on record until the rework is done, and the next step is `/agentic-pm:spec` or `/agentic-pm:prototype`, as you chose.
+- You could reach the next step without a chance to confirm the KPIs or the chosen option. The agents were told to ask you, but an agent cannot ask a person. `/agentic-pm:roadmap` and `/agentic-pm:prototype` now ask, and the next step waits for your answer.
+- The install steps ended in an error, because the plugin is already enabled after the install.
+- The sample-data steps used a folder that the install does not create.
+- `kpi_window.py` failed on CSV files from Excel, and gave wrong numbers for dates such as 10/05/2026. It now reads `8.1%` and `$1,200`, and refuses dates that are not YYYY-MM-DD.
+- The checker could not read the euro sign on Windows.
+
+### Changed
+- The slash menu shows the 12 commands. The 16 skills that agents load are no longer in it.
+- Every command ends with one next step and offers to run it. `--stages` gives the exact command to run, and who acts.
+- `/agentic-pm:help` shows the steps in order. The first run of `/agentic-pm:start` asks two questions, and you can skip both.
+- `perspective-reviewer` can only read files.
+
+### Added
+- Check `REWORK_NO_TARGET`: a REWORK says whether the slice or the option goes back.
+
+### If you have an open REWORK from 2.0.0 or 2.0.1
+- Rename the newest `gate-a-decision-<n>.md` back to `gate-a-decision.md`, and add `- Rework: slice` or `- Rework: option` as the first line under Conditions.
+
 ## 2.0.1 (2026-12-22)
 
 ### Fixed

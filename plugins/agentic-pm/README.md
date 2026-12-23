@@ -4,7 +4,7 @@ Agents handle the research and the backlog. Your team decides what to build.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what continues (Gate B, on the measured outcome). Agents never sign a gate, merge or deploy.
 
-> **Version 2.0.1.** All seven agents and both gates, with handoff templates, scoring and the checker. See the [changelog](CHANGELOG.md).
+> **Version 2.0.2.** All seven agents and both gates, with handoff templates, scoring and the checker. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -42,31 +42,37 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 
 ## Install
 
+In your terminal:
+
 ```bash
 claude plugin marketplace add https://github.com/dakotaradigan/Agentic-PM
 claude plugin install agentic-pm@agentic-pm
-claude plugin enable agentic-pm@agentic-pm
-# Restart Claude Code
 ```
+
+Then start Claude Code in your project folder. If it is already open, run `/reload-plugins`. The handoff checker needs Python 3.9 or later.
 
 ## Set up for your team
 
-Run `/agentic-pm:start`. On first run it creates `product/` in your project with a funnel file and a team context file. Fill in the lane owners, your north-star KPIs, and (optional) your own scoring bands.
+Run `/agentic-pm:start`. On the first run it creates `product/` in your project and asks for the lane owners and your main KPIs. You can skip both. Add the rest to `product/team-context.md` when you need it: your repositories and test command before `/agentic-pm:develop`, and your own scoring bands if the defaults do not fit.
 
 ## Try it on sample data
 
+The sample data is in the repository, not in the installed plugin. Get a copy and make a test project beside it:
+
 ```bash
+git clone https://github.com/dakotaradigan/Agentic-PM
 mkdir try-agentic-pm && cd try-agentic-pm
 cp -r ../Agentic-PM/sample-data/research research
-# in Claude Code:
-/agentic-pm:research transition-intake research/
-/agentic-pm:roadmap transition-intake
-/agentic-pm:prototype transition-intake
-/agentic-pm:spec transition-intake
-/agentic-pm:gate-a transition-intake
+claude
 ```
 
-Compare your output with `evals/expected/transition-intake/`.
+In Claude Code, start with research on the sample notes. Then say yes to each next step, up to Gate A:
+
+```
+/agentic-pm:research transition-intake research/
+```
+
+Compare your output with `evals/expected/transition-intake/` in the repository.
 
 To try the Engineer lane after a GO, copy the sample app in as a git repository and name it in `product/team-context.md` under "Systems and code":
 
@@ -102,6 +108,10 @@ development-agent and qa-agent are told never to merge, approve, push to the def
 
 ## Check your handoffs
 
+Run `/agentic-pm:status`. It checks every handoff file and says which command fixes each problem.
+
+To run the checker in your own scripts or CI, use a clone of this repository:
+
 ```bash
-python3 plugins/agentic-pm/scripts/check_handoffs.py product/features/<feature-slug>
+python3 <clone>/plugins/agentic-pm/scripts/check_handoffs.py product/features/<feature-slug>
 ```

@@ -1,6 +1,7 @@
 ---
 name: codebase-discovery
 description: Use when reading an existing codebase, either as a development source for research (tech debt, platform limits) or to give the development agent context.
+user-invocable: false
 ---
 
 # Codebase Discovery

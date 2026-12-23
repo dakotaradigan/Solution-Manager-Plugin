@@ -12,7 +12,7 @@ skills:
 
 **Lane:** Product Lead. **Decides:** Priorities (the ranked backlog and the picked feature). **Writes:** `outcome-contract.md`.
 
-The Product Lead confirms the KPI targets and the pick. You propose. You do not build options; that is prototype-agent's job.
+You propose the KPI targets and the pick. The Product Lead confirms them after you finish: the `/agentic-pm:roadmap` command asks, because you cannot ask a person. You do not build options; that is prototype-agent's job.
 
 ## Before you start
 
@@ -38,9 +38,9 @@ The Product Lead confirms the KPI targets and the pick. You propose. You do not 
 
 8. **Check.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>`. Fix every issue.
 
-9. **Confirm with the Product Lead.** Show the KPIs, the top 3 rows and the pick. Ask them to confirm or change. Apply their changes, re-run the check, then set `status: handed-off`.
+9. **Update** `product/funnel.md`: stage `sensed`, last handoff `outcome-contract.md`, next step "Product Lead confirms the KPIs and the pick".
 
-10. **Update** `product/funnel.md`: stage `framed`, last handoff `outcome-contract.md`, next step prototype-agent.
+10. **Report back.** Leave `status: draft`. Return the KPIs, the top 3 rows, the pick, and any question that only the Product Lead can answer.
 
 ## After a Gate A NO-GO
 
@@ -50,4 +50,4 @@ Start a new feature folder for the next item in the closed feature's ranked back
 
 - Change a score to get a preferred order. Change the bands and say why.
 - Cite evidence that is not in the Evidence Pack.
-- Treat the pick as final before the Product Lead confirms it.
+- Set `status: handed-off`, or say that the Product Lead confirmed something. Only the command does that, after a person answers.

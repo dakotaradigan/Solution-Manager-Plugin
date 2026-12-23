@@ -1,60 +1,47 @@
 ---
 name: agentic-pm:help
-description: Show the Agentic-PM lanes, agents, handoffs, gates and commands.
+description: Show the Agentic-PM commands in order, the lanes, the gates and the files.
 allowed-tools: Read
 user-invocable: true
 ---
 
 # Help
 
-Load the `operating-rules` skill, then print this guide.
+Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 2.0.1
+Agentic-PM 2.0.2
 Agents handle the research and the backlog. Your team decides what to build.
 
-COMMANDS
-  /agentic-pm:start    Start here. Finds the next step for each feature.
-  /agentic-pm:status   Funnel view plus a check of every handoff file.
-  /agentic-pm:research Product Lead: build a feature's Evidence Pack.
-  /agentic-pm:roadmap  Product Lead: KPIs, scored backlog, Outcome Contract.
-  /agentic-pm:prototype Product Lead: prototype and score options, choose one.
-  /agentic-pm:spec     Architect: write the Product Slice, prepare Gate A.
-  /agentic-pm:gate-a   Product Lead decides GO / NO-GO / REWORK on the slice.
-  /agentic-pm:develop  Engineer: build on a branch, tests, draft PR.
-  /agentic-pm:qa       Engineer: verify the build, RELEASE or HOLD.
-  /agentic-pm:analytics Product Lead: measure KPIs after release, prepare Gate B.
-  /agentic-pm:gate-b   Product Lead decides CONTINUE / PIVOT / STOP.
-  /agentic-pm:help     This guide.
+NEW HERE?  Run /agentic-pm:start. It always knows the next step.
 
-LANES AND AGENTS                          DECIDES               WRITES
-  Product Lead
-    research-agent         ready          Sources               Evidence Pack
-    roadmap-agent          ready          Priorities            Outcome Contract
-    prototype-agent        ready          Option                Option Assessment
-    analytics-agent        ready          Prepares Gate B       Gate B review (PENDING)
-  Architect
-    spec-design-agent      ready          Spec + design         Product Slice
-  Engineer
-    development-agent      ready          Prepares Merge        Code, tests, draft PR
-    qa-agent               ready          Prepares Release      Delivery evidence
+THE STEPS, IN ORDER                                        WRITES
+  1  /agentic-pm:research    Find the evidence             Evidence Pack
+  2  /agentic-pm:roadmap     Set KPIs, score the backlog   Outcome Contract
+  3  /agentic-pm:prototype   Try 2 to 4 options            Option Assessment
+  4  /agentic-pm:spec        Write stories and design      Product Slice
+  ◆  /agentic-pm:gate-a      You decide: GO, REWORK, NO-GO
+  5  /agentic-pm:develop     Build on a branch, with tests Code, tests, draft PR
+  6  /agentic-pm:qa          Check every criterion         Delivery evidence
+  ◆  A person merges and releases
+  7  /agentic-pm:analytics   Measure every KPI             Gate B review
+  ◆  /agentic-pm:gate-b      You decide: CONTINUE, PIVOT, STOP
 
-GATES (a human decides)
-  Gate A   after the Product Slice, before code   GO / NO-GO / REWORK
-  Gate B   after a person released (needs RELEASE) CONTINUE / PIVOT / STOP
-  Agents may prepare a gate file with Decision: PENDING. Only a person decides.
-  Agents never merge or deploy. A person merges the PR and releases.
+ANY TIME
+  /agentic-pm:start    The next step for each feature
+  /agentic-pm:status   All features, and a check of every file
 
-FLOW
-  Evidence Pack -> Outcome Contract -> Option Assessment -> Product Slice
-  -> Gate A -> code + Delivery evidence -> Gate B -> next cycle
+WHO DECIDES
+  Product Lead   steps 1, 2, 3, 7 and both gates
+  Architect      step 4
+  Engineer       steps 5 and 6, the merge and the release
+  One person can hold all three lanes.
 
-SCORING
-  Score = Value x Confidence / (Cost + Time to market)
+SAFETY
+  Agents never decide a gate, never merge and never deploy.
 
 FILES
-  product/funnel.md
-  product/features/<feature>/<handoff files>
+  product/team-context.md            your team, KPIs and repositories
+  product/funnel.md                  all features at a glance
+  product/features/<feature>/        the files each step writes
 ```
-
-Point the user to the diagrams in the repository's `diagrams/` folder for the full flow.

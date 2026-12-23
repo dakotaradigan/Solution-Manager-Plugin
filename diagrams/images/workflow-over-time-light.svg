@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1322" width="720" height="1322" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>One feature over time: seven agents, three lanes, and the points where a person decides</title>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#818b98"/></marker></defs>
+<rect width="720" height="1322" rx="16" fill="#ffffff"/>
+<rect x="68" y="16" width="226" height="1214" rx="12" fill="#eef5fe"/>
+<text x="181.0" y="53" font-size="24" font-weight="700" fill="#1f2328" text-anchor="middle">Product Lead</text>
+<rect x="300" y="16" width="188" height="1214" rx="12" fill="#f6f0fe"/>
+<text x="394.0" y="53" font-size="24" font-weight="700" fill="#1f2328" text-anchor="middle">Architect</text>
+<rect x="494" y="16" width="186" height="1214" rx="12" fill="#e8f6f3"/>
+<text x="587.0" y="53" font-size="24" font-weight="700" fill="#1f2328" text-anchor="middle">Engineer</text>
+<text x="32" y="53" font-size="21" font-weight="400" fill="#59636e" text-anchor="middle">Time</text>
+<path d="M32 72 L32 1230" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<circle cx="32" cy="128.0" r="18" fill="#ffffff" stroke="#818b98" stroke-width="3"/>
+<text x="32" y="136.0" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">1</text>
+<rect x="78" y="96" width="206" height="64" rx="12" fill="#0969da"/>
+<text x="181.0" y="135.7" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">Research</text>
+<path d="M102 164 L102 207" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="114" y="191.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Evidence Pack</text>
+<circle cx="32" cy="244.0" r="18" fill="#ffffff" stroke="#818b98" stroke-width="3"/>
+<text x="32" y="252.0" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">2</text>
+<rect x="78" y="212" width="206" height="64" rx="12" fill="#0969da"/>
+<text x="181.0" y="251.7" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">Roadmap</text>
+<path d="M102 280 L102 323" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="114" y="307.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Outcome Contract</text>
+<circle cx="32" cy="360.0" r="18" fill="#ffffff" stroke="#818b98" stroke-width="3"/>
+<text x="32" y="368.0" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">3</text>
+<rect x="78" y="328" width="206" height="64" rx="12" fill="#0969da"/>
+<text x="181.0" y="367.7" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">Prototype</text>
+<path d="M287 360.0 L334 360.0 L334 439" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="346" y="397.4" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Option</text>
+<text x="346" y="420.6" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Assessment</text>
+<circle cx="32" cy="476.0" r="18" fill="#ffffff" stroke="#818b98" stroke-width="3"/>
+<text x="32" y="484.0" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">4</text>
+<rect x="310" y="444" width="168" height="64" rx="12" fill="#8250df"/>
+<text x="394.0" y="483.7" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">Spec &amp; design</text>
+<path d="M307 476.0 L102 476.0 L102 555" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="114" y="525.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Product Slice</text>
+<polygon points="100,562 262,562 282,592.0 262,622 100,622 80,592.0" fill="#ffd070" stroke="#ffd070" stroke-width="6" stroke-linejoin="round"/>
+<text x="181.0" y="599.7" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">Gate A</text>
+<path d="M287 592.0 L528 592.0 L528 671" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="540" y="641.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">GO</text>
+<circle cx="32" cy="708.0" r="18" fill="#ffffff" stroke="#818b98" stroke-width="3"/>
+<text x="32" y="716.0" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">5</text>
+<rect x="504" y="676" width="166" height="64" rx="12" fill="#0f766e"/>
+<text x="587.0" y="715.7" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">Development</text>
+<path d="M528 744 L528 787" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="540" y="771.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Draft PR</text>
+<circle cx="32" cy="824.0" r="18" fill="#ffffff" stroke="#818b98" stroke-width="3"/>
+<text x="32" y="832.0" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">6</text>
+<rect x="504" y="792" width="166" height="64" rx="12" fill="#0f766e"/>
+<text x="587.0" y="831.7" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">QA</text>
+<path d="M528 860 L528 903" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="540" y="887.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">RELEASE</text>
+<polygon points="526,910 648,910 668,940.0 648,970 526,970 506,940.0" fill="#ffd070" stroke="#ffd070" stroke-width="6" stroke-linejoin="round"/>
+<text x="587.0" y="934.9" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">Merge and</text>
+<text x="587.0" y="960.5" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">release</text>
+<path d="M501 940.0 L102 940.0 L102 1019" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="114" y="989.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Metrics</text>
+<circle cx="32" cy="1056.0" r="18" fill="#ffffff" stroke="#818b98" stroke-width="3"/>
+<text x="32" y="1064.0" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">7</text>
+<rect x="78" y="1024" width="206" height="64" rx="12" fill="#0969da"/>
+<text x="181.0" y="1063.7" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">Analytics</text>
+<path d="M102 1092 L102 1135" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="114" y="1119.0" font-size="20" font-weight="400" fill="#1f2328" text-anchor="start">Gate B review</text>
+<polygon points="100,1142 262,1142 282,1172.0 262,1202 100,1202 80,1172.0" fill="#ffd070" stroke="#ffd070" stroke-width="6" stroke-linejoin="round"/>
+<text x="181.0" y="1179.7" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">Gate B</text>
+<path d="M288 1172.0 L700 1172.0 L700 128.0 L290 128.0" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 8" marker-end="url(#tip)"/>
+<text x="318" y="114.0" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Next cycle, with new metrics</text>
+<text x="318" y="1158.0" font-size="21" font-weight="400" fill="#1f2328" text-anchor="start">CONTINUE or PIVOT</text>
+<rect x="68" y="1268" width="40" height="28" rx="7" fill="#59636e"/>
+<text x="120" y="1290" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">An agent does the work</text>
+<polygon points="428.0,1270 442.0,1270 456,1282.0 442.0,1294 428.0,1294 414,1282.0" fill="#ffd070" stroke="#ffd070" stroke-width="6" stroke-linejoin="round"/>
+<text x="470" y="1290" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">A person decides</text>
+</svg>

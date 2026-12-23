@@ -21,7 +21,7 @@ Writes the metrics baseline that a feature or a new cycle starts from.
 
    If the folder has an `evidence-pack.md` already, research is done: offer the next cycle folder instead. Create the folder if it does not exist.
 
-3. **Find the data.** Use the metrics path from the arguments. Else, if the team context lists a connector for `analytics` (for example Datadog), get the team's KPIs from it and save them as `operating-rules` says. Else ask where the numbers are (a CSV export, a query result, a folder). For a feature that went live, also ask on what date.
+3. **Find the data.** Use the metrics path from the arguments. Else, if the team context names a connector for metrics (for example Datadog), read the KPIs from it as `operating-rules` says. Else ask where the numbers are (a CSV export, a query result, a folder). For a feature that went live, also ask on what date.
 
 4. **Run the agent.** Launch the `agentic-pm:analytics-agent` agent with the slug, the data paths and the go-live date if there is one.
 

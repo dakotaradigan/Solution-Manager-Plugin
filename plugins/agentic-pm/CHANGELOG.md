@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0-alpha.3 (2026-12-23)
+
+Company skills are simpler to set up.
+
+### Changed
+- `/agentic-pm:setup` proposes a list and asks one question.
+- `product/team-context.md` has one short line for each step, such as `- qa: acme-qa:test-standards`. It was a table with five columns.
+- The agents follow each skill that you list. If one is missing, the step stops and says so. There is no "required" column.
+
+If you ran `/agentic-pm:setup` with 3.0.0-alpha.2, run it again.
+
 ## 3.0.0-alpha.2 (2026-12-23)
 
 The agents can follow your company's own skills and plugins, and read your data.

@@ -51,12 +51,10 @@ TEAM_CONTEXT = """# Team context
 - Feature switches: environment variables, off by default
 - Branch and PR rules: feature branches named `agentic-pm/<feature-slug>`
 
-## Company skills and connectors
+## Company skills
 
-| Step | Name | Type | Required | Use it for |
-|------|------|------|----------|------------|
-| develop | acme-code-style | skill | yes | Code style |
-| qa | acme-qa:test-standards | skill | yes | Test rules |
+- develop: acme-code-style
+- qa: acme-qa:test-standards
 """
 
 NON_INTERACTIVE = (

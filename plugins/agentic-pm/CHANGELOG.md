@@ -5,17 +5,16 @@
 The agents can follow your company's own skills and plugins, and read your data.
 
 ### Added
-- `/agentic-pm:setup`: lists the skills, plugins and connectors that you have, and saves which step uses each one. You decide which are required.
-- Each agent loads the company skills for its step before it starts. If a required one is not there, it stops and says so.
-- The handoff file and the PR description name each company skill that the agents followed. The checker reports a required skill that the last step did not use.
-- `/agentic-pm:analytics` and `/agentic-pm:research` can read a connector, such as Datadog, Jira or Notion. They only read, and they save what they used as a file.
+- `/agentic-pm:setup`: finds the skills and data connectors that you have, and saves which ones the agents use.
+- Agents follow the skills that you list for their step. If one is missing, the step stops and says so. The PR text names them.
+- `/agentic-pm:analytics` and `/agentic-pm:research` can read a connector, such as Datadog, Jira or Notion.
 - Sample company skills in `sample-data/company-skills/`.
 
 ### Fixed
 - The push block now covers the helpers that our agents start. A company skill with `context: fork` runs in a helper, and it could push.
 
 ### If you upgrade
-- All earlier files stay valid. Without a table of company skills, nothing changes.
+- All earlier files stay valid. Without a list of company skills, nothing changes.
 
 ## 3.0.0-alpha.1 (2026-12-23)
 

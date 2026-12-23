@@ -31,7 +31,7 @@ THE STEPS, IN ORDER                                        WRITES
 ANY TIME
   /agentic-pm:start    The next step for each feature
   /agentic-pm:status   All features, and a check of every file
-  /agentic-pm:setup    Choose which company skills and connectors agents use
+  /agentic-pm:setup    Use your company's own skills and data
 
 WHO DECIDES
   Product Lead   steps 0, 1, 2, 3 and both gates

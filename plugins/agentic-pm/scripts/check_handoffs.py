@@ -514,16 +514,14 @@ def company_skills(text):
     return [n.strip("`\"' ") for n in (names if isinstance(names, list) else [names])]
 
 
-def required_skills(team_context, step):
-    """The skills that the team marked as required for a step."""
-    header, rows = parse_table(section(team_context, "Company skills and connectors"))
-    rows = [[(column(header, row, c) or "").strip("` ") for c in ("Step", "Name", "Type", "Required")] for row in rows]
-    return [name for row_step, name, kind, required in rows
-            if (row_step.lower(), kind.lower(), required.lower()) == (step, "skill", "yes")]
+def listed_skills(team_context, step):
+    """The skills that the team lists for a step, for example '- qa: acme-qa:test-standards'."""
+    names = [n.strip("` ") for n in field(team_context, "Company skills", step).split(",")]
+    return [n for n in names if n and n.lower() != "none"]
 
 
 def check_company_skills(feature_dir, docs, issues):
-    """The step that ran last followed every skill that the team requires for it.
+    """The step that ran last followed every skill that the team lists for it.
 
     Only the last step counts, because the team can add a skill while older steps are done.
     """
@@ -536,10 +534,10 @@ def check_company_skills(feature_dir, docs, issues):
     if last == "delivery-evidence" and decision_value(docs[last], "Verdict") != "PENDING":
         steps.append("qa")
     for step in steps:
-        for name in required_skills(read(team), step):
+        for name in listed_skills(read(team), step):
             if name not in company_skills(docs[last]):
                 issues.append(Issue("COMPANY_SKILL_NOT_USED", f"{last}.md",
-                                    f"The team requires the skill '{name}' for {step}, but this work did not follow it."))
+                                    f"The team lists the skill '{name}' for {step}, but this work did not follow it."))
 
 
 def check_pr_text(feature_dir, docs, issues):

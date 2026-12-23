@@ -43,7 +43,7 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 
 You confirm the KPIs, the option and both gates. At the end, your engineers get a finished branch with tests and the text for the PR. Stop at any time: `/agentic-pm:start` finds your place again from the files.
 
-Does your company have its own Claude skills or plugins, or data in Datadog, Jira or Notion? `/agentic-pm:setup` lets the agents [use them](plugins/agentic-pm/README.md#use-your-companys-skills-plugins-and-data).
+Your company has its own Claude skills, or data in Datadog, Jira or Notion? Run `/agentic-pm:setup`, and the agents [use them](plugins/agentic-pm/README.md#use-your-companys-skills-and-data).
 
 No notes yet? [Try it on sample data](plugins/agentic-pm/README.md#try-it-on-sample-data).
 

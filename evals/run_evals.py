@@ -8,7 +8,7 @@
 4. Break the golden fixture in known ways: each break must be caught with the
    expected issue code. This proves the checker catches what it claims to.
 5. Check that every agent can load the skills it names, and break that too.
-6. Check that the company skills a team requires are used and named in the handoff.
+6. Check that the company skills a team lists are used and named in the handoff.
 7. Check that no command, help text or next step sends the user to a dead end.
 8. Run the scripts that start a new round, pack a branch and block a push.
 
@@ -80,14 +80,6 @@ def drop_lines(file, pattern):
         kept = [l for l in lines if not re.match(pattern, l)]
         assert len(kept) < len(lines), f"no line matches {pattern!r} in {file}"
         p.write_text("".join(kept))
-    return apply
-
-
-def drop_from(file, text):
-    """Cut the file at `text`."""
-    def apply(d):
-        p = d / file
-        p.write_text(p.read_text()[:p.read_text().index(text)])
     return apply
 
 
@@ -269,20 +261,15 @@ BASELINE_CASES = [
          "feature: onboarding-checklist", "feature: onboarding-checklist-2")), "BASELINE_NOT_USED"),
 ]
 
-# Company skills. The team requires one for develop and one for qa, as /agentic-pm:setup saves them.
+# Company skills, listed for develop and qa as /agentic-pm:setup saves them.
 TEAM_FILE = "../../team-context.md"
-TEAM_ROWS = """| develop | `acme-code-style` | skill | yes | Code style |
-| qa | acme-qa:test-standards | skill | yes | Test rules |
-| qa | acme-qa:accessibility | skill | no | Screens |
-| analytics | datadog | connector | yes | Product metrics |
-"""
 USED = edit(QA, "status: handed-off", "company_skills: [acme-code-style, acme-qa:test-standards]\nstatus: handed-off")
 NAMED = edit(PR_TEXT, "## Feature switch", "## Company skills\n\n- `acme-code-style`: code style\n- `acme-qa:test-standards`: test rules\n\n## Feature switch")
 
 
-def with_team(*steps):
+def with_team(*steps, text=(PLUGIN / "references" / "team-context.md").read_text()):
     def apply(d):
-        (d / TEAM_FILE).write_text((PLUGIN / "references" / "team-context.md").read_text() + TEAM_ROWS)
+        (d / TEAM_FILE).write_text(text.replace("- develop:", "- develop: `acme-code-style`").replace("- qa:", "- qa: acme-qa:test-standards"))
         chain(*steps)(d)
     return apply
 
@@ -292,14 +279,12 @@ COMPANY_CASES = [
     ("used, and named in the PR text", with_team(USED, NAMED), None),
     ("a build that waits for QA names only the develop skill",
      with_team(BUILT, edit(QA, "status: handed-off", "company_skills: [acme-code-style]\nstatus: handed-off")), None),
-    ("a skill added after the step was done", with_team(BEFORE_BUILD, edit(TEAM_FILE, "| develop |", "| spec |")), None),
-    ("a project with an empty table", chain(with_team(), drop_lines(TEAM_FILE, r"\| (develop|qa|analytics) \|")), None),
-    ("a team context from an older version", chain(with_team(), drop_from(TEAM_FILE, "## Company skills and connectors")), None),
-    ("a build without the required skill", with_team(BUILT), "COMPANY_SKILL_NOT_USED"),
-    ("a verdict without the required QA skill",
-     with_team(AFTER_QA, USED, edit(QA, ", acme-qa:test-standards", "")), "COMPANY_SKILL_NOT_USED"),
-    ("a spec without the required skill",
-     with_team(BEFORE_BUILD, remove(GATE_A), edit(TEAM_FILE, "| develop |", "| spec |")), "COMPANY_SKILL_NOT_USED"),
+    ("a skill added after the step was done", with_team(BEFORE_BUILD, edit(TEAM_FILE, "- spec:", "- spec: acme-api")), None),
+    ("a team context from an older version", with_team(text="# Team context\n"), None),
+    ("a build without the listed skill", with_team(BUILT), "COMPANY_SKILL_NOT_USED"),
+    ("a verdict without the listed QA skill", with_team(AFTER_QA, USED, edit(QA, ", acme-qa:test-standards", "")), "COMPANY_SKILL_NOT_USED"),
+    ("one of two skills left out",
+     with_team(AFTER_QA, USED, edit(TEAM_FILE, "acme-qa:test-standards", "acme-qa:test-standards, acme-qa:accessibility")), "COMPANY_SKILL_NOT_USED"),
     ("a PR text that does not name the skills", with_team(USED), "SKILL_NOT_IN_PR"),
 ]
 

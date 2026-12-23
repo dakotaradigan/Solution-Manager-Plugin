@@ -1,6 +1,6 @@
 ---
 name: agentic-pm:spec
-description: Architect lane. Run the spec & design agent to turn the chosen option into the Product Slice, then prepare Gate A for the Product Lead.
+description: Architect lane. Run the spec & design agent to turn the chosen option into the Product Slice, ready for Gate A.
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Agent, Skill
 user-invocable: true
 argument-hint: "[feature-slug]"
@@ -8,7 +8,7 @@ argument-hint: "[feature-slug]"
 
 # Spec
 
-Writes the Product Slice: Epic, stories traced to KPIs and evidence, acceptance criteria, design, NFRs. Then prepares Gate A as PENDING.
+Writes the Product Slice: Epic, stories traced to KPIs and evidence, acceptance criteria, design, NFRs.
 
 ## Steps
 
@@ -22,4 +22,4 @@ Writes the Product Slice: Epic, stories traced to KPIs and evidence, acceptance 
 
 5. **Show the result.** Print the Epic, the story list (ID, title, KPI), the design decisions, and the checker result.
 
-6. **Next step.** Gate A is now PENDING. Offer `/agentic-pm:gate-a <slug>` for the Product Lead.
+6. **Next step.** Offer `/agentic-pm:gate-a <slug>` for the Product Lead.

@@ -1,7 +1,13 @@
 # O-1 Smart intake form
 
-A single web form for transition requests. The RM picks the household, adds each account, and uploads the custodian file for each one. Required fields block submit.
+One form per household. The RM adds each account with its custodian file. The form checks the file at once and names what is missing.
 
-**Try it:** open `index.html` in a browser. Fill the form, leave the tax ID empty, and press Submit.
+**Question it answers:** can an RM send a complete request for several accounts in one go, with no questions afterwards?
 
-**Question it answers:** can an RM submit a complete multi-account request in one go, without back-and-forth?
+**Try it (3 minutes):** open `index.html` in a browser.
+
+1. Press Submit on the empty form. It names each missing field.
+2. Add a second account. Choose `schwab-sample.csv` for one account and `fidelity-sample.txt` for the other. Read what the form says about cost basis.
+3. Fill in the rest and submit.
+
+It sends nothing and saves nothing.

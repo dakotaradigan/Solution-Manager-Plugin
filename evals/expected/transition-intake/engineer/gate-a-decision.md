@@ -9,7 +9,7 @@ status: decided
 
 # Gate A decision record: Smart intake form
 
-The Product Lead approves the finished Product Slice before any code is written. An agent may prepare this file with `Decision: PENDING`, but only a person sets the decision.
+The Product Lead approves the finished Product Slice before any code is written. Only a person sets the decision. No agent can write this file.
 
 ## Decision
 
@@ -21,16 +21,18 @@ O-1 Smart intake form
 
 ## Rationale
 
-Slice summary for the Product Lead: 3 stories (one household request, file parsing on upload, receipt), all traced to KPI-1 or KPI-2. Parses Schwab and Fidelity CSV first (D-1). No change to tax or wash-sale logic.
+A standard request waits 4 of its 9 days for missing information (E-2). The form removes that wait, and it is the smallest step that can. The slice has 3 stories, and the design records both KPIs.
 
 ## Conditions
 
-- Parse Schwab and Fidelity only; other formats stay "manual parse" (D-1).
+- 5 RMs try the prototype with a real past request before the switch goes on for everyone.
+- Read Schwab and Fidelity files only. Other formats stay "manual parse" (D-1).
 
 ## Decided by
 
 - Name: Product Lead (sample)
-- Date: 2027-01-11
+- Date: 2026-03-09
+- Approved version: 33b2fd1fa7
 
 ## Handoff
 

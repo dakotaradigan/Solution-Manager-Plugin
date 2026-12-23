@@ -1,14 +1,13 @@
 """Agent-specific checks, on top of the handoff checker.
 
-The handoff checker says whether a file is well formed and traceable. These
+The handoff checker says whether a file is well formed, proven and testable. These
 checks say whether an agent did its job on a known input:
 
-- research-agent: every input file is a source, every source path exists,
-  every source is used, and there are enough findings.
-- roadmap-agent: KPIs have targets, the backlog has real choices, and the
-  pick is a backlog item.
-- prototype-agent and spec-design-agent: real options with prototypes; a
-  designed slice with measurable NFRs and Gate A left PENDING.
+- research-agent: every input file is a source, every source is used, and
+  there are enough findings.
+- roadmap-agent: the backlog has real choices, and the pick is a backlog item.
+- prototype-agent: real options, all compared and tried.
+- spec-design-agent: a slice, and no gate file.
 - development-agent: evidence left PENDING for QA, every cited test exists,
   the tests pass, nothing merged, the default branch untouched.
 - qa-agent: a verdict, every result verified, no code changed, nothing merged.
@@ -37,12 +36,7 @@ def check_research(feature_dir, project_root, inputs_dir):
     issues = [i for i in ch.check_feature(feature_dir)]
     pack = (feature_dir / "evidence-pack.md").read_text()
     header, rows = ch.parse_table(ch.section(pack, "Sources"))
-    listed = {}
-    for row in rows:
-        loc = (ch.column(header, row, "Location") or "").strip()
-        listed[row[0]] = loc
-        if not (project_root / loc).is_file():
-            issues.append(ch.Issue("SOURCE_PATH_MISSING", "evidence-pack.md", f"{row[0]} points to '{loc}', which does not exist."))
+    listed = {row[0]: (ch.column(header, row, "Location") or "").strip() for row in rows}
     wanted = {str(p.relative_to(project_root)) for p in inputs_dir.rglob("*") if p.suffix in INPUT_SUFFIXES and p.is_file()}
     for missing in sorted(wanted - set(listed.values())):
         issues.append(ch.Issue("INPUT_NOT_COVERED", "evidence-pack.md", f"Input '{missing}' is not listed as a source."))
@@ -60,10 +54,6 @@ def check_roadmap(feature_dir):
     feature_dir = Path(feature_dir)
     issues = [i for i in ch.check_feature(feature_dir)]
     contract = (feature_dir / "outcome-contract.md").read_text()
-    header, rows = ch.parse_table(ch.section(contract, "KPIs"))
-    for row in rows:
-        if not (ch.column(header, row, "Target") or "").strip():
-            issues.append(ch.Issue("KPI_NO_TARGET", "outcome-contract.md", f"{row[0]} has no target."))
     header, rows = ch.parse_table(ch.section(contract, "Ranked backlog"))
     items = [(ch.column(header, r, "Item") or "").strip() for r in rows]
     if len(items) < MIN_BACKLOG:
@@ -78,7 +68,7 @@ MIN_OPTIONS = 2
 
 
 def check_prototype(feature_dir):
-    """Check an Option Assessment: real options, a prototype per option, all compared and tried."""
+    """Check an Option Assessment: real options, all compared and tried."""
     feature_dir = Path(feature_dir)
     issues = [i for i in ch.check_feature(feature_dir)]
     text = (feature_dir / "option-assessment.md").read_text()
@@ -90,11 +80,6 @@ def check_prototype(feature_dir):
     showed = ch.section(text, "What the prototypes showed")
     for line in lines:
         oid = re.search(r"\*\*(O-\d+)\*\*", line).group(1)
-        match = re.search(r"Prototype:\s*(\S+?)\.?\s*$", line)
-        folder = feature_dir / match.group(1) if match else None
-        if folder is None or not (folder / "README.md").is_file():
-            issues.append(ch.Issue("PROTOTYPE_MISSING", "option-assessment.md",
-                                   f"{oid} has no prototype folder with a README.md ({match.group(1) if match else 'no path'})."))
         if oid not in compared:
             issues.append(ch.Issue("OPTION_NOT_COMPARED", "option-assessment.md", f"{oid} is not in the Comparison table."))
         if f"**{oid}**" not in showed:
@@ -103,29 +88,10 @@ def check_prototype(feature_dir):
 
 
 def check_spec(feature_dir):
-    """Check a Product Slice and that Gate A was prepared but not decided."""
-    feature_dir = Path(feature_dir)
-    issues = [i for i in ch.check_feature(feature_dir)]
-    text = (feature_dir / "product-slice.md").read_text()
-    design = [l for l in ch.section(text, "Design").splitlines() if l.strip()]
-    if len(design) < 2:
-        issues.append(ch.Issue("DESIGN_EMPTY", "product-slice.md", "The Design section is empty or one line."))
-    nfrs = [l for l in ch.section(text, "NFRs").splitlines() if l.strip().startswith("- ")]
-    if not nfrs:
-        issues.append(ch.Issue("NO_NFRS", "product-slice.md", "No NFRs."))
-    for line in nfrs:
-        if not (re.search(r"\bunder\b", line) and re.search(r"\bmeasured\b", line)):
-            issues.append(ch.Issue("NFR_FORMAT", "product-slice.md",
-                                   f"NFR lacks conditions ('under ...') or measurement ('measured by ...'): {line.strip()[:60]}"))
-    gate = feature_dir / "gate-a-decision.md"
-    if not gate.is_file():
-        issues.append(ch.Issue("GATE_A_NOT_PREPARED", "gate-a-decision.md", "spec-design-agent must prepare Gate A as PENDING."))
-    else:
-        g = gate.read_text()
-        name = re.search(r"^- Name:(.*)$", ch.section(g, "Decided by"), re.M)
-        if ch.decision_value(g, "Decision") != "PENDING" or (name and name.group(1).strip().lower() != "pending"):
-            issues.append(ch.Issue("AGENT_DECIDED_GATE", "gate-a-decision.md",
-                                   "The agent set a Gate A decision or signer. It must leave both pending."))
+    """Check a Product Slice, and that the agent left Gate A to the person."""
+    issues = ch.check_feature(feature_dir)
+    if (Path(feature_dir) / "gate-a-decision.md").exists():
+        issues.append(ch.Issue("AGENT_WROTE_GATE", "gate-a-decision.md", "Only the gate command writes this file."))
     return issues
 
 

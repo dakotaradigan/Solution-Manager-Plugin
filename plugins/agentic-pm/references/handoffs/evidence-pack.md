@@ -22,9 +22,11 @@ status: {{draft | handed-off}}
 
 ## Findings
 
-Each finding has an ID, the sources behind it, and a confidence level.
+Each finding has an ID, its sources, a confidence level, and a proof from each source. Every number in a finding is in a proof.
 
 - **E-1** {{finding}}. Sources: {{SRC-1, SRC-2}}. Confidence: {{high \| medium \| low}}.
+  - Proof: {{SRC-1}} "{{exact words from the source}}"
+  - Proof: {{SRC-2}} {{share(status = open)}} = {{41%}}
 
 ## Signals by source type
 

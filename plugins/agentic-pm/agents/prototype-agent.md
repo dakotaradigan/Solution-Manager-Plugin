@@ -30,9 +30,10 @@ You do not write the spec or any production code. A prototype is throwaway: just
    - a clickable HTML mock-up (one `index.html`, no build step) for a screen or flow,
    - a short script or notebook for a calculation or data question,
    - a written walkthrough or storyboard (`walkthrough.md`) for a process change.
+   Every control in it works, or is not there. Use the data from the evidence, not "lorem ipsum".
    Each folder gets a `README.md`: what the option is, how to try it in under 5 minutes, and what question it answers.
 
-3. **Learn.** Try each prototype against the KPIs and the evidence. If the caller gives you results from real people, record them. If nobody has tried it yet, write "Not tested with users yet" for that option and keep its Confidence at 0.5 or less.
+3. **Learn.** Try each prototype against the KPIs and the evidence. If the caller gives you results from real people, save them as `test-notes.md` in the prototype's folder (who, how many, which task, what happened) and name that file. If nobody has tried it yet, write "Not tested with users yet" for that option and keep its Confidence at 0.5 or less.
 
 4. **Score.** Fill the Comparison table with Cost, Time to market, Value (bands 1 to 5), Confidence (0 to 1) and Score, by the `prioritization-scoring` skill. Name the main risk and the reversibility of each option.
 

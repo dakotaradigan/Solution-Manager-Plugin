@@ -4,7 +4,7 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.3.** The plugin ends in a finished branch for engineers, and its agents can follow your company's own skills. A test set and production checks come later. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.4.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -35,7 +35,7 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your inputs. |
 | `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. |
 | `/agentic-pm:prototype` | Product Lead: prototype and score options, record the chosen one. |
-| `/agentic-pm:spec` | Architect: write the Product Slice and prepare Gate A. |
+| `/agentic-pm:spec` | Architect: write the Product Slice, ready for Gate A. |
 | `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
 | `/agentic-pm:develop` | Engineer: build the slice on a local branch, behind a switch, with tests. |
 | `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give READY or HOLD. |
@@ -112,9 +112,20 @@ cp ../Agentic-PM/sample-data/metrics/trial-funnel.csv metrics/
 /agentic-pm:analytics onboarding-checklist-2 metrics/trial-funnel.csv
 ```
 
-## Safety: agents never push, merge or deploy
+## What the checker refuses
 
-- **A block, not only a rule.** The plugin has a [hook](https://code.claude.com/docs/en/hooks) that checks each shell command of its agents. It stops the usual push, pull request, merge, publish and deploy commands. It also covers a helper that one of them starts. It does not change what you, Claude in your main session or other plugins can do.
+An agent can write a page that looks complete and says nothing. So a script checks the content too:
+
+- **No proof, no finding.** Each finding has the exact words or a computed number from its source. The script looks each one up again.
+- **Numbers, not wishes.** A KPI has a baseline, a target and a date. No score is more certain than its evidence.
+- **Something to try, something to test.** Each option has a prototype. Each criterion says "Given, when, then". The design says how each KPI is recorded.
+- **A GO is for one version.** If the contract, the option or the slice changes after a GO, Gate A opens again.
+
+A script cannot say if an idea is good. Before Gate A, a reviewer agent checks each claim and shows you the ones that do not hold. Then you decide.
+
+## Safety: agents never push, merge, deploy or decide a gate
+
+- **A block, not only a rule.** The plugin has a [hook](https://code.claude.com/docs/en/hooks) that checks each shell command and file change of its agents. It stops the usual push, pull request, merge, publish and deploy commands, and a change to a gate file. It also covers a helper that one of them starts. It does not change what you, Claude in your main session or other plugins can do.
 - **It cannot know every script.** Do not give the agents production passwords or keys.
 - **Nothing is live after a merge.** The feature switch is off by default.
 - **Test a command:** `python3 <clone>/plugins/agentic-pm/scripts/block_push.py --test "git push origin main"`

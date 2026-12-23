@@ -94,6 +94,7 @@ stateDiagram-v2
     gate_a --> compared: REWORK slice
     gate_a --> framed: REWORK option
     gate_a --> closed: NO-GO
+    building --> gate_a: the approved files change
     building --> qa: development-agent builds on a local branch, Verdict PENDING
     state qa <<choice>>
     qa --> verified: READY, every result pass
@@ -112,20 +113,20 @@ stateDiagram-v2
     closed --> [*]
 ```
 
-Only a person moves a gate out of PENDING. Agents never push, merge or deploy. After MERGED, new metrics can start the next cycle folder.
+Only a person moves a gate out of PENDING. Agents never write a gate file, and never push, merge or deploy. After MERGED, new metrics can start the next cycle folder.
 
 ## 4. Traceability: what the checker enforces
 
 ```mermaid
 flowchart TB
-    E["Evidence Pack<br/>E-1, E-2 ..."] --> OC["Outcome Contract<br/>KPI-n, G-n, scored backlog citing E-n"]
+    E["Evidence Pack<br/>E-1, E-2 ... each with a proof from its source"] --> OC["Outcome Contract<br/>KPI-n, G-n, scored backlog citing E-n"]
     OC --> OA["Option Assessment<br/>O-n scored, Chosen: O-n"]
     OA --> PS["Product Slice<br/>S-n traces to KPI-n and E-n"]
-    PS --> GA["Gate A decision<br/>same O-n, signed by a person, GO"]
+    PS --> GA["Gate A decision<br/>same O-n, signed by a person, GO for this version"]
     GA --> DE["Delivery evidence<br/>a result for every S-n, READY only if all pass, at a named commit"]
     DE --> GB["Gate B decision<br/>signed by a person, HAND-OFF"]
     GB --> EH["Engineering handoff<br/>the same commit, PR text, engineers' answer"]
     EH --> MB["Metrics baseline of the next cycle<br/>a result for every KPI-n and G-n"]
 ```
 
-`plugins/agentic-pm/scripts/check_handoffs.py` checks these links. `evals/run_evals.py` proves it catches each kind of break.
+`plugins/agentic-pm/scripts/check_handoffs.py` checks these links, and `content_rules.py` checks the content. `evals/run_evals.py` proves it catches each kind of break.

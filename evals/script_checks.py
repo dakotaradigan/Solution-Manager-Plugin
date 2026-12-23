@@ -203,6 +203,25 @@ def hook(command, agent):
     return '"deny"' in out.stdout
 
 
+def gates_belong_to_people(_tmp):
+    """An agent can read a gate file and rename it. It cannot write one, in any of these ways."""
+    def denied(tool, agent="agentic-pm:spec-design-agent", **call):
+        event = {"tool_name": tool, "tool_input": call, "hook_event_name": "PreToolUse", "agent_type": agent}
+        return '"deny"' in script("block_push.py", stdin=json.dumps(event)).stdout
+
+    gate = "product/features/x/gate-a-decision.md"
+    if not (denied("Write", file_path=gate, content="Decision: GO") and denied("Edit", file_path=gate, old_string="PENDING", new_string="GO")):
+        return "an agent can write a gate file"
+    if denied("Write", agent="", file_path=gate) or denied("Write", file_path="product/features/x/product-slice.md"):
+        return "it blocks the gate command, or a file that is not a gate"
+    wrong = [c for c in (f"echo GO >> {gate}", f"cat > '{gate}' <<X\nDecision: GO\nX", f"sed -i s/PENDING/GO/ {gate}", f"mv /tmp/x.md {gate}", f"tee {gate}",
+                         f"rm {gate}", "cp a.md engineering-handoff.md", f"python3 -c \"open('{gate}', 'w')\"") if not denied("Bash", command=c)]
+    wrong += [c for c in (f"cat {gate}", f"grep Decision {gate} 2>/dev/null", f"mv {gate} product/features/x/gate-a-decision-1.md",
+                          "python3 scripts/new_round.py product/features/x", f"if [ -f {gate} ]; then cat {gate}; fi") if denied("Bash", command=c)]
+    if wrong:
+        return f"wrong answer for {wrong}"
+
+
 def hook_only_our_agents(_tmp):
     if not hook("git push", {"agent_type": "agentic-pm:development-agent"}):
         return "development-agent can push"
@@ -269,6 +288,7 @@ CASES = [
     ("a handoff with no repository", pack_without_repository),
     (f"the push block knows {len(BLOCKED)} commands to stop and {len(ALLOWED)} to allow", hook_table),
     ("the push block stops only our agents", hook_only_our_agents),
+    ("no agent can write a gate file", gates_belong_to_people),
     ("the live check knows if a build followed the sample company skill", code_style_check),
     ("the push block also covers the helpers that our agents start", hook_covers_helpers),
 ]

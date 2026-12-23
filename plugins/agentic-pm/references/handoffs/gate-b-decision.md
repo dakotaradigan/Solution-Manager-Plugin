@@ -9,7 +9,7 @@ status: {{pending | decided}}
 
 # Gate B decision record: {{feature name}}
 
-The Product Lead decides if the build is ready for engineers. An agent may prepare this file with `Decision: PENDING`, but only a person sets the decision.
+The Product Lead decides if the build is ready for engineers. Only a person sets the decision. No agent can write this file.
 
 ## Decision
 

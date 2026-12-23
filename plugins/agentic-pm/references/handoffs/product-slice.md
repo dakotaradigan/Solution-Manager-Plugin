@@ -27,7 +27,9 @@ As a {{user}}, I want {{capability}}, so that {{benefit}}.
 
 ## Design
 
-{{Data, interfaces, events and UI that the stories need. Use the kept domain skills: canonical-data, api-contracts, event-integration.}}
+{{Data, interfaces, events and UI that the stories need.}}
+
+- {{KPI-1}} is recorded by {{the event or field that a report can read}}.
 
 ## NFRs
 

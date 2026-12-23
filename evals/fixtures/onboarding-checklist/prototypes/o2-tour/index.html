@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>O-2 Guided tour (prototype)</title>
+<style>body{font:16px system-ui;padding:2rem}dialog{border:1px solid #ccc;padding:1.5rem;max-width:20rem}</style>
+<h1>Your first board</h1>
+<dialog open><p id="step">1 of 4: Create a board</p><button id="next">Next</button> <button onclick="this.parentElement.close()">Close</button></dialog>
+<script>const s=['Create a board','Add three cards','Invite a teammate','Set a due date'];let i=0;
+next.onclick=()=>{i=Math.min(i+1,3);step.textContent=`${i+1} of 4: ${s[i]}`}</script>
+</html>

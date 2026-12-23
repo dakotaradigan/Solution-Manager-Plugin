@@ -22,7 +22,7 @@ Ranks candidates in the funnel. This is feature prioritization, not model evalua
 | Time to market | How soon do users see it, and how soon do we learn if it worked? | Days | Quarters |
 | Value | Expected move in the KPIs (conversion, LTV, churn, strategic fit) | Barely moves a KPI | Moves the main KPI a lot |
 
-Confidence (0 to 1) says how strong the evidence behind the Value band is. Use 0.25 for a guess, 0.5 for one weak source, 0.75 for one strong or two weak sources, 1.0 for measured data.
+Confidence (0 to 1) says how strong the evidence behind the Value band is. It cannot be higher than the best finding that the item cites: 0.25 for a low finding or a guess, 0.5 for a medium one, 0.75 for a high one, and 1 only when a test or data already showed the effect.
 
 ## Formula
 

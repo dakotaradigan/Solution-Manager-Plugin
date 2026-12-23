@@ -36,12 +36,13 @@ product/
 
 1. Start from the template. Keep every `##` section, even if the content is "None".
 2. Fill every `{{...}}` placeholder.
-3. Use IDs: SRC-n for sources, E-n for findings, KPI-n and G-n for metrics, O-n for options, S-n for stories.
-4. Trace down the chain. Every backlog item cites E-n. The Option Assessment records `Chosen: O-n` before the spec starts. Every story cites a KPI-n and an E-n. QA reports on every S-n. The next cycle's metrics baseline reports on every KPI-n and G-n.
-5. An agent only starts when its upstream files exist.
-6. No code before `gate-a-decision.md` says `Decision: GO`. Gate files are prepared with `Decision: PENDING`. Only a person sets the decision. Only engineers give the answer in `engineering-handoff.md`.
-7. Score bands are 1 to 5 and confidence is 0 to 1. A raw number may follow a band, for example `2 (€20k)`.
-8. After writing a file, run the checker and fix every issue before handoff:
+3. Be specific. The checker refuses a KPI without a number and a date, a finding without a proof, an option with nothing to try, and a criterion that QA cannot test.
+4. Use IDs: SRC-n for sources, E-n for findings, KPI-n and G-n for metrics, O-n for options, S-n for stories.
+5. Trace down the chain. Every backlog item cites E-n. The Option Assessment records `Chosen: O-n` before the spec starts. Every story cites a KPI-n and an E-n. QA reports on every S-n. The next cycle's metrics baseline reports on every KPI-n and G-n.
+6. An agent only starts when its upstream files exist.
+7. No code before `gate-a-decision.md` says `Decision: GO`. Agents read gate files and never write them. Only a person sets the decision. Only engineers give the answer in `engineering-handoff.md`.
+8. Score bands are 1 to 5 and confidence is 0 to 1. A raw number may follow a band, for example `2 (€20k)`.
+9. After writing a file, run the checker and fix every issue before handoff:
    `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>`
-9. Update `product/funnel.md` with the new stage.
-10. A name that ends in `-<n>`, such as `delivery-evidence-1.md`, is the record of an earlier round. Never change or delete it.
+10. Update `product/funnel.md` with the new stage.
+11. A name that ends in `-<n>`, such as `delivery-evidence-1.md`, is the record of an earlier round. Never change or delete it.

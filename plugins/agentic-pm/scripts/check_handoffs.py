@@ -4,12 +4,16 @@
 Usage:
     check_handoffs.py <feature-dir> [--json]
     check_handoffs.py --lint-templates
+    check_handoffs.py --version <feature-dir>
     check_handoffs.py --stages <features-dir> [--json]
 
 A feature dir holds the handoff files for one feature, for example
 product/features/onboarding-checklist/. Every file is optional, but a file
 that is present must be complete, must trace to its upstream files, and must
 respect the gates. Exit code is 0 when there are no issues, 1 otherwise.
+
+content_rules.py checks what the product files say: proofs, numbers, testable
+stories. --version prints the version that a GO at Gate A approves.
 
 --stages reads every feature folder and reports its stage, whether it is
 closed, and the next step. It derives everything from the files, so
@@ -23,6 +27,8 @@ import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+import content_rules  # it imports this module too, so use it only inside functions
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "references" / "handoffs"
 
@@ -577,6 +583,7 @@ def check_feature(feature_dir):
     check_gates(docs, issues)
     check_last_cycle(feature_dir, docs, issues)
     check_company_skills(feature_dir, docs, issues)
+    content_rules.check(feature_dir, docs, issues)
     if "engineering-handoff" in docs:
         check_pr_text(feature_dir, docs, issues)
     return issues
@@ -594,6 +601,7 @@ NEXT_STEP = {
     ("outcome-contract", "DRAFT"): ("sensed", "Product Lead", "Run /agentic-pm:roadmap {slug} to confirm the KPIs and the pick"),
     ("option-assessment", "DRAFT"): ("framed", "Product Lead", "Run /agentic-pm:prototype {slug} to confirm the chosen option"),
     ("gate-a-decision", "PENDING"): ("gate-a", "Product Lead", "Run /agentic-pm:gate-a {slug} to decide GO, NO-GO or REWORK"),
+    ("gate-a-decision", "CHANGED"): ("gate-a", "Product Lead", "The files changed after GO. Run /agentic-pm:gate-a {slug} to decide again"),
     ("gate-a-decision", "GO"): ("building", "Engineer", "Run /agentic-pm:develop {slug} to build the slice on a branch"),
     ("gate-a-decision", "REWORK"): ("compared", "Architect", "Run /agentic-pm:spec {slug} to rework the slice"),
     ("gate-a-decision", "REWORK OPTION"): ("framed", "Product Lead", "Run /agentic-pm:prototype {slug} to rework the option"),
@@ -613,6 +621,8 @@ NEXT_STEP = {
 
 # A person confirms these two files before the next agent uses them.
 CONFIRMED_FILES = ("outcome-contract", "option-assessment")
+# With the engineers, or closed. A later change to the slice does not reopen Gate A.
+SETTLED = (("engineering-handoff", "PENDING"), ("engineering-handoff", "MERGED"), ("gate-b-decision", "PIVOT"), ("gate-b-decision", "STOP"))
 
 
 def next_cycle_name(slug):
@@ -638,6 +648,9 @@ def feature_stage(feature_dir):
         key = (last, "DRAFT")
     elif key == ("gate-a-decision", "REWORK") and rework_target(text) == "option":
         key = (last, "REWORK OPTION")
+    gate = feature_dir / "gate-a-decision.md"
+    if key not in SETTLED and gate.exists() and content_rules.changed_after_go(feature_dir, read(gate)):
+        key = ("gate-a-decision", "CHANGED")
     stage, who, step = NEXT_STEP.get(key, ("unknown", "Product Lead", f"Fix {last}.md: its decision line is missing or invalid"))
     nxt = next_cycle_name(feature_dir.name)
     step = step.replace("{slug}", feature_dir.name).replace("{next}", nxt)
@@ -686,6 +699,9 @@ def main(argv):
             for r in rows:
                 mark = "closed" if r["closed"] else r["stage"]
                 print(f"{r['feature']:32} {mark:10} {r['next_step']}")
+        return 0
+    if len(args) == 2 and args[0] == "--version":
+        print(content_rules.version(args[1]))
         return 0
     if args == ["--lint-templates"]:
         issues = lint_templates()

@@ -3,6 +3,7 @@
 import itertools
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from typing import Optional
 
 from intake import notify
 from intake.settings import require_smart_intake
@@ -31,6 +32,8 @@ class TransitionRequest:
     submitted_by: str
     submitted_at: datetime
     accounts: list = field(default_factory=list)
+    completed_at: Optional[datetime] = None  # minus submitted_at: KPI-2
+    proposal_sent_at: Optional[datetime] = None  # minus submitted_at: KPI-1
 
 
 def _new_request(household, submitted_by, accounts):
@@ -56,6 +59,8 @@ def missing_fields(household, accounts):
         for name in ("type", "tax_id"):
             if not (getattr(acc, name) or "").strip():
                 missing.append(f"account {i}: {name}")
+        if not acc.files:
+            missing.append(f"account {i}: file")
     return missing
 
 
@@ -69,10 +74,18 @@ def submit_request(household, submitted_by, accounts):
     if missing:
         raise ValidationError(missing)
     req = _new_request(household, submitted_by, accounts)
-    EVENTS.append(("transition_request.submitted", {"id": req.id, "household": household}))
+    EVENTS.append(("transition_request.submitted", {"id": req.id}))
     notify.send_email(
         submitted_by,
         f"Transition request {req.id} received",
         f"We received the transition request for {household}. Your request ID is {req.id}.",
     )
     return req
+
+
+def record_step(request, step):
+    """S-3: store when the request was complete or its proposal was sent. The first time counts."""
+    require_smart_intake()
+    name = {"complete": "completed_at", "proposal_sent": "proposal_sent_at"}[step]
+    if getattr(request, name) is None:
+        setattr(request, name, datetime.now(timezone.utc))

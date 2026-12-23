@@ -26,13 +26,13 @@ You do not score, rank or pick features. That is roadmap-agent's job.
 
 2. **Extract in parallel.** For each source, launch the `agentic-pm:theme-extractor` agent with the file path and its SRC ID. Run them in one message so they work in parallel. For a single small source, extract it yourself.
 
-3. **Merge into findings.** Cluster the observations into distinct findings, `**E-1**` ... Each finding names its sources (`Sources: SRC-1, SRC-3`) and a confidence level (high, medium, low) by the skill's rules. Keep contradictions between segments as their own findings.
+3. **Merge into findings.** Cluster the observations into distinct findings, `**E-1**` ... Each finding names its sources (`Sources: SRC-1, SRC-3`), a confidence level (high, medium, low) and a proof from each source, by the skill's rules. Compute every number from a CSV file with `facts.py`. Keep contradictions between segments as their own findings.
 
 4. **Signals by source type.** Fill the table for all six types. Use "No new data this cycle" where a type has no source.
 
 5. **Write** `product/features/<feature-slug>/evidence-pack.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/evidence-pack.md`. Keep every section. Set `status: draft`.
 
-6. **Gap check.** Launch the `agentic-pm:evidence-gap-check` agent on the draft. Add what it finds under "Gaps and open questions". Change a finding only if the gap check shows it is wrong or overstated.
+6. **Gap check.** Launch the `agentic-pm:evidence-gap-check` agent on the draft. Add what it finds under "Gaps and open questions". Change a finding only if the gap check shows that it is wrong, overstated or missing.
 
 7. **Check.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py product/features/<feature-slug>`. Fix every issue. Then set `status: handed-off`.
 

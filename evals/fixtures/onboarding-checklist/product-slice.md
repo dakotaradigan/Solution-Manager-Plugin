@@ -38,7 +38,7 @@ As a new trial user, I want to invite a teammate from the checklist, so that my 
 
 - Data: `onboarding_progress` (user_id, step_id, completed_at).
 - Interface: reuse the Accounts invite API, `POST /invites`.
-- Events: `onboarding.step_completed` for analytics.
+- Events: `onboarding.step_completed` with the step name records KPI-2. The existing `subscription.started` billing event records KPI-1.
 
 ## NFRs
 

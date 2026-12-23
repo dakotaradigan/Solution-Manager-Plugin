@@ -6,47 +6,57 @@ from intake.files import upload_file
 from intake.requests import Account
 
 SCHWAB = "Symbol,Description,Quantity,Cost Basis\nAAPL,Apple,10,1500.00\nMSFT,Microsoft,5,\"1,250.50\"\n"
-FIDELITY = "Symbol,Quantity,Last Price,Cost Basis Total\nVTI,20,250.00,4000.00\nBND,30,72.00,2100.00\n"
+FIDELITY = "Symbol|Quantity|Last Price|Cost Basis Total\nVTI|20|250.00|4000.00\nBND|30|72.00|2100.00\n"
+
+
+def upload(text, name="holdings.csv"):
+    return upload_file(Account("taxable", "1"), name, text)
 
 
 @mock.patch.dict("os.environ", SMART_INTAKE="on")
-class S2ParseTest(unittest.TestCase):
-    def test_s2_schwab_and_fidelity_csv_parsed(self):
-        for name, text, custodian in (("schwab.csv", SCHWAB, "schwab"), ("fidelity.csv", FIDELITY, "fidelity")):
+class S2ReadFileTest(unittest.TestCase):
+    def test_s2_schwab_and_fidelity_files_read(self):
+        for text, custodian, numbers in ((SCHWAB, "schwab", [(10, 1500), (5, 1250.5)]), (FIDELITY, "fidelity", [(20, 4000), (30, 2100)])):
             with self.subTest(custodian=custodian):
-                hf = upload_file(Account("taxable", "1"), name, text)
-                self.assertEqual((hf.custodian, hf.status), (custodian, "parsed"))
-                self.assertEqual(len(hf.positions), 2)
-                self.assertTrue(all(p.quantity > 0 and p.cost_basis > 0 for p in hf.positions))
-        self.assertEqual(upload_file(Account("ira", "1"), "s.csv", SCHWAB).positions[1].cost_basis, 1250.50)
+                holdings = upload(text)
+                self.assertEqual((holdings.custodian, holdings.status), (custodian, "parsed"))
+                self.assertEqual([(p.quantity, p.cost_basis) for p in holdings.positions], numbers)
+                self.assertEqual(holdings.for_review, [])
 
     def test_s2_unmapped_position_listed_for_review(self):
-        hf = upload_file(Account("taxable", "1"), "schwab.csv", SCHWAB + "ZZZZ,Unknown,3,30.00\n")
-        self.assertEqual([p.raw_symbol for p in hf.for_review], ["ZZZZ"])
-        self.assertEqual(len(hf.positions), 3)
+        holdings = upload(SCHWAB + "ZZZZ,Unknown,3,30.00\n")
+        self.assertEqual([p.raw_symbol for p in holdings.for_review], ["ZZZZ"])
+        self.assertEqual(len(holdings.positions), 3)
+
+    def test_s2_missing_cost_basis_stays_empty_and_listed(self):
+        for cell in ("", "N/A", "--"):
+            with self.subTest(cell=cell):
+                holdings = upload(FIDELITY + f"JNJ|7|150.00|{cell}\n")
+                self.assertIsNone(holdings.positions[-1].cost_basis)
+                self.assertEqual([p.raw_symbol for p in holdings.for_review], ["JNJ"])
+
+    def test_s2_a_real_zero_is_not_missing(self):
+        self.assertEqual(upload(SCHWAB + "BND,Bond,1,0.00\n").positions[-1].cost_basis, 0)
 
     def test_s2_pdf_or_image_flagged_manual_parse(self):
-        for name in ("statement.pdf", "scan.png"):
+        for name, content in (("statement.pdf", b"%PDF-1.7 \xff"), ("scan.png", b"\x89PNG"), ("bny.xml", "<positions/>")):
             with self.subTest(name=name):
-                hf = upload_file(Account("trust", "1"), name, b"%binary%")
-                self.assertEqual(hf.status, "manual parse")
-                self.assertEqual(hf.positions, [])
+                holdings = upload(content, name)
+                self.assertEqual((holdings.status, holdings.positions), ("manual parse", []))
 
 
 @mock.patch.dict("os.environ", SMART_INTAKE="on")
 class NfrTest(unittest.TestCase):
-    def test_nfr_5000_lots_parsed_under_30_seconds(self):
-        rows = "".join(f"AAPL,Apple,{i % 50 + 1},{i}.00\n" for i in range(5000))
+    def test_nfr_5000_positions_read_in_30_seconds(self):
         start = time.monotonic()
-        hf = upload_file(Account("taxable", "1"), "big.csv", "Symbol,Description,Quantity,Cost Basis\n" + rows)
-        self.assertLess(time.monotonic() - start, 30)
-        self.assertEqual(len(hf.positions), 5000)
+        holdings = upload("Symbol,Quantity,Cost Basis\n" + "AAPL,1,2.00\n" * 5000)
+        self.assertLessEqual(time.monotonic() - start, 30)
+        self.assertEqual(len(holdings.positions), 5000)
 
-    def test_nfr_no_position_silently_dropped(self):
-        text = SCHWAB + "ZZZZ,Unknown,3,30.00\nQQQQ,Unknown,1,1.00\n"
-        hf = upload_file(Account("taxable", "1"), "schwab.csv", text)
-        mapped = [p for p in hf.positions if p.mapped]
-        self.assertEqual(hf.rows, len(mapped) + len(hf.for_review))
+    def test_nfr_no_row_lost(self):
+        symbols = ["AAPL", "ZZZZ", "", "MSFT", "AAPL"]
+        text = "Symbol,Quantity,Cost Basis\n" + "".join(f"{s},n/a,\n" for s in symbols)
+        self.assertEqual([p.raw_symbol for p in upload(text).positions], symbols)
 
 
 if __name__ == "__main__":

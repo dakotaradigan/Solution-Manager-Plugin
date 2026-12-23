@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.0.0-alpha.4 (2026-12-23)
+
+The plugin refuses product work that looks complete and says nothing.
+
+### Added
+- **Proofs.** Each finding in an Evidence Pack has the exact words or a computed number from each source. The checker looks them up again. `scripts/facts.py` computes a count, a share, a mean or a median from a CSV file.
+- **Content rules** (`scripts/content_rules.py`). The checker refuses a KPI without a number and a date, more confidence than the evidence allows, an option with nothing to try, a user test without notes, a criterion that QA cannot test, and a design that does not record its KPIs.
+- **A GO is for one version.** If the contract, the option or the slice changes after a GO, Gate A opens again.
+- Before Gate A, `evidence-gap-check` checks each claim and shows the Product Lead the ones that do not hold.
+
+### Changed
+- Agents can no longer write a gate file. Before, a rule said so. Now the hook stops it. `/agentic-pm:gate-a` creates the file, not the spec agent.
+- One scale for confidence: low 0.25, medium 0.5, high 0.75, and 1 only with measured effect. Two skills had different scales.
+- The sample feature (`evals/expected/transition-intake`) is new: a made-up request log that the checker can compute from, KPIs that the design can measure, a prototype that works, and a build that never turns a missing cost basis into 0.
+
+### If you upgrade with an open feature
+- The checker now asks for proofs in an Evidence Pack from an older version. Run `/agentic-pm:research <slug>` to add them, or finish the feature with the version that you started with.
+- A GO from an older version needs an `Approved version` line. The checker shows the line to add.
+
 ## 3.0.0-alpha.3 (2026-12-23)
 
 Company skills are simpler to set up.

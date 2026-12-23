@@ -16,8 +16,8 @@ status: handed-off
 
 ## What the prototypes showed
 
-- **O-1** 5 of 6 test users found "Invite a teammate" without help.
-- **O-2** 4 of 6 test users closed the tour before step 2.
+- **O-1** 5 of 6 test users found "Invite a teammate" without help. 2 of 6 said that the panel hides the board. Notes: prototypes/o1-side-panel/test-notes.md
+- **O-2** 4 of 6 test users closed the tour before step 2. Notes: prototypes/o2-tour/test-notes.md
 
 ## Comparison
 

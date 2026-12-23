@@ -1,0 +1,199 @@
+"""Content rules: is what the product files say proven, measurable and testable?
+
+check_handoffs.py checks the shape of the files and calls check() for their content:
+
+1. A finding is proven. Its quote is in the source, and its numbers are in the proof.
+2. A KPI is a number with a date, and no Confidence is higher than the evidence allows.
+3. An option has something to try. A story has something to test.
+4. A GO belongs to the version that the person saw.
+
+A script cannot judge if an idea is good. The Product Lead does that.
+"""
+
+import hashlib
+import re
+from datetime import date
+from pathlib import Path
+
+import check_handoffs as ch  # it imports this module too, so use ch only inside functions
+import facts
+
+MEASURED = {"analytics", "product-metrics"}
+SOURCE_TYPES = MEASURED | {"goals", "market", "customers", "development"}
+MAX_CONFIDENCE = {"low": 0.25, "medium": 0.5, "high": 1.0}
+SOURCES_FOR_HIGH = 3
+MIN_QUOTE_WORDS = 3
+UNTESTED, UNTESTED_MAX_CONFIDENCE = "not tested with users yet", 0.5
+APPROVED = ("outcome-contract", "option-assessment", "product-slice")  # what a GO approves
+
+# A number, but not the digits of a date or of a name such as E-2, H1 or v3.
+DATE = re.compile(r"\b\d{4}-\d\d(-\d\d)?\b")
+NUMBER = re.compile(r"(?<![\w.])(?<![A-Za-z]-)\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+def numbers(text):
+    return [float(n.replace(",", "")) for n in NUMBER.findall(DATE.sub("", text))]
+
+
+def table(text, title):
+    """The rows of a section's table as dicts: column name to cell."""
+    header, rows = ch.parse_table(ch.section(text, title))
+    return [dict(zip(header, row)) for row in rows]
+
+
+def items(text, title):
+    """The '- **X-1** ...' lines of a section, each with the lines under it."""
+    return re.findall(r"^- \*\*(\w+-\d+)\*\*(.*(?:\n(?!- |#).*)*)", ch.section(text, title), re.M)
+
+
+def plain(text):
+    """Text without markdown marks, line breaks, capitals and curly quotes, so that a quote can be found."""
+    return " ".join(re.sub(r"[*`>]", " ", text.translate(str.maketrans("“”‘’", "\"\"''"))).split()).lower()
+
+
+def find_file(location, feature_dir):
+    """The file at a Location, seen from the feature folder or a folder above it."""
+    folder = Path(feature_dir).resolve()
+    return next((d / location for d in (folder, *folder.parents) if location and (d / location).is_file()), None)
+
+
+# ---------------------------------------------------------------- the four rules
+
+
+def proof_problem(proof, path):
+    """Why a proof does not hold in its source, or None. A proof is "exact words", or a fact = number."""
+    quote = re.fullmatch(r'["“](.+)["”]', proof)
+    if quote:
+        if len(proof.split()) < MIN_QUOTE_WORDS:
+            return f"{proof} is too short to prove anything"
+        return None if plain(quote.group(1)) in plain(path.read_text(encoding="utf-8", errors="replace")) else f"{path.name} does not say {proof}"
+    fact = re.fullmatch(r"(.+\))\s*=\s*([\d,.]+)%?", proof)
+    if not fact:
+        return f"'{proof}' is not \"exact words\" and not a fact such as share(status = open) = 41%"
+    try:
+        value, stated = facts.compute(path, fact.group(1)), fact.group(2).replace(",", "")
+    except ValueError as why:
+        return f"cannot compute {fact.group(1)}: {why}"
+    decimals = len(stated.partition(".")[2])
+    return None if abs(value - float(stated)) <= 0.5 * 10 ** -decimals + 1e-9 else f"{fact.group(1)} is {value:.4g}, not {stated}"
+
+
+def check_evidence(pack, feature_dir, add):
+    """Return the highest Confidence that each finding allows."""
+    kinds, files, limits = {}, {}, {}
+    for row in table(pack, "Sources"):
+        sid, location = row.get("ID"), row.get("Location", "").strip("`")
+        kinds[sid] = row.get("Type")
+        if kinds[sid] not in SOURCE_TYPES:
+            add("BAD_SOURCE", f"{sid}: Type is '{kinds[sid]}'. Use one of {', '.join(sorted(SOURCE_TYPES))}.")
+        if not location.startswith("http"):
+            files[sid] = find_file(location, feature_dir)
+            if files[sid] is None:
+                add("SOURCE_MISSING", f"{sid}: there is no file '{location}'.")
+    for eid, body in items(pack, "Findings"):
+        claim, _, rest = body.partition("Sources:")
+        cited = ch.ids(r"SRC-\d+", rest.partition("\n")[0])
+        proofs = re.findall(r"^\s+- Proof: (SRC-\d+) (.+?)\s*$", body, re.M)
+        for sid in sorted(cited - {sid for sid, _ in proofs}):
+            add("NO_PROOF", f"{eid} cites {sid}. Add the line '  - Proof: {sid} \"exact words\"' under it, or a computed fact.")
+        for sid, proof in proofs:
+            problem = proof_problem(proof, files[sid]) if files.get(sid) else None
+            if problem:
+                add("PROOF_WRONG", f"{eid}, {sid}: {problem}.")
+        unproven = set(numbers(claim)) - set(numbers(" ".join(p for _, p in proofs)))
+        if unproven:
+            add("NUMBER_NOT_PROVEN", f"{eid} says {', '.join(f'{n:.10g}' for n in sorted(unproven))}, but no proof shows that.")
+        level = re.search(r"Confidence: (high|medium|low)\b", rest)
+        limits[eid] = MAX_CONFIDENCE[level.group(1)] if level else 0
+        if not level:
+            add("NO_CONFIDENCE", f"{eid} does not say 'Confidence: high', 'medium' or 'low'.")
+        elif level.group(1) == "high" and len(cited) < SOURCES_FOR_HIGH and not MEASURED & {kinds.get(s) for s in cited}:
+            add("OVERSTATED", f"{eid} says high. That needs measured data or {SOURCES_FOR_HIGH} independent sources.")
+    return limits
+
+
+def check_contract(text, docs, limits, add):
+    known = numbers(ch.section(docs.get("evidence-pack", ""), "Findings") + docs.get("metrics-baseline", ""))
+    for kpi in table(text, "KPIs"):
+        baseline = kpi.get("Baseline", "")
+        for cell in ("Baseline", "Target"):
+            if not numbers(kpi.get(cell, "")) and not (cell == "Baseline" and baseline.startswith("unknown")):
+                add("VAGUE_KPI", f"{kpi.get('ID')}: {cell} is '{kpi.get(cell)}'. Give a number.")
+        try:
+            date.fromisoformat(kpi.get("By when", ""))
+        except ValueError:
+            add("VAGUE_KPI", f"{kpi.get('ID')}: By when is '{kpi.get('By when')}'. Give a date, YYYY-MM-DD.")
+        if not baseline.startswith("unknown") and numbers(baseline) and numbers(baseline)[0] not in known:
+            add("BASELINE_NOT_PROVEN", f"{kpi.get('ID')}: no finding and no metrics baseline has the number {baseline}. Write unknown if nobody measured it.")
+    for row in table(text, "Guardrails"):
+        if not numbers(row.get("Limit", "")):
+            add("VAGUE_KPI", f"{row.get('ID')}: Limit is '{row.get('Limit')}'. Give a number.")
+    for row in table(text, "Ranked backlog"):
+        allowed = [limits[e] for e in ch.ids(r"E-\d+", row.get("Evidence", "")) if e in limits]
+        if allowed and (ch.first_number(row.get("Confidence")) or 0) > max(allowed):
+            add("CONFIDENCE_ABOVE_EVIDENCE", f"'{row.get('Item')}': its evidence allows Confidence {max(allowed):g} at most.")
+
+
+def check_options(text, feature_dir, add):
+    confidence = {row.get("Option"): ch.first_number(row.get("Confidence")) or 0 for row in table(text, "Comparison")}
+    learned = dict(items(text, "What the prototypes showed"))
+    for oid, body in items(text, "Options"):
+        where = re.search(r"Prototype: (\S+?)\.?\s*$", body)
+        folder = Path(feature_dir) / where.group(1) if where else None
+        if folder is None or not (where.group(1).startswith("http") or len([p for p in folder.rglob("*") if p.is_file() and p.stat().st_size]) > 1):
+            add("PROTOTYPE_MISSING", f"{oid} has nothing to try. Its folder needs a README.md and the prototype.")
+        if UNTESTED in learned.get(oid, "").lower():
+            if confidence.get(oid, 0) > UNTESTED_MAX_CONFIDENCE:
+                add("UNTESTED_CONFIDENCE", f"{oid} is not tested with users, so its Confidence is {UNTESTED_MAX_CONFIDENCE} at most.")
+        elif not any(find_file(p, feature_dir) for p in re.findall(r"[\w./-]+\.\w+", learned.get(oid, ""))):
+            add("TEST_NOT_RECORDED", f"{oid}: name the file with the notes of the user test, or write 'Not tested with users yet'.")
+
+
+def check_slice(text, add):
+    stories, design = ch.section(text, "Stories"), ch.section(text, "Design")
+    for story in re.split(r"^### ", stories, flags=re.M)[1:]:
+        sid = story.split(maxsplit=1)[0]
+        if not re.search(r"\bAs an? .+?\bI want .+?\bso that ", story, re.S):
+            add("STORY_FORMAT", f"{sid} does not say 'As a ..., I want ..., so that ...'.")
+        for criterion in re.findall(r"- \[[ xX]\] (.*(?:\n(?!\s*- )[ \t]*\S.*)*)", story):
+            if not re.match(r"Given\b.+\bwhen\b.+\bthen\b", criterion, re.S):
+                add("BAD_CRITERION", f"{sid}: '{criterion[:50]}' does not say 'Given ..., when ..., then ...', so QA cannot test it.")
+    if len(design.strip().splitlines()) < 2:
+        add("DESIGN_EMPTY", "The Design section is empty or one line.")
+    for kpi in sorted(ch.ids(r"KPI-\d+", " ".join(re.findall(r"Traces to:(.*)", stories))) - ch.ids(r"KPI-\d+", design)):
+        add("KPI_NOT_MEASURED", f"Design does not say which event or field records {kpi}, so nobody can see if it moved.")
+    if not ch.bullets(text, "NFRs"):
+        add("NO_NFRS", "The Product Slice has no NFRs.")
+    for nfr in ch.bullets(text, "NFRs"):
+        if not (numbers(nfr) and re.search(r"\bunder\b.+\bmeasured by\b", nfr)):
+            add("NFR_FORMAT", f"'{nfr[:50]}' needs a number, 'under ...' and 'measured by ...'.")
+
+
+def version(feature_dir):
+    """A fingerprint of the files that a GO approves. A ticked box or a changed front matter does not count."""
+    texts = [ch.read(p) if p.exists() else "" for p in (Path(feature_dir) / f"{name}.md" for name in APPROVED)]
+    bodies = [re.sub(r"\A---\n.*?\n---\n", "", t, flags=re.S).lower().replace("[x]", "[ ]").split() for t in texts]
+    return hashlib.sha256(repr(bodies).encode()).hexdigest()[:10]
+
+
+def changed_after_go(feature_dir, gate):
+    approved = ch.field(gate, "Decided by", "Approved version")
+    return ch.decision_value(gate, "Decision") == "GO" and approved not in ("", version(feature_dir))
+
+
+def check(feature_dir, docs, issues):
+    def add_to(name):
+        return lambda code, message: issues.append(ch.Issue(code, f"{name}.md", message))
+
+    limits = check_evidence(docs["evidence-pack"], feature_dir, add_to("evidence-pack")) if "evidence-pack" in docs else {}
+    if "outcome-contract" in docs:
+        check_contract(docs["outcome-contract"], docs, limits, add_to("outcome-contract"))
+    if "option-assessment" in docs:
+        check_options(docs["option-assessment"], feature_dir, add_to("option-assessment"))
+    if "product-slice" in docs:
+        check_slice(docs["product-slice"], add_to("product-slice"))
+    gate = docs.get("gate-a-decision", "")
+    if changed_after_go(feature_dir, gate):
+        add_to("gate-a-decision")("CHANGED_AFTER_GO", "The contract, the option or the slice changed after GO. The Product Lead decides again.")
+    elif ch.decision_value(gate, "Decision") == "GO" and not ch.field(gate, "Decided by", "Approved version"):
+        add_to("gate-a-decision")("NO_APPROVED_VERSION", f"A GO needs the line '- Approved version: {version(feature_dir)}' under 'Decided by'.")

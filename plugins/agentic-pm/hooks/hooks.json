@@ -1,9 +1,9 @@
 {
-  "description": "Stops Agentic-PM agents, and the helpers that they start, from pushing, merging or deploying",
+  "description": "Stops Agentic-PM agents, and the helpers that they start, from pushing, merging, deploying or deciding a gate",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Skill|Agent",
+        "matcher": "Bash|Write|Edit|Skill|Agent",
         "hooks": [
           { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/block_push.py\"" }
         ]

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2014" width="720" height="2014" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2044" width="720" height="2044" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
 <title>Each step, the command that starts it, the skills it loads, and the file it writes</title>
 <defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#818b98"/></marker></defs>
-<rect width="720" height="2014" rx="16" fill="#ffffff"/>
+<rect width="720" height="2044" rx="16" fill="#ffffff"/>
 <circle cx="31" cy="35" r="11" fill="#0969da"/>
 <text x="51" y="43" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Product Lead</text>
 <circle cx="211" cy="35" r="11" fill="#8250df"/>
@@ -118,5 +118,6 @@
 <text x="88" y="1941" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Skill, always loaded</text>
 <rect x="366" y="1918" width="56" height="30" rx="15" fill="none" stroke="#818b98" stroke-width="2" stroke-dasharray="5 5"/>
 <text x="434" y="1941" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Skill, only when needed</text>
-<text x="20" y="1986" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Every agent also loads operating-rules and handoff-artifacts.</text>
+<text x="20" y="1986" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Every agent also loads operating-rules, handoff-artifacts</text>
+<text x="20" y="2016" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">and the company skills that you chose for its step.</text>
 </svg>

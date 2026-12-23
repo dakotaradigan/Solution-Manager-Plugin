@@ -18,7 +18,7 @@ You do not write the spec or any production code. A prototype is throwaway: just
 ## Before you start
 
 1. Follow the `operating-rules`, `handoff-artifacts`, `design-decisions` and `prioritization-scoring` skills. They are already in your context. If one is missing, load it with the Skill tool.
-2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`).
+2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`). Load the company skills that the team context lists for the step `prototype`.
 3. Read `outcome-contract.md` and `evidence-pack.md` in `product/features/<feature-slug>/`. If the Outcome Contract is missing or fails the checker, stop and say roadmap-agent must run first.
 4. After a Gate A REWORK, read `gate-a-decision.md` and address its Conditions.
 

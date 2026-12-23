@@ -8,8 +8,9 @@
 4. Break the golden fixture in known ways: each break must be caught with the
    expected issue code. This proves the checker catches what it claims to.
 5. Check that every agent can load the skills it names, and break that too.
-6. Check that no command, help text or next step sends the user to a dead end.
-7. Run the scripts that start a new round, pack a branch and block a push.
+6. Check that the company skills a team requires are used and named in the handoff.
+7. Check that no command, help text or next step sends the user to a dead end.
+8. Run the scripts that start a new round, pack a branch and block a push.
 
 Usage: python3 evals/run_evals.py
 Exit code is 0 when every case behaves as expected.
@@ -79,6 +80,14 @@ def drop_lines(file, pattern):
         kept = [l for l in lines if not re.match(pattern, l)]
         assert len(kept) < len(lines), f"no line matches {pattern!r} in {file}"
         p.write_text("".join(kept))
+    return apply
+
+
+def drop_from(file, text):
+    """Cut the file at `text`."""
+    def apply(d):
+        p = d / file
+        p.write_text(p.read_text()[:p.read_text().index(text)])
     return apply
 
 
@@ -260,6 +269,40 @@ BASELINE_CASES = [
          "feature: onboarding-checklist", "feature: onboarding-checklist-2")), "BASELINE_NOT_USED"),
 ]
 
+# Company skills. The team requires one for develop and one for qa, as /agentic-pm:setup saves them.
+TEAM_FILE = "../../team-context.md"
+TEAM_ROWS = """| develop | `acme-code-style` | skill | yes | Code style |
+| qa | acme-qa:test-standards | skill | yes | Test rules |
+| qa | acme-qa:accessibility | skill | no | Screens |
+| analytics | datadog | connector | yes | Product metrics |
+"""
+USED = edit(QA, "status: handed-off", "company_skills: [acme-code-style, acme-qa:test-standards]\nstatus: handed-off")
+NAMED = edit(PR_TEXT, "## Feature switch", "## Company skills\n\n- `acme-code-style`: code style\n- `acme-qa:test-standards`: test rules\n\n## Feature switch")
+
+
+def with_team(*steps):
+    def apply(d):
+        (d / TEAM_FILE).write_text((PLUGIN / "references" / "team-context.md").read_text() + TEAM_ROWS)
+        chain(*steps)(d)
+    return apply
+
+
+# (name, mutation, expected issue code or None for "must pass")
+COMPANY_CASES = [
+    ("used, and named in the PR text", with_team(USED, NAMED), None),
+    ("a build that waits for QA names only the develop skill",
+     with_team(BUILT, edit(QA, "status: handed-off", "company_skills: [acme-code-style]\nstatus: handed-off")), None),
+    ("a skill added after the step was done", with_team(BEFORE_BUILD, edit(TEAM_FILE, "| develop |", "| spec |")), None),
+    ("a project with an empty table", chain(with_team(), drop_lines(TEAM_FILE, r"\| (develop|qa|analytics) \|")), None),
+    ("a team context from an older version", chain(with_team(), drop_from(TEAM_FILE, "## Company skills and connectors")), None),
+    ("a build without the required skill", with_team(BUILT), "COMPANY_SKILL_NOT_USED"),
+    ("a verdict without the required QA skill",
+     with_team(AFTER_QA, USED, edit(QA, ", acme-qa:test-standards", "")), "COMPANY_SKILL_NOT_USED"),
+    ("a spec without the required skill",
+     with_team(BEFORE_BUILD, remove(GATE_A), edit(TEAM_FILE, "| develop |", "| spec |")), "COMPANY_SKILL_NOT_USED"),
+    ("a PR text that does not name the skills", with_team(USED), "SKILL_NOT_IN_PR"),
+]
+
 
 # (name, mutation, extra folder to create beside it or None, expected stage, expected closed, text the next step must have)
 STAGE_CASES = [
@@ -389,6 +432,7 @@ SKILL_CASES = [
     ("an agent that preloads an unknown skill", edit("agents/qa-agent.md", "  - nfr-definition", "  - nfr-definitions"), "UNKNOWN_SKILL"),
     ("an agent told that a skill is loaded when it is not", edit("agents/qa-agent.md", "  - nfr-definition\n", ""), "SKILL_NOT_PRELOADED"),
     ("a skill that no agent uses", edit("agents/research-agent.md", "`win-loss-analysis`", "win/loss"), "SKILL_UNUSED"),
+    ("an agent that does not know its step", edit("agents/qa-agent.md", "for the step `qa`", "for its step"), "NO_COMPANY_SKILL_STEP"),
     ("a README picture with old skills", edit("agents/analytics-agent.md", "  - handoff-artifacts\n", "  - handoff-artifacts\n  - market-sizing\n"), "PICTURE_OUTDATED"),
 ]
 
@@ -477,6 +521,12 @@ def main():
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'}  baseline: {name}" + (f" -> {expected}" if expected else "") + ("" if ok else f" (got {sorted(codes)})"))
 
+    for name, mutate, expected in COMPANY_CASES:
+        codes = {i.code for i in run_case(mutate)}
+        ok = (not codes) if expected is None else (expected in codes)
+        failures += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  company skills: {name}" + (f" -> {expected}" if expected else "") + ("" if ok else f" (got {sorted(codes)})"))
+
     for name, mutate, extra, stage, closed, *step in STAGE_CASES:
         try:
             got = run_stage_case(mutate, extra)
@@ -517,7 +567,7 @@ def main():
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))
 
-    total = 3 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(KPI_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES)
+    total = 3 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(KPI_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES) + len(COMPANY_CASES)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

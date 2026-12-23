@@ -220,7 +220,7 @@ def steps_and_skills(theme):
         h = 78 + rows * (chip_h + chip_gap) + (36 if output else 0)
         layout.append((y, h, chips))
         y += h + 30
-    height = y + 118
+    height = y + 148
     p = Picture(theme, height, "Each step, the command that starts it, the skills it loads, and the file it writes")
 
     for x, key, words in ((20, "lead", "Product Lead"), (200, "arch", "Architect"), (346, "eng", "Engineer")):
@@ -251,13 +251,14 @@ def steps_and_skills(theme):
             p.text(left, y + h - 6, "Writes:", 22, "muted")
             p.text(left + 80, y + h - 6, output, 22, weight=600)
 
-    ky = height - 102
+    ky = height - 132
     p.add(f'<path d="M20 {ky - 16} H{W - 20}" stroke="{p.c["rule"]}" stroke-width="2"/>')
     p.rect(20, ky + 6, 56, 30, fill="lead-tint", stroke="lead", r=15)
     p.text(88, ky + 29, "Skill, always loaded", 22)
     p.rect(366, ky + 6, 56, 30, stroke="line", r=15, dash="5 5")
     p.text(434, ky + 29, "Skill, only when needed", 22)
-    p.text(20, ky + 74, "Every agent also loads operating-rules and handoff-artifacts.", 22)
+    p.text(20, ky + 74, "Every agent also loads operating-rules, handoff-artifacts", 22)
+    p.text(20, ky + 104, "and the company skills that you chose for its step.", 22)
     p.save(f"steps-and-skills-{theme}.svg")
 
 

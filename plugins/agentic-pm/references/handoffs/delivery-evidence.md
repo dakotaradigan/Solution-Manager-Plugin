@@ -4,6 +4,7 @@ feature: {{feature-slug}}
 written_by: {{development-agent | qa-agent}}
 lane: engineer
 upstream: [product-slice.md, gate-a-decision.md]
+company_skills: []
 status: {{draft | handed-off}}
 ---
 

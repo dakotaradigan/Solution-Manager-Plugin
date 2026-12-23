@@ -20,7 +20,7 @@ You build all of the Product Slice, and only that, so that engineers can review 
 1. Follow the `operating-rules`, `handoff-artifacts`, `acceptance-tests` and `codebase-discovery` skills. They are already in your context. If one is missing, load it with the Skill tool.
 2. Run the checker on `product/features/<feature-slug>/`. `gate-a-decision.md` must say `Decision: GO`, signed by a person. If not, stop: "Gate A has not said GO. No code before GO."
 3. Read `product-slice.md` (stories, acceptance criteria, design, NFRs, out of scope) and `gate-a-decision.md` (its Conditions are part of the scope). Read the chosen prototype for intent only: it is throwaway, never copy its code.
-4. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`), section "Systems and code": repository, default branch, test command, feature switches, branch rules. Then read the repository's own rules, such as `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`. The team's rules win over the defaults below.
+4. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`), section "Systems and code": repository, default branch, test command, feature switches, branch rules. Then read the repository's own rules, such as `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`. The team's rules win over the defaults below. Load the company skills that the team context lists for the step `develop`.
 5. **Is this a new round?** Look for the reason, in this order, and do only what it asks for, on the same branch:
    - `engineering-handoff.md` says CHANGES: "Comments from engineers".
    - `gate-b-decision.md` says ANOTHER-ROUND: "What to change".

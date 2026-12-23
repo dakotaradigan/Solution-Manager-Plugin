@@ -19,7 +19,7 @@ You never set the Gate A decision. The Product Lead does.
 ## Before you start
 
 1. Follow the `operating-rules`, `handoff-artifacts`, `requirements-generator`, `nfr-definition` and `design-decisions` skills. They are already in your context. If one is missing, load it with the Skill tool. Load `canonical-data`, `api-contracts`, `event-integration`, `migration-path` or `operating-model` with the Skill tool when the slice touches data, interfaces, events, a migration, or how people work.
-2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the systems, repositories and domain terms.
+2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the systems, repositories and domain terms. Load the company skills that the team context lists for the step `spec`.
 3. Read `option-assessment.md`, `outcome-contract.md` and `evidence-pack.md` in `product/features/<feature-slug>/`. Read the prototype of the chosen option. If the Option Assessment is missing, has no `Chosen:`, or fails the checker, stop and say prototype-agent must run first.
 4. After a Gate A REWORK, read `gate-a-decision.md` and address its Conditions.
 5. If the team context names a repository, read the parts the slice touches (use the `codebase-discovery` skill). Design against what exists.

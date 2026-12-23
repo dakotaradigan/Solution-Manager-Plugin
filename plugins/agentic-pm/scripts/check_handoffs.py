@@ -51,6 +51,10 @@ DECISIONS = {
 SIGNED = {"gate-a-decision": "Decided by", "gate-b-decision": "Decided by", "engineering-handoff": "Engineers' answer"}
 PR_TEXT = "handoff/pr-description.md"
 
+# The step that writes each file. QA adds to the file that develop starts.
+STEP_OF = {"metrics-baseline": "analytics", "evidence-pack": "research", "outcome-contract": "roadmap",
+           "option-assessment": "prototype", "product-slice": "spec", "delivery-evidence": "develop"}
+
 SCORE_TOLERANCE = 0.01
 NO_EVIDENCE_MAX_CONFIDENCE = 0.25
 FEATURE_SLUG = None  # set per check_feature call
@@ -504,6 +508,53 @@ def check_gates(docs, issues):
                                 "Answer is CHANGES but 'Comments from engineers' is empty."))
 
 
+def company_skills(text):
+    """The names in the `company_skills:` list at the top of a file."""
+    names = (parse_front_matter(text) or {}).get("company_skills") or []
+    return [n.strip("`\"' ") for n in (names if isinstance(names, list) else [names])]
+
+
+def required_skills(team_context, step):
+    """The skills that the team marked as required for a step."""
+    header, rows = parse_table(section(team_context, "Company skills and connectors"))
+    rows = [[(column(header, row, c) or "").strip("` ") for c in ("Step", "Name", "Type", "Required")] for row in rows]
+    return [name for row_step, name, kind, required in rows
+            if (row_step.lower(), kind.lower(), required.lower()) == (step, "skill", "yes")]
+
+
+def check_company_skills(feature_dir, docs, issues):
+    """The step that ran last followed every skill that the team requires for it.
+
+    Only the last step counts, because the team can add a skill while older steps are done.
+    """
+    team = feature_dir.resolve().parent.parent / "team-context.md"
+    done = [n for n in CHAIN if n in docs and not (n in SIGNED and decision_value(docs[n], DECISIONS[n][0]) == "PENDING")]
+    if not team.is_file() or not done or done[-1] not in STEP_OF:
+        return
+    last = done[-1]
+    steps = [STEP_OF[last]]
+    if last == "delivery-evidence" and decision_value(docs[last], "Verdict") != "PENDING":
+        steps.append("qa")
+    for step in steps:
+        for name in required_skills(read(team), step):
+            if name not in company_skills(docs[last]):
+                issues.append(Issue("COMPANY_SKILL_NOT_USED", f"{last}.md",
+                                    f"The team requires the skill '{name}' for {step}, but this work did not follow it."))
+
+
+def check_pr_text(feature_dir, docs, issues):
+    path = feature_dir / PR_TEXT
+    if not path.is_file():
+        issues.append(Issue("NO_PR_TEXT", PR_TEXT, "The handoff has no PR description."))
+        return
+    text = read(path)
+    if "{{" in text:
+        issues.append(Issue("PLACEHOLDER", PR_TEXT, "Template placeholders '{{...}}' are not filled in."))
+    for name in company_skills(docs.get("delivery-evidence", "")):
+        if name not in text:
+            issues.append(Issue("SKILL_NOT_IN_PR", PR_TEXT, f"The agents followed '{name}', but the PR description does not say so."))
+
+
 def check_feature(feature_dir):
     global FEATURE_SLUG
     feature_dir = Path(feature_dir)
@@ -527,12 +578,9 @@ def check_feature(feature_dir):
     check_traces(docs, issues)
     check_gates(docs, issues)
     check_last_cycle(feature_dir, docs, issues)
+    check_company_skills(feature_dir, docs, issues)
     if "engineering-handoff" in docs:
-        pr = feature_dir / PR_TEXT
-        if not pr.is_file():
-            issues.append(Issue("NO_PR_TEXT", PR_TEXT, "The handoff has no PR description."))
-        elif "{{" in read(pr):
-            issues.append(Issue("PLACEHOLDER", PR_TEXT, "Template placeholders '{{...}}' are not filled in."))
+        check_pr_text(feature_dir, docs, issues)
     return issues
 
 

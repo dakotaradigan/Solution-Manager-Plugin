@@ -13,6 +13,10 @@
 - {{Suite}}: {{passed}} passed, {{failed}} failed, at commit {{short commit}}
 - Acceptance criteria: {{n}} of {{n}} pass
 
+## Company skills
+
+- {{Each skill that the agents followed, and what for, or "None."}}
+
 ## Feature switch
 
 {{Name, default, and how to turn it on. The feature is off after a merge.}}

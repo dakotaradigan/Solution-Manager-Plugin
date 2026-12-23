@@ -23,7 +23,7 @@ Gives engineers all they need to review, push and go live. Agentic-PM stops here
    If it says "Not ready", explain why in plain words, give the command that fixes it, and stop. Tell the user about each warning.
 
 4. **Write two files** from the templates in `${CLAUDE_PLUGIN_ROOT}/references/handoffs/`:
-   - `handoff/pr-description.md`: from the Product Slice, the delivery evidence, the commits and the diff. If the repository has its own PR template, use its headings and keep this content. Say plainly that agents wrote the code, and who approved the handoff.
+   - `handoff/pr-description.md`: from the Product Slice, the delivery evidence, the commits and the diff. Name each skill that the script lists. If the repository has its own PR template, use its headings and keep this content. Say plainly that agents wrote the code, and who approved the handoff.
    - `engineering-handoff.md`: the values and commands from the script, `status: waiting`, `Answer: PENDING`, `Name: pending`, `Date: pending`. Under Open items, list what nobody could check.
 
    Run the checker and fix every issue.

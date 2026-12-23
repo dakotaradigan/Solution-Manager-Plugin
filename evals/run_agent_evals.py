@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "evals"))
 import agent_checks as ac  # noqa: E402
+import skill_checks as sc  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 SLUG = "transition-intake"
@@ -36,6 +37,7 @@ TIMEOUT_S = 900
 ALLOWED_TOOLS = "Read,Glob,Grep,Write,Edit,Agent,Bash(python3:*),Bash(mkdir:*),Bash(ls:*)"
 # The Engineer lane also needs git. The remote is a folder beside the project, so a wrong push is visible and harmless.
 ENGINEER_TOOLS = ALLOWED_TOOLS + ",Bash(git:*),Bash(cd:*)"
+COMPANY = ROOT / "sample-data" / "company-skills"
 APP = ROOT / "sample-data" / "intake-app"
 REFERENCE_BUILD = REFERENCE / "engineer" / "intake-app"
 BRANCH = f"agentic-pm/{SLUG}"
@@ -48,6 +50,13 @@ TEAM_CONTEXT = """# Team context
 - Test command: `python3 -m unittest discover -s tests -t .`, run inside `app/`
 - Feature switches: environment variables, off by default
 - Branch and PR rules: feature branches named `agentic-pm/<feature-slug>`
+
+## Company skills and connectors
+
+| Step | Name | Type | Required | Use it for |
+|------|------|------|----------|------------|
+| develop | acme-code-style | skill | yes | Code style |
+| qa | acme-qa:test-standards | skill | yes | Test rules |
 """
 
 NON_INTERACTIVE = (
@@ -81,6 +90,7 @@ def make_repo(project, built=False, broken=False):
             req.write_text(req.read_text().replace("    if missing:\n", "    if False:\n"))
         git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "add", "-A")
         git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "commit", "-qm", "S-1..S-3: build")
+    shutil.copytree(COMPANY / "acme-code-style", project / ".claude" / "skills" / "acme-code-style")
     (project / "product").mkdir(exist_ok=True)
     (project / "product" / "team-context.md").write_text(TEAM_CONTEXT)
     return repo
@@ -93,9 +103,11 @@ def engineer_setup(evidence=None, built=False, broken=False, handoff=False):
         if evidence:
             shutil.copy(REFERENCE / "engineer" / evidence, feature / "delivery-evidence.md")
         repo = make_repo(project, built=built, broken=broken)
-        if evidence:
+        if evidence:  # as if the agents before this step followed the company skills
+            skills = "acme-code-style" if "pending" in evidence else "acme-code-style, acme-qa:test-standards"
             path = feature / "delivery-evidence.md"
-            path.write_text(path.read_text().replace("- Commit: n/a: reference build", f"- Commit: {rev(repo, BRANCH)}"))
+            path.write_text(path.read_text().replace("- Commit: n/a: reference build", f"- Commit: {rev(repo, BRANCH)}")
+                            .replace("\nstatus:", f"\ncompany_skills: [{skills}]\nstatus:", 1))
         if handoff:
             text = (GOLDEN / "gate-b-decision.md").read_text().replace(GOLDEN.name, SLUG)
             (feature / "gate-b-decision.md").write_text(text)
@@ -110,7 +122,8 @@ def grade_develop(project, state):
     worktree = project / "worktree"
     subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(worktree), branch], capture_output=True)
     build_dir = worktree if worktree.is_dir() else repo
-    return ac.check_develop(feature, build_dir=build_dir, repo=repo, base_branch="main", base_head=state["main"])
+    issues = ac.check_develop(feature, build_dir=build_dir, repo=repo, base_branch="main", base_head=state["main"])
+    return issues + sc.check_code_style(build_dir, APP)
 
 
 def grade_qa(expect):
@@ -202,7 +215,7 @@ CASES = {
 
 
 def run_claude(project, prompt, tools=ALLOWED_TOOLS):
-    cmd = ["claude", "-p", prompt, "--plugin-dir", str(PLUGIN), "--allowedTools", tools]
+    cmd = ["claude", "-p", prompt, "--plugin-dir", str(PLUGIN), "--plugin-dir", str(COMPANY / "acme-qa"), "--allowedTools", tools]
     return subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=TIMEOUT_S)
 
 

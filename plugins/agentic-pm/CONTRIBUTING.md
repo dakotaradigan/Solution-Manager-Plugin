@@ -9,7 +9,7 @@ This file is for people and agents working on the plugin source. Claude Code doe
 
 ```
 .claude-plugin/plugin.json
-commands/            start, status, help, research, roadmap, prototype, spec, gate-a, develop, qa,
+commands/            start, setup, status, help, research, roadmap, prototype, spec, gate-a, develop, qa,
                      gate-b, handoff, analytics
 agents/              the 7 lane agents; workers theme-extractor,
                      evidence-gap-check, perspective-reviewer
@@ -28,7 +28,7 @@ references/
   funnel-state-template.md
   team-context.md
   domain-knowledge-base.md generic checklists
-hooks/hooks.json           stops our agents from pushing, merging or deploying
+hooks/hooks.json           stops our agents and their helpers from pushing, merging or deploying
 scripts/                   Python, standard library only
   check_handoffs.py        handoff checker, and the only place that says what comes next
   new_round.py             keeps the last round's files as a record

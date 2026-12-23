@@ -4,7 +4,7 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.1.** The plugin now ends in a finished branch for engineers. Company skills, a test set and production checks come next. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.2.** The plugin ends in a finished branch for engineers, and its agents can follow your company's own skills. A test set and production checks come later. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -30,6 +30,7 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | Command | What it does |
 |---------|--------------|
 | `/agentic-pm:start` | Start here. Finds the next step for each feature. |
+| `/agentic-pm:setup` | Choose which company skills, plugins and data connectors the agents use. |
 | `/agentic-pm:status` | Funnel view plus a check of every handoff file. |
 | `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your inputs. |
 | `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. |
@@ -57,6 +58,23 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 ## Set up for your team
 
 Run `/agentic-pm:start`. On the first run it creates `product/` in your project and asks for the lane owners and your main KPIs. You can skip both. Add the rest to `product/team-context.md` when you need it: your repositories, test command and feature switches before `/agentic-pm:develop`, and your own scoring bands if the defaults do not fit.
+
+## Use your company's skills, plugins and data
+
+Run `/agentic-pm:setup`. It lists the skills, plugins and connectors that you have, proposes which step can use each one, and saves your choice in `product/team-context.md`:
+
+| Step | Name | Type | Required | Use it for |
+|------|------|------|----------|------------|
+| develop | `acme-code-style` | skill | yes | Code style |
+| qa | `acme-qa:test-standards` | skill | yes | Test rules |
+| analytics | `datadog` | connector | no | Product metrics |
+
+- **Skills.** The agent for that step loads them before it starts. The handoff file and the PR description name each one. If a required skill is not there, the step stops and says so.
+- **Who wins when rules differ.** Your skills decide code style, tools and tests. Agentic-PM decides the gates, the evidence and the "never push" rule. The push block also covers a skill that runs in its own helper.
+- **Connectors.** `/agentic-pm:analytics` and `/agentic-pm:research` read from them, for example Datadog, Jira or Notion. They only read, and they save what they used as a file in the feature folder. Use an account that can only read. For Datadog, that is a [role without `mcp_write`](https://docs.datadoghq.com/mcp_server/setup/). No connector? Give a CSV export.
+- **Limits.** An agent cannot load a skill that only a person can start (`disable-model-invocation: true`). Skills in another repository load after `/add-dir <repository>`.
+
+To try it, copy the sample skill before `/agentic-pm:setup`: `mkdir -p .claude/skills && cp -r ../Agentic-PM/sample-data/company-skills/acme-code-style .claude/skills/`
 
 ## Try it on sample data
 
@@ -100,7 +118,7 @@ cp ../Agentic-PM/sample-data/metrics/trial-funnel.csv metrics/
 
 ## Safety: agents never push, merge or deploy
 
-- **A block, not only a rule.** The plugin has a [hook](https://code.claude.com/docs/en/hooks) that checks each shell command of its agents. It stops the usual push, pull request, merge, publish and deploy commands. It does not change what you, Claude in your main session or other plugins can do.
+- **A block, not only a rule.** The plugin has a [hook](https://code.claude.com/docs/en/hooks) that checks each shell command of its agents. It stops the usual push, pull request, merge, publish and deploy commands. It also covers a helper that one of them starts. It does not change what you, Claude in your main session or other plugins can do.
 - **It cannot know every script.** Do not give the agents production passwords or keys.
 - **Nothing is live after a merge.** The feature switch is off by default.
 - **Test a command:** `python3 <clone>/plugins/agentic-pm/scripts/block_push.py --test "git push origin main"`

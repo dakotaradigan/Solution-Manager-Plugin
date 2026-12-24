@@ -41,7 +41,7 @@ Every Agentic-PM command and agent follows these rules. They are the plugin's co
 2. Each agent states the one thing it decides, and decides nothing else.
 3. An agent starts only when its upstream files exist.
 4. No code before `gate-a-decision.md` says `Decision: GO`.
-5. **Agents never set a gate decision.** An agent may prepare a gate file with `Decision: PENDING` and `Name: pending`. Only a person changes it.
+5. **Agents never decide a gate.** Only the gate commands write a gate file, after a person answers. A hook stops an agent that tries. A GO belongs to one version of the files: when the contract, the option or the slice changes, Gate A opens again.
 6. **Agents never push, merge or deploy.** They build and test on a local branch, with made-up data and without production passwords or keys. After Gate B an engineer pushes the branch, reviews it and goes live. A hook blocks these commands for the agents.
 7. READY needs a pass on every acceptance result. Anything else is HOLD. A new round goes back through QA and Gate B, and the files of the last round stay as a record.
 8. Everything traces: backlog items to evidence, stories to KPIs and evidence, QA results to stories, and the next cycle's baseline to every KPI and guardrail.

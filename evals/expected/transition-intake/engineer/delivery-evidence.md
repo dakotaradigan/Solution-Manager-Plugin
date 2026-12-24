@@ -24,18 +24,21 @@ One row for every acceptance criterion in the Product Slice.
 | Story | Criterion | Result | Evidence |
 |-------|-----------|--------|----------|
 | S-1 | Household with taxable, IRA and trust: one request with three linked accounts | pass | tests/test_submit.py::test_s1_one_request_links_three_accounts |
-| S-1 | Empty tax ID or account type: form names each missing field and does not submit | pass | tests/test_submit.py::test_s1_missing_fields_named_and_not_submitted |
-| S-2 | Schwab or Fidelity CSV: positions parsed with quantity and cost basis | pass | tests/test_files.py::test_s2_schwab_and_fidelity_csv_parsed |
-| S-2 | Position not in the security master: listed for analyst review, not dropped | pass | tests/test_files.py::test_s2_unmapped_position_listed_for_review |
-| S-2 | PDF or image file: accepted and flagged "manual parse" | pass | tests/test_files.py::test_s2_pdf_or_image_flagged_manual_parse |
+| S-1 | Account without a type, a tax ID or a file: form names each missing field and does not submit | pass | tests/test_submit.py::test_s1_missing_fields_named_and_not_submitted |
+| S-2 | Schwab CSV or Fidelity pipe-delimited file: positions with quantity and cost basis | pass | tests/test_files.py::test_s2_schwab_and_fidelity_files_read |
+| S-2 | Position not in the security master: listed for review, not dropped | pass | tests/test_files.py::test_s2_unmapped_position_listed_for_review |
+| S-2 | Position with no cost basis: stays empty and is listed for review | pass | tests/test_files.py::test_s2_missing_cost_basis_stays_empty_and_listed |
+| S-2 | PDF, image or another format: accepted and flagged "manual parse" | pass | tests/test_files.py::test_s2_pdf_or_image_flagged_manual_parse |
 | S-3 | Submitted request: RM sees a request ID and gets it by email | pass | tests/test_submit.py::test_s3_receipt_id_shown_and_emailed |
+| S-3 | Request marked complete or proposal sent: the time is stored once | pass | tests/test_submit.py::test_s3_step_times_stored_once |
 
 ## Test results
 
-- Unit (`python3 -m unittest discover -s tests -t .`): 10 passed, 0 failed
+- Unit (`python3 -m unittest discover -s tests -t .`): 14 passed, 0 failed
 - Switch off: the old behavior stays (test_switch_off_keeps_the_old_behavior)
-- NFR parse time: 5,000 lots parsed in well under 30 seconds (test_nfr_5000_lots_parsed_under_30_seconds)
-- NFR data integrity: file rows equal parsed plus flagged positions (test_nfr_no_position_silently_dropped)
+- NFR speed: 5,000 positions read in less than 1 second (test_nfr_5000_positions_read_in_30_seconds)
+- NFR completeness: no row lost, also with an unknown or empty symbol (test_nfr_no_row_lost)
+- NFR privacy: no tax ID in emails or events (test_nfr_no_tax_id_in_emails_and_events)
 - Verified at commit: n/a: reference build
 
 ## Known issues

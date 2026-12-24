@@ -24,13 +24,13 @@ You propose the KPI targets and the pick. The Product Lead confirms them after y
 
 1. **Outcome.** Write the metric move this work is for, in one sentence, from the team's KPIs and the evidence.
 
-2. **KPIs and guardrails.** Propose 1 to 3 KPIs (`KPI-n`) with baseline, target, date and how measured. Take baselines from the evidence where it has them; otherwise write "unknown" in the baseline and add a gap under Dependencies and risks. Propose at least 1 guardrail (`G-n`): a metric that must not get worse.
+2. **KPIs and guardrails.** Propose 1 to 3 KPIs (`KPI-n`) with baseline, target, date and how measured. Baseline, target and limit are numbers, and the date is YYYY-MM-DD. Take baselines from the evidence where it has them; otherwise write "unknown" in the baseline and add who measures it, and when, under Dependencies and risks. Propose at least 1 guardrail (`G-n`): a metric that must not get worse.
 
 3. **Backlog.** List the candidate items the evidence supports. Tag each with a type: strategic-bet, roadmap-item, customer-request, tech-debt or analytics-finding. Every item cites the `E-n` findings behind it.
 
-4. **Score.** For each item, set Cost, Time to market and Value bands (1 to 5) and Confidence (0 to 1) by the `prioritization-scoring` skill. Use the team's bands if set. Write raw numbers after the band where you have them, for example `2 (€20k)`. An item with no evidence gets Confidence 0.25 or less. Compute `Score = Value × Confidence ÷ (Cost + Time to market)`, round to 2 decimals, and sort highest first.
+4. **Score.** For each item, set Cost, Time to market and Value bands (1 to 5) and Confidence (0 to 1) by the `prioritization-scoring` skill. Use the team's bands if set. Write raw numbers after the band where you have them, for example `2 (€20k)`. Confidence cannot be higher than the evidence allows, and an item with no evidence gets 0.25 or less. Compute `Score = Value × Confidence ÷ (Cost + Time to market)`, round to 2 decimals, and sort highest first.
 
-5. **Pick.** Propose rank 1 as the picked feature. If the evidence argues for another item, propose it and say why in "Picked feature".
+5. **Pick.** Propose rank 1 as the picked feature. If the evidence argues for another item, propose it and say why in "Picked feature". Then do the sum: how far does this item move each KPI, and why (E-n)? If it cannot reach the target, lower the target or name what else must ship.
 
 6. **Dependencies and risks.** List each with an owner and a mitigation.
 

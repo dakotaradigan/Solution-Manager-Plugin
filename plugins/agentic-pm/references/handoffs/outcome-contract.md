@@ -38,7 +38,7 @@ Scored with the `prioritization-scoring` skill. Score = Value x Confidence / (Co
 
 ## Picked feature
 
-{{The rank-1 item, or the item picked and why it differs from rank 1.}}
+{{The rank-1 item, or the item picked and why it differs from rank 1. How far it moves each KPI, and why you expect that (E-n). If it cannot reach a target alone, say what else must ship.}}
 
 ## Dependencies and risks
 

@@ -7,16 +7,16 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 - **When:** after the Product Slice is written, before any code.
 - **Who decides:** the Product Lead.
 - **Order:** Option Assessment (prototype-agent records `Chosen: O-n`) → Product Slice (spec-design-agent) → Gate A → development-agent.
-- **Input:** `product-slice.md`, `option-assessment.md`, `outcome-contract.md`. Optional pre-read: a multi-perspective review.
-- **Output:** `gate-a-decision.md` with `Decision: GO`, `NO-GO` or `REWORK`. An agent may prepare the file with `Decision: PENDING`. The chosen option must match the Option Assessment.
-- **Effect:** GO lets development-agent start on a local branch. REWORK sends the work back to spec-design-agent (slice) or prototype-agent (option): the first line under Conditions says `Rework: slice` or `Rework: option`. The file stays until that agent has done the rework, then it becomes `gate-a-decision-<n>.md`. NO-GO closes the feature, and roadmap-agent picks the next backlog item.
+- **Input:** `product-slice.md`, `option-assessment.md`, `outcome-contract.md`, and a check of every claim in them. Optional pre-read: a multi-perspective review.
+- **Output:** `gate-a-decision.md` with `Decision: GO`, `NO-GO` or `REWORK`. Only the command writes this file, after a person answers. The chosen option must match the Option Assessment.
+- **Effect:** GO lets development-agent start on a local branch. It approves one version of the three input files. If one of them changes later, the Product Lead decides again. REWORK sends the work back to spec-design-agent (slice) or prototype-agent (option): the first line under Conditions says `Rework: slice` or `Rework: option`. The file stays until that agent has done the rework, then it becomes `gate-a-decision-<n>.md`. NO-GO closes the feature, and roadmap-agent picks the next backlog item.
 
 ## Gate B: "Engineers get it"
 
 - **When:** after QA gives `Verdict: READY`, before engineers see the build.
 - **Who decides:** the Product Lead.
 - **Input:** `delivery-evidence.md`, `outcome-contract.md`, and the build itself. The KPIs are not measured yet, because nothing is live.
-- **Output:** `gate-b-decision.md` with `Decision: HAND-OFF`, `ANOTHER-ROUND`, `PIVOT` or `STOP`. An agent may prepare the file with `Decision: PENDING`.
+- **Output:** `gate-b-decision.md` with `Decision: HAND-OFF`, `ANOTHER-ROUND`, `PIVOT` or `STOP`. Only the command writes this file, after a person answers.
 - **Effect:**
   - HAND-OFF: `/agentic-pm:handoff` packs the branch for engineers.
   - ANOTHER-ROUND: development-agent improves what "What to change" lists, on the same branch. Then QA and Gate B again.

@@ -1,86 +1,74 @@
-"""S-2: custodian file upload and parsing."""
+"""S-2: read a custodian file into positions."""
 
 import csv
 import io
 from dataclasses import dataclass, field
+from typing import Optional
 
 from intake.security_master import lookup
 from intake.settings import require_smart_intake
 
-MANUAL_EXTENSIONS = (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff")
-
-# D-1: Schwab and Fidelity CSV only. Header names per custodian.
-CSV_LAYOUTS = {
-    "schwab": {"symbol": "Symbol", "quantity": "Quantity", "cost_basis": "Cost Basis"},
-    "fidelity": {"symbol": "Symbol", "quantity": "Quantity", "cost_basis": "Cost Basis Total"},
+# D-1: the two formats we read. The cost basis column tells them apart.
+FORMATS = {  # custodian: (separator, cost basis column)
+    "schwab": (",", "Cost Basis"),
+    "fidelity": ("|", "Cost Basis Total"),
 }
 
 
 @dataclass
 class ParsedPosition:
     raw_symbol: str
-    security_id: str
-    quantity: float
-    cost_basis: float
-    mapped: bool
+    security_id: Optional[str]  # None: not in the security master
+    quantity: Optional[float]
+    cost_basis: Optional[float]  # D-2: None when the file does not have it, never 0
+
+    @property
+    def for_review(self):
+        return None in (self.security_id, self.quantity, self.cost_basis)
 
 
 @dataclass
 class HoldingsFile:
     filename: str
-    custodian: str
-    format: str
-    status: str  # parsed | manual parse
+    custodian: str = "unknown"
+    status: str = "manual parse"  # or "parsed"
     positions: list = field(default_factory=list)
-    rows: int = 0
 
     @property
     def for_review(self):
-        return [p for p in self.positions if not p.mapped]
-
-
-def _detect_layout(header):
-    names = {h.strip() for h in header}
-    if "Cost Basis Total" in names:
-        return "fidelity"
-    if "Cost Basis" in names:
-        return "schwab"
-    return None
+        return [p for p in self.positions if p.for_review]
 
 
 def _number(text):
-    text = (text or "").replace("$", "").replace(",", "").strip()
-    return float(text) if text else 0.0
+    """The number in a cell, or None for an empty cell or text such as N/A."""
+    try:
+        return float((text or "").replace("$", "").replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _read(text):
+    """Return (custodian, rows as dicts), or (None, []) for a format that we do not read."""
+    header = text.partition("\n")[0]
+    for custodian, (separator, basis) in FORMATS.items():
+        if {"Symbol", "Quantity", basis} <= {name.strip() for name in header.split(separator)}:
+            rows = csv.DictReader(io.StringIO(text), delimiter=separator, skipinitialspace=True)
+            rows.fieldnames = [name.strip() for name in rows.fieldnames]
+            return custodian, list(rows)
+    return None, []
 
 
 def upload_file(account, filename, content):
-    """Attach a file to an account. CSVs are parsed now; PDFs and images are flagged for manual parsing."""
+    """Attach a file to an account. A format that we do not read is accepted and flagged for an analyst."""
     require_smart_intake()
-    lower = filename.lower()
-    if lower.endswith(MANUAL_EXTENSIONS):
-        hf = HoldingsFile(filename, "unknown", lower.rsplit(".", 1)[-1], "manual parse")
-    else:
-        text = content.decode("utf-8-sig") if isinstance(content, bytes) else content
-        reader = csv.reader(io.StringIO(text))
-        header = next(reader, [])
-        custodian = _detect_layout(header)
-        if custodian is None:
-            hf = HoldingsFile(filename, "unknown", "csv", "manual parse")
-        else:
-            cols = {name: header.index(col) for name, col in CSV_LAYOUTS[custodian].items()}
-            hf = HoldingsFile(filename, custodian, "csv", "parsed")
-            for row in reader:
-                if not any(cell.strip() for cell in row):
-                    continue
-                hf.rows += 1
-                symbol = row[cols["symbol"]].strip()
-                security_id = lookup(symbol)
-                hf.positions.append(ParsedPosition(
-                    raw_symbol=symbol,
-                    security_id=security_id,
-                    quantity=_number(row[cols["quantity"]]),
-                    cost_basis=_number(row[cols["cost_basis"]]),
-                    mapped=security_id is not None,
-                ))
-    account.files.append(hf)
-    return hf
+    text = content.decode("utf-8-sig", errors="replace") if isinstance(content, bytes) else content
+    custodian, rows = _read(text)
+    holdings = HoldingsFile(filename)
+    if custodian:
+        holdings.custodian, holdings.status = custodian, "parsed"
+        basis = FORMATS[custodian][1]
+        for row in rows:
+            symbol = (row["Symbol"] or "").strip()
+            holdings.positions.append(ParsedPosition(symbol, lookup(symbol), _number(row["Quantity"]), _number(row[basis])))
+    account.files.append(holdings)
+    return holdings

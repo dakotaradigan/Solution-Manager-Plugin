@@ -28,9 +28,11 @@ references/
   funnel-state-template.md
   team-context.md
   domain-knowledge-base.md generic checklists
-hooks/hooks.json           stops our agents and their helpers from pushing, merging or deploying
+hooks/hooks.json           stops our agents and their helpers from pushing, merging, deploying or deciding a gate
 scripts/                   Python, standard library only
   check_handoffs.py        handoff checker, and the only place that says what comes next
+  content_rules.py         what the product files must say: proofs, numbers, testable stories
+  facts.py                 one number from a CSV file, for a proof
   new_round.py             keeps the last round's files as a record
   pack_handoff.py          packs the verified branch for engineers
   block_push.py            the hook

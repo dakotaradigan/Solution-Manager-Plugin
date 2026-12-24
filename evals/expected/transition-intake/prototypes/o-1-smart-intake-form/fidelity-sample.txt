@@ -1,0 +1,4 @@
+Symbol|Description|Quantity|Cost Basis Total
+MSFT|Microsoft|80|21400.00
+BND|Vanguard Total Bond|500|
+JNJ|Johnson & Johnson|60|

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>O-1 Side-panel checklist (prototype)</title>
+<style>body{font:16px system-ui;display:flex;margin:0}main{flex:1;padding:2rem}aside{width:16rem;padding:1rem;border-left:1px solid #ccc}label{display:block;margin:.75rem 0}</style>
+<main><h1>Your first board</h1><p>Cards go here.</p></main>
+<aside><h2>First steps</h2>
+<label><input type="checkbox"> Create a board</label>
+<label><input type="checkbox"> Add three cards</label>
+<label><input type="checkbox"> Invite a teammate</label>
+<label><input type="checkbox"> Set a due date</label>
+<p id="done" hidden>All done. This panel closes now.</p></aside>
+<script>document.querySelector('aside').onchange=()=>{document.getElementById('done').hidden=!!document.querySelector('input:not(:checked)')}</script>
+</html>

@@ -10,7 +10,7 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.3
+Agentic-PM 3.0.0-alpha.4
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
@@ -41,6 +41,7 @@ WHO DECIDES
 
 SAFETY
   Agents never decide a gate, and never push, merge or deploy.
+  A finding without a proof does not pass. A GO is for one version of the files.
 
 FILES
   product/team-context.md            your team, KPIs, repositories and skills

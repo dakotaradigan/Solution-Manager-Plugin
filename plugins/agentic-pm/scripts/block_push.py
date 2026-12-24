@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Claude Code hook: stop Agentic-PM agents from pushing, merging or deploying.
+"""Claude Code hook: stop Agentic-PM agents from pushing, merging, deploying or deciding a gate.
 
-Claude Code runs this before every Bash command (hooks/hooks.json). It blocks a
-command only when one of this plugin's agents runs it, or a helper that such an
-agent started. Commands that a person or the main session runs are never touched.
+Claude Code runs this before every shell command and file change (hooks/hooks.json).
+It blocks a call only when one of this plugin's agents makes it, or a helper that such
+an agent started. What a person or the main session does is never touched.
 
 It knows the usual push, merge, publish and deploy commands. It cannot know
 every script, so do not give the agents production passwords or keys.
@@ -21,6 +21,10 @@ from pathlib import Path
 
 REASON = ("Agentic-PM agents never push, merge or deploy ({found}). "
           "Leave the work on the local branch. An engineer pushes it after Gate B.")
+GATE_REASON = ("Agentic-PM agents never write {found}. They can read it, and rename it to keep it as a record. "
+               "The command writes it after a person answers.")
+GATE_FILE = re.compile(r"(gate-[ab]-decision|engineering-handoff)[\w*-]*\.md\b")
+GATE_READERS = {"cat", "head", "tail", "grep", "ls", "test", "[", "diff", "wc"}
 
 # Words before the real command, such as `sudo git push`.
 WRAPPERS = {"sudo", "env", "time", "nohup", "command", "exec", "xargs", "nice", "then", "do", "else", "if", "while", "!", "{"}
@@ -109,6 +113,24 @@ def find_blocked(text):
     return None
 
 
+def find_gate_write(tool, call):
+    """Return the gate file that a call would write, or None. Reading it, and `mv` to a name such as gate-a-decision-1.md, are fine."""
+    if tool != "Bash":
+        name = os.path.basename(call.get("file_path", ""))
+        return name if GATE_FILE.fullmatch(name) else None
+    command = call.get("command", "")
+    redirect = re.search(r">[^\s;|&]*\s*[^\s;|&]*" + GATE_FILE.pattern, command)
+    if redirect:
+        return redirect.group(1) + ".md"
+    for words in split_commands(command):
+        named = [w for w in words if GATE_FILE.search(w)]
+        words = [w for w in words if w not in WRAPPERS]
+        archives = words[0] == "mv" and not re.search(r"(decision|handoff)\.md$", words[-1])
+        if named and not archives and words[0] not in GATE_READERS:
+            return GATE_FILE.search(named[0]).group(0)
+    return None
+
+
 def is_ours(event):
     """True for one of our agents, and for a helper that one of them started.
 
@@ -132,21 +154,25 @@ def is_ours(event):
 
 def main(argv):
     if argv[:1] == ["--test"]:
-        found = find_blocked(" ".join(argv[1:]))
+        found = find_blocked(" ".join(argv[1:])) or find_gate_write("Bash", {"command": " ".join(argv[1:])})
         print(f"blocked: {found}" if found else "allowed")
         return 0
     event = json.load(sys.stdin)
-    if not is_ours(event) or event.get("tool_name") != "Bash" or event.get("hook_event_name") != "PreToolUse":
+    tool, call = event.get("tool_name"), event.get("tool_input", {})
+    if not is_ours(event) or tool not in ("Bash", "Write", "Edit") or event.get("hook_event_name") != "PreToolUse":
         return 0
+    reason = GATE_REASON
     try:
-        found = find_blocked(event.get("tool_input", {}).get("command", ""))
+        found = find_gate_write(tool, call)
+        if not found and tool == "Bash":
+            found, reason = find_blocked(call.get("command", "")), REASON
     except Exception as exc:  # when in doubt, stop
         found = f"unreadable command, {type(exc).__name__}"
     if found:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": REASON.format(found=found),
+            "permissionDecisionReason": reason.format(found=found),
         }}))
     return 0
 

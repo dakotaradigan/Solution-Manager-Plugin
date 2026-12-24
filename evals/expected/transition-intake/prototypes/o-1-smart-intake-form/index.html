@@ -1,29 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>O-1 Smart intake form (prototype)</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;line-height:1.5}fieldset{margin:1rem 0}label{display:block;margin:.5rem 0}.err{color:#b00020}</style></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>O-1 Smart intake form (prototype)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a }
+  label { display: block; margin: .75rem 0 }
+  input, select { display: block; width: 100%; box-sizing: border-box; padding: .5rem; font: inherit }
+  fieldset { margin: 1.25rem 0; border: 1px solid #ccc; border-radius: 6px }
+  button { font: inherit; padding: .5rem 1rem }
+  .note { margin: .5rem 0; padding: .5rem .75rem; background: #f3f3f3; border-radius: 6px }
+  .bad { color: #a40000 }
+</style>
+</head>
 <body>
 <h1>New transition request</h1>
-<form id="f">
-  <label>Household name <input name="household" required></label>
-  <fieldset><legend>Account 1</legend>
-    <label>Account type <select name="type" required><option value="">Choose</option><option>Taxable</option><option>IRA</option><option>Trust</option></select></label>
-    <label>Tax ID <input name="taxid" required></label>
-    <label>Custodian file (CSV or PDF) <input type="file" name="file" accept=".csv,.pdf" required></label>
-    <label><input type="checkbox" name="basis"> Cost basis is included in the file</label>
-  </fieldset>
-  <button type="button" onclick="alert('Add another account (prototype only)')">Add account</button>
-  <button type="submit">Submit</button>
-  <p id="msg" class="err" role="alert"></p>
+<form novalidate>
+  <label>Household <input name="household"></label>
+  <div id="accounts"></div>
+  <button type="button" id="add">Add account</button>
+  <button>Submit</button>
+  <p id="result" role="status"></p>
 </form>
+
+<template>
+  <fieldset>
+    <legend></legend>
+    <label>Account type
+      <select name="type"><option value="">Choose</option><option>Taxable</option><option>IRA</option><option>Trust</option></select></label>
+    <label>Tax ID <input name="tax ID"></label>
+    <label>Custodian file <input name="file" type="file"></label>
+    <div class="note" hidden></div>
+    <button type="button" class="remove">Remove account</button>
+  </fieldset>
+</template>
+
 <script>
-document.getElementById('f').addEventListener('submit', e => {
-  e.preventDefault();
-  const missing = [...e.target.querySelectorAll('[required]')].filter(el => !el.value).map(el => el.name);
-  document.getElementById('msg').textContent = missing.length
-    ? 'Missing: ' + missing.join(', ')
-    : 'Submitted. Request ID TR-0001. The analyst queue has it now.';
-});
+const KNOWN = ['AAPL', 'MSFT', 'VTI', 'BND', 'JNJ']  // stands in for the security master
+const $ = (selector, root = document) => root.querySelector(selector)
+const all = selector => [...document.querySelectorAll(selector)]
+
+// Schwab: commas and "Cost Basis". Fidelity: pipes and "Cost Basis Total". Everything else is read by hand.
+function check(text) {
+  const [head, ...lines] = text.trim().split(/\r?\n/)
+  const pipe = head.includes('|'), split = line => line.split(pipe ? '|' : ',').map(c => c.trim())
+  const names = split(head), basis = names.indexOf(pipe ? 'Cost Basis Total' : 'Cost Basis')
+  if (basis < 0) return 'We cannot read this format yet. An analyst reads it by hand.'
+  const rows = lines.filter(l => l.trim()).map(split)
+  const list = test => rows.filter(test).map(r => r[names.indexOf('Symbol')]).join(', ') || 'none'
+  return `${pipe ? 'Fidelity' : 'Schwab'} file, ${rows.length} positions. No cost basis: ${list(r => !r[basis])}. ` +
+         `Not in our security list: ${list(r => !KNOWN.includes(r[names.indexOf('Symbol')]))}.`
+}
+
+function number() { all('legend').forEach((l, i) => l.textContent = `Account ${i + 1}`) }
+
+function addAccount() {
+  const account = $('template').content.cloneNode(true).firstElementChild
+  $('.remove', account).onclick = () => { account.remove(); number() }
+  $('[type=file]', account).onchange = async e => {
+    const note = $('.note', account), file = e.target.files[0]
+    note.hidden = !file
+    if (file) note.textContent = /\.(csv|txt)$/i.test(file.name) ? check(await file.text()) : check('')
+  }
+  $('#accounts').append(account)
+  number()
+}
+
+$('#add').onclick = addAccount
+$('form').onsubmit = e => {
+  e.preventDefault()
+  const missing = all('fieldset').flatMap(f => [...f.querySelectorAll('[name]')].filter(i => !i.value).map(i => `${$('legend', f).textContent}: ${i.name}`))
+  if (!$('[name=household]').value) missing.unshift('household')
+  if (!$('fieldset')) missing.push('an account')
+  const result = $('#result')
+  result.className = missing.length ? 'note bad' : 'note'
+  result.textContent = missing.length ? `Missing: ${missing.join('; ')}` : `Sent. Your request ID is TR-00001. It has ${all('fieldset').length} linked account(s).`
+}
+addAccount()
 </script>
 </body>
 </html>

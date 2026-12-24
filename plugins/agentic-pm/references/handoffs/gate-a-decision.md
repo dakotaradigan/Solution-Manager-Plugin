@@ -9,7 +9,7 @@ status: {{pending | decided}}
 
 # Gate A decision record: {{feature name}}
 
-The Product Lead approves the finished Product Slice before any code is written. An agent may prepare this file with `Decision: PENDING`, but only a person sets the decision.
+The Product Lead approves the finished Product Slice before any code is written. Only a person sets the decision. No agent can write this file.
 
 ## Decision
 
@@ -31,6 +31,7 @@ Decision: {{PENDING | GO | NO-GO | REWORK}}
 
 - Name: {{Product Lead name, or "pending"}}
 - Date: {{YYYY-MM-DD, or "pending"}}
+- Approved version: {{output of `check_handoffs.py --version`, or "pending"}}
 
 ## Handoff
 

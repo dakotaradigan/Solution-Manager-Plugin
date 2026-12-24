@@ -36,11 +36,11 @@ Scored with the `prioritization-scoring` skill. Score = Value x Confidence / (Co
 |------|------|------|------|----------------|-------|------------|-------|----------|
 | 1 | Onboarding checklist | customer-request | 2 | 1 | 4 | 0.75 | 1.00 | E-1, E-2 |
 | 2 | Usage-based trial extension | strategic-bet | 2 | 2 | 3 | 0.5 | 0.38 | E-1 |
-| 3 | CSV import rewrite | tech-debt | 4 | 3 | 3 | 0.6 | 0.26 | E-3 |
+| 3 | CSV import rewrite | tech-debt | 4 | 3 | 3 | 0.5 | 0.21 | E-3 |
 
 ## Picked feature
 
-Onboarding checklist (rank 1).
+Onboarding checklist (rank 1). It puts "Invite a teammate" in front of every new user, which moves KPI-2. Trials with an invite convert at 17.7% and the others at 2% (E-1). If 55% invite and the rates stay the same, conversion goes to about 10.6%, so KPI-1 also needs better first steps (E-2).
 
 ## Dependencies and risks
 

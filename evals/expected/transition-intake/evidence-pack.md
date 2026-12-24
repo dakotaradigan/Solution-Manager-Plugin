@@ -16,6 +16,8 @@ Why do transition proposals take so long, and what costs us the most?
 
 ## Sources
 
+Inputs: `sample-data/research/`
+
 | ID | Type | Location | Date |
 |----|------|----------|------|
 | SRC-1 | customers | sample-data/research/interview-notes-rm-a.md | 2026-02-15 |
@@ -84,8 +86,7 @@ Why do transition proposals take so long, and what costs us the most?
 
 ## Gaps and open questions
 
-- [COVERAGE GAP] No client or prospect was asked. The RMs tell us why clients leave. Interview 3 lost prospects.
-- Speed may not be the only reason for a loss. In standard requests, lost ones took 11.5 days and won ones 9, but only 6 were lost. Ask why in the prospect interviews.
+- **Riskiest:** we believe that speed wins clients, but no client or prospect was asked. In standard requests, lost ones took 11.5 days and won ones 9, but only 6 were lost. If the real reason is price or trust, a faster intake wins nobody back. Talk to 5 lost prospects first: `interview-guide.md`.
 - SRC-2 is one analyst, and the workshop had the same team. So E-3 is one team's view.
 - We have no cost data for a form or for file parsing. Ask the tech lead.
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.0.0-alpha.5 (2026-12-24)
+
+Research reads the files that teams really have, and helps you ask people.
+
+### Added
+- **More file types.** `scripts/sources.py` reads Word, PowerPoint, Excel, PDF and web pages. It saves a text copy in the feature's `sources/` folder, or a CSV file for each Excel sheet, so that the checker can look up each quote and number. It names each file that it cannot read.
+- **The web.** `/agentic-pm:research` can look for market facts when you choose it. A quote must come from a saved page, not from a search result.
+- **Interviews and user tests.** A new skill, `user-research`. Research puts the riskiest gap first and writes `interview-guide.md` when only people can close it. The prototype step writes `prototypes/test-plan.md`, with a pass mark that is set before the test.
+
+### Changed
+- The checker refuses an input that nobody read, a web page that nobody saved, and a chosen option with no user test and no plan for one.
+- `scripts/facts.py` also reads a CSV file with semicolons or tabs, or with a title above the table.
+
+### If you upgrade with an open feature
+- An Evidence Pack needs a line such as ``Inputs: `research/` `` under "Sources", until its Outcome Contract is there.
+- An option that nobody tested needs `prototypes/test-plan.md`. Run `/agentic-pm:prototype <slug>` to add it.
+
 ## 3.0.0-alpha.4 (2026-12-23)
 
 The plugin refuses product work that looks complete and says nothing.

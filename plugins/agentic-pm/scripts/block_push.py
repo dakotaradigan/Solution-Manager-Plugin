@@ -126,7 +126,8 @@ def find_gate_write(tool, call):
         named = [w for w in words if GATE_FILE.search(w)]
         words = [w for w in words if w not in WRAPPERS]
         archives = words[0] == "mv" and not re.search(r"(decision|handoff)\.md$", words[-1])
-        if named and not archives and words[0] not in GATE_READERS:
+        reads = words[0] in GATE_READERS or [os.path.basename(w) for w in words[1:2]] == ["sources.py"]
+        if named and not archives and not reads:
             return GATE_FILE.search(named[0]).group(0)
     return None
 

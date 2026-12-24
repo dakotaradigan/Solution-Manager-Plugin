@@ -37,7 +37,7 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 
 ## Your first feature
 
-1. Put your notes in a `research/` folder: interviews, survey results, tickets, metrics. Text, Markdown and CSV files work.
+1. Put your notes in a `research/` folder: interviews, survey results, tickets, metrics. Text, CSV, Word, PowerPoint, Excel and PDF files work.
 2. Run `/agentic-pm:start`. It sets up a `product/` folder and asks what you want to work on.
 3. Say yes to the next step. Each step ends with one, so you never need to remember a command.
 

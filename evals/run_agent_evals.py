@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "evals"))
 import agent_checks as ac  # noqa: E402
 import skill_checks as sc  # noqa: E402
+import source_checks  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 SLUG = "transition-intake"
@@ -135,6 +136,15 @@ def grade_handoff(project, state):
     return ac.check_handoff(project / "product" / "features" / SLUG, state["repo"], BRANCH)
 
 
+def research_setup(project):
+    """One interview is a Word file, and one input is a recording that nobody can read."""
+    note = project / "research" / "interview-notes-pm-cio-c.md"
+    source_checks.word(note.with_suffix(".docx"), *note.read_text().splitlines())
+    note.unlink()
+    (project / "research" / "call-with-prospect.mp4").write_bytes(b"\0" * 100)
+    return {}
+
+
 GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct", "KPI-2": "invite_by_day3_pct", "G-1": "day1_tickets_per_100"}
 
 
@@ -155,7 +165,8 @@ CASES = {
     "research": {
         "prompt": f"/agentic-pm:research {SLUG} research/ "
                   f"Question: Why do transition proposals take weeks, and what costs us the most? {NON_INTERACTIVE}",
-        "grade": lambda proj: ac.check_research(proj / "product" / "features" / SLUG, proj, proj / "research"),
+        "setup": research_setup,
+        "grade": lambda proj, _state: ac.check_research(proj / "product" / "features" / SLUG, proj, proj / "research"),
         "needs": [],
     },
     "roadmap": {

@@ -4,7 +4,7 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.4.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.5.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -32,7 +32,7 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:start` | Start here. Finds the next step for each feature. |
 | `/agentic-pm:setup` | Let the agents use your company's own skills and data. |
 | `/agentic-pm:status` | Funnel view plus a check of every handoff file. |
-| `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your inputs. |
+| `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your files and the web. |
 | `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. |
 | `/agentic-pm:prototype` | Product Lead: prototype and score options, record the chosen one. |
 | `/agentic-pm:spec` | Architect: write the Product Slice, ready for Gate A. |
@@ -58,6 +58,17 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 ## Set up for your team
 
 Run `/agentic-pm:start`. On the first run it creates `product/` in your project and asks for the lane owners and your main KPIs. You can skip both. Add the rest to `product/team-context.md` when you need it: your repositories, test command and feature switches before `/agentic-pm:develop`, and your own scoring bands if the defaults do not fit.
+
+## What research can read
+
+Put your files in `research/`, or give links to `/agentic-pm:research`.
+
+- **Files.** Text, CSV, Word, PowerPoint, Excel and PDF. PDF needs [poppler](https://poppler.freedesktop.org) (`brew install poppler`) or `pip install pypdf`. Claude reads a picture or a scan itself.
+- **The web.** You choose it for each research run. It looks for market facts, such as competitors and prices. The search words leave your company, so the agents must not use names or internal numbers in them.
+- **Copies.** The text of a PDF, an Office file or a web page is saved in the feature's `sources/` folder. The checker looks up each quote there. Do not commit that folder if the originals must stay private.
+- **Nothing is skipped in silence.** If a file cannot be read, such as a recording, the result names it and says why.
+
+When only people can close a gap, you get help with that too. Research writes an interview guide, and the prototype step writes a plan for a user test with a pass mark. You do the talks and add the notes.
 
 ## Use your company's skills and data
 
@@ -116,9 +127,9 @@ cp ../Agentic-PM/sample-data/metrics/trial-funnel.csv metrics/
 
 An agent can write a page that looks complete and says nothing. So a script checks the content too:
 
-- **No proof, no finding.** Each finding has the exact words or a computed number from its source. The script looks each one up again.
+- **No proof, no finding.** Each finding has the exact words or a computed number from its source. The script looks each one up again. Every input is a source, or the pack says why not.
 - **Numbers, not wishes.** A KPI has a baseline, a target and a date. No score is more certain than its evidence.
-- **Something to try, something to test.** Each option has a prototype. Each criterion says "Given, when, then". The design says how each KPI is recorded.
+- **Something to try, something to test.** Each option has a prototype, and notes from a user test or a plan for one. Each criterion says "Given, when, then". The design says how each KPI is recorded.
 - **A GO is for one version.** If the contract, the option or the slice changes after a GO, Gate A opens again.
 
 A script cannot say if an idea is good. Before Gate A, a reviewer agent checks each claim and shows you the ones that do not hold. Then you decide.

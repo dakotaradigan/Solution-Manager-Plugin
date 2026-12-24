@@ -15,6 +15,8 @@ Why do trial users of the team planner app drop off before day 7?
 
 ## Sources
 
+Inputs: `sources/`
+
 | ID | Type | Location | Date |
 |----|------|----------|------|
 | SRC-1 | goals | sources/goals-2027-h1.md | 2026-11-02 |

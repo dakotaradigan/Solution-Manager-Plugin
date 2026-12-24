@@ -19,6 +19,7 @@ Read the pack and every source.
 3. **Missing needs.** Which clear need in the sources has no finding? Look at votes, repeated complaints, and small groups such as compliance.
 4. **Missing voices.** Who uses, buys, supports or approves this, and was not heard?
 5. **Missing numbers.** Which number would change the picture, and where is it?
+6. **Riskiest belief.** What does the pack believe but not prove, that would stop the whole idea if it is not true? Say how to find out: a number, a page, or a talk with someone.
 
 ## Before Gate A
 

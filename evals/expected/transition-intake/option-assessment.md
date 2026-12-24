@@ -18,9 +18,9 @@ status: handed-off
 
 ## What the prototypes showed
 
-- **O-1** It takes a household with several accounts, names each missing field, and lists positions with no cost basis before the RM submits. It reads two formats, which cover half of the requests (E-4). Not tested with users yet.
-- **O-2** In the walkthrough, 2 of 3 typical emails still needed a question to the RM. Not tested with users yet.
-- **O-3** Nothing enforces the template, so a request can still arrive incomplete. Not tested with users yet.
+- **O-1** It takes a household with several accounts, names each missing field, and lists positions with no cost basis before the RM submits. It reads two formats, which cover half of the requests (E-4). Not tested with users yet. Plan: prototypes/test-plan.md.
+- **O-2** In the walkthrough, 2 of 3 typical emails still needed a question to the RM. Not tested with users yet. Plan: prototypes/test-plan.md.
+- **O-3** Nothing enforces the template, so a request can still arrive incomplete. Not tested with users yet. Plan: prototypes/test-plan.md.
 
 ## Comparison
 
@@ -34,7 +34,7 @@ status: handed-off
 
 Chosen: O-1
 
-The smart intake form has the top score. It is the only option that stops an incomplete request before it is sent, and that wait is the largest part we can remove (KPI-2, then KPI-1). Before the build starts, 5 of the 18 RMs and colleagues who volunteered for beta tests should try the prototype with a real past request.
+The smart intake form has the top score. It is the only option that stops an incomplete request before it is sent, and that wait is the largest part we can remove (KPI-2, then KPI-1). No RM has tried it yet. The test plan needs 5 people and one afternoon, so do it before the build starts.
 
 ## Handoff
 

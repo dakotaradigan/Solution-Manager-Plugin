@@ -2,9 +2,12 @@
 
 Fill this in for your team. Every agent reads it. All sections are optional, but outputs get sharper the more you fill in.
 
-## Product and domain
+## Company and market
 
+- Company: [name and website]
 - Product: [what you build, for whom]
+- Works with: [platforms, partners and suppliers that your product needs or plugs into]
+- Competitors: [names, and what people use instead, such as a spreadsheet]
 - Domain terms agents should use: [glossary]
 - Rules or regulations that apply: [list, or "none"]
 

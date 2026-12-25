@@ -19,6 +19,7 @@ skills/
   prioritization-scoring/  cost / time to market / value
   research-synthesis/      source types, IDs, confidence
   user-research/           interview guide, test plan, notes
+  competitor-research/     the company and its market first, then its competitors
   market-sizing/ win-loss-analysis/ codebase-discovery/
   design-decisions/        option tradeoffs and decision records
   requirements-generator/ nfr-definition/ canonical-data/ api-contracts/

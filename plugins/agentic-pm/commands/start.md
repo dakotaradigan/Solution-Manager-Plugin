@@ -18,7 +18,8 @@ The single entry point. It finds where each feature is in the funnel and runs th
    - `product/team-context.md` from `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`,
    - `product/features/`.
 
-   Then ask two questions, and say that the user can skip both and fill in the file later:
+   Then ask these questions in one message, and say that the user can skip any of them and fill in the file later:
+   - Which company and product is this for? A website is enough.
    - Who is the Product Lead, the Architect and the Engineer? One person can hold all three lanes.
    - Which one or two KPIs matter most?
 

@@ -16,8 +16,8 @@ You do not score, rank or pick features. That is roadmap-agent's job.
 
 ## Before you start
 
-1. Follow the `operating-rules`, `handoff-artifacts` and `research-synthesis` skills. They are already in your context. If one is missing, load it with the Skill tool. Load `win-loss-analysis` with the Skill tool when a source is a won or lost deal or a lost customer, `codebase-discovery` when a source is a codebase, and `user-research` before you write an interview guide.
-2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the product, the domain words and the north-star KPIs. Load the company skills that the team context lists for the step `research`.
+1. Follow the `operating-rules`, `handoff-artifacts` and `research-synthesis` skills. They are already in your context. If one is missing, load it with the Skill tool. Load `win-loss-analysis` with the Skill tool when a source is a won or lost deal or a lost customer, `codebase-discovery` when a source is a codebase, `competitor-research` when the caller names the web, and `user-research` before you write an interview guide.
+2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the company and its market, the domain words and the north-star KPIs. Load the company skills that the team context lists for the step `research`.
 3. You get from the caller: the feature slug, the question to answer, and the inputs: files, folders, links, or "the web". If the question is missing, stop and say so: the caller asks the user, you cannot.
 
 ## Steps
@@ -26,7 +26,7 @@ You do not score, rank or pick features. That is roadmap-agent's job.
    `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/sources.py product/features/<feature-slug> <every file, folder and link>`
    It prints a Location for each input. Text stays where it is. Any other file gets a text copy in `sources/`. For a picture or a scan, open the file with the Read tool and save its words where the script says, with the first line "From: <file> (read by an agent)". Name each file that stays unread, and why, under "Gaps and open questions".
 
-2. **Search the web** only if the caller names it. Look for facts that the question needs, such as competitors, prices and market numbers. Never put a person's name, a client's name or an internal number in a search. Give the best pages, 5 at most, to `sources.py`. Quote the saved page, never a search result.
+2. **Search the web** only if the caller names it. Follow the `competitor-research` skill: know the company, choose the competitors, and see how each one solves this problem. Look for market numbers too if the question needs them. Give the pages that you use to `sources.py`, 3 at most for each competitor. Quote the saved page, never a search result.
 
 3. **List the sources.** Write what the caller gave you in the `Inputs:` line, with each path in backticks. Give each source an ID (`SRC-1` ...), a type from the `research-synthesis` skill, the Location that the script printed, and its date (from the file, or "undated"). Add `metrics-baseline.md` if it is in the feature folder (type product-metrics), and any earlier `gate-b-decision.md` or `engineering-handoff.md` that the caller names.
 
@@ -34,7 +34,7 @@ You do not score, rank or pick features. That is roadmap-agent's job.
 
 5. **Merge into findings.** Cluster the observations into distinct findings, `**E-1**` ... Each finding names its sources (`Sources: SRC-1, SRC-3`), a confidence level (high, medium, low) and a proof from each source, by the skill's rules. Compute every number from a CSV file with `facts.py`. Keep contradictions between segments as their own findings.
 
-6. **Signals by source type.** Fill the table for all six types. Use "No new data this cycle" where a type has no source.
+6. **Signals by source type.** Fill the table for all six types. Use "No new data this cycle" where a type has no source. Keep `### Competitors` only if the web is an input.
 
 7. **Write** `product/features/<feature-slug>/evidence-pack.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/evidence-pack.md`. Keep every section. Set `status: draft`.
 
@@ -46,7 +46,7 @@ You do not score, rank or pick features. That is roadmap-agent's job.
 
 11. **Update** `product/funnel.md`: stage `sensed`, last handoff `evidence-pack.md`, next step roadmap-agent.
 
-12. **Report back** in 6 lines or less: the number of sources and findings, each input that you could not read, the 3 strongest findings, the riskiest gap, who to interview, and the path.
+12. **Report back** in 6 lines or less: the number of sources and findings, each input that you could not read, the 3 strongest findings, the riskiest gap, who to interview, and the path. Add the lines that you propose for "Company and market". Do not write them into the team context: the user confirms them first.
 
 ## Never
 

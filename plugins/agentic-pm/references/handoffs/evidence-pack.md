@@ -41,6 +41,16 @@ Each finding has an ID, its sources, a confidence level, and a proof from each s
 | Analytics | {{...}} |
 | Product metrics | {{...}} |
 
+### Competitors
+
+{{Only if the web is an input. Else delete this part.}}
+
+| Competitor | How it solves this problem | Price | Weak spot | Evidence |
+|------------|----------------------------|-------|-----------|----------|
+| {{name}} | {{what it does today}} | {{price, or "not found"}} | {{what its users complain about, or "not found"}} | {{E-3, E-4}} |
+
+{{What this means for us: match it, beat it or leave it, and why.}}
+
 ## Gaps and open questions
 
 - {{Riskiest first: what we believe but do not know, what goes wrong if it is not true, and how to find out}}

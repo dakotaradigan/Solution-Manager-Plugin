@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2092" width="720" height="2092" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2140" width="720" height="2140" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
 <title>Each step, the command that starts it, the skills it loads, and the file it writes</title>
 <defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7d8590"/></marker></defs>
-<rect width="720" height="2092" rx="16" fill="#0d1117"/>
+<rect width="720" height="2140" rx="16" fill="#0d1117"/>
 <circle cx="31" cy="35" r="11" fill="#1a62d6"/>
 <text x="51" y="43" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Product Lead</text>
 <circle cx="211" cy="35" r="11" fill="#7d4fd9"/>
@@ -11,7 +11,7 @@
 <polygon points="500.3333333333333,26 511.6666666666667,26 523,35.0 511.6666666666667,44 500.3333333333333,44 489,35.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
 <text x="535" y="43" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Person decides</text>
 <path d="M20 64 H700" stroke="#3d444d" stroke-width="2"/>
-<path d="M44 104 L44 1792" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M44 104 L44 1840" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <circle cx="44" cy="104" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
 <text x="44" y="112" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
 <text x="92" y="112" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Research</text>
@@ -19,109 +19,111 @@
 <text x="92" y="146" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Reads your inputs and finds the evidence.</text>
 <rect x="92" y="162" width="226" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
 <text x="205.0" y="188" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">research-synthesis</text>
-<rect x="328" y="162" width="214" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="435.0" y="188" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">win-loss-analysis</text>
-<rect x="92" y="210" width="236" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="210.0" y="236" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">codebase-discovery</text>
-<rect x="338" y="210" width="168" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="422.0" y="236" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">user-research</text>
-<text x="92" y="288" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="288" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Evidence Pack</text>
-<circle cx="44" cy="344" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="352" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="92" y="352" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Roadmap</text>
-<text x="700" y="351" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:roadmap</text>
-<text x="92" y="386" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Proposes KPIs and scores the backlog.</text>
-<rect x="92" y="402" width="243" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
-<text x="213.5" y="428" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">prioritization-scoring</text>
-<rect x="345" y="402" width="169" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="429.5" y="428" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">market-sizing</text>
-<text x="92" y="480" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="480" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Outcome Contract</text>
-<circle cx="44" cy="536" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="544" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
-<text x="92" y="544" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Prototype</text>
-<text x="700" y="543" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:prototype</text>
-<text x="92" y="578" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Tries 2 to 4 options. You confirm the choice.</text>
-<rect x="92" y="594" width="206" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
-<text x="195.0" y="620" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">design-decisions</text>
-<rect x="308" y="594" width="243" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
-<text x="429.5" y="620" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">prioritization-scoring</text>
-<rect x="92" y="642" width="168" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
-<text x="176.0" y="668" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">user-research</text>
-<text x="92" y="720" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="720" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Option Assessment</text>
-<circle cx="44" cy="776" r="24" fill="#7d4fd9" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="784" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-<text x="92" y="784" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Spec &amp; design</text>
-<text x="700" y="783" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:spec</text>
-<text x="92" y="818" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Writes stories, design and quality targets.</text>
-<rect x="92" y="834" width="266" height="38" rx="19" fill="#1c1730" stroke="#7d4fd9" stroke-width="2"/>
-<text x="225.0" y="860" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">requirements-generator</text>
-<rect x="368" y="834" width="159" height="38" rx="19" fill="#1c1730" stroke="#7d4fd9" stroke-width="2"/>
-<text x="447.5" y="860" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">nfr-definition</text>
-<rect x="92" y="882" width="206" height="38" rx="19" fill="#1c1730" stroke="#7d4fd9" stroke-width="2"/>
-<text x="195.0" y="908" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">design-decisions</text>
-<rect x="308" y="882" width="181" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="398.5" y="908" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">canonical-data</text>
-<rect x="499" y="882" width="162" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="580.0" y="908" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">api-contracts</text>
-<rect x="92" y="930" width="202" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="193.0" y="956" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">event-integration</text>
-<rect x="304" y="930" width="176" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="392.0" y="956" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">migration-path</text>
-<rect x="490" y="930" width="194" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="587.0" y="956" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">operating-model</text>
-<rect x="92" y="978" width="236" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="210.0" y="1004" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">codebase-discovery</text>
-<text x="92" y="1056" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="1056" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Product Slice</text>
-<polygon points="35.33333333333333,1092 52.66666666666667,1092 70,1112.0 52.66666666666667,1132 35.33333333333333,1132 18,1112.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
-<text x="92" y="1120" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Gate A</text>
-<text x="700" y="1119" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:gate-a</text>
-<text x="92" y="1154" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">The Product Lead says GO, REWORK or NO-GO.</text>
-<circle cx="44" cy="1220" r="24" fill="#107a72" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="1228" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
-<text x="92" y="1228" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Development</text>
-<text x="700" y="1227" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:develop</text>
-<text x="92" y="1262" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Builds on a local branch, behind a switch.</text>
-<rect x="92" y="1278" width="206" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
-<text x="195.0" y="1304" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">acceptance-tests</text>
-<rect x="308" y="1278" width="236" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
-<text x="426.0" y="1304" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">codebase-discovery</text>
-<text x="92" y="1356" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="1356" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Code and tests</text>
-<circle cx="44" cy="1412" r="24" fill="#107a72" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="1420" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
-<text x="92" y="1420" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">QA</text>
-<text x="700" y="1419" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:qa</text>
-<text x="92" y="1454" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Checks every criterion: READY or HOLD.</text>
-<rect x="92" y="1470" width="206" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
-<text x="195.0" y="1496" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">acceptance-tests</text>
-<rect x="308" y="1470" width="159" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
-<text x="387.5" y="1496" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">nfr-definition</text>
-<text x="92" y="1548" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="1548" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Delivery evidence</text>
-<polygon points="35.33333333333333,1584 52.66666666666667,1584 70,1604.0 52.66666666666667,1624 35.33333333333333,1624 18,1604.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
-<text x="92" y="1612" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Gate B</text>
-<text x="700" y="1611" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:gate-b</text>
-<text x="92" y="1646" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">HAND-OFF, ANOTHER-ROUND, PIVOT or STOP.</text>
-<polygon points="35.33333333333333,1692 52.66666666666667,1692 70,1712.0 52.66666666666667,1732 35.33333333333333,1732 18,1712.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
-<text x="92" y="1720" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Engineers</text>
-<text x="700" y="1719" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:handoff</text>
-<text x="92" y="1754" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Get the branch and the PR text. They push it.</text>
-<circle cx="44" cy="1820" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="1828" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
-<text x="92" y="1828" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Analytics</text>
-<text x="700" y="1827" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:analytics</text>
-<text x="92" y="1862" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Reads the new numbers for the next cycle.</text>
-<text x="92" y="1908" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="1908" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Metrics baseline</text>
-<path d="M20 1944 H700" stroke="#3d444d" stroke-width="2"/>
-<rect x="20" y="1966" width="56" height="30" rx="15" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
-<text x="88" y="1989" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, always loaded</text>
-<rect x="366" y="1966" width="56" height="30" rx="15" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="434" y="1989" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, only when needed</text>
-<text x="20" y="2034" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Every agent also loads operating-rules, handoff-artifacts</text>
-<text x="20" y="2064" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">and the company skills that you chose for its step.</text>
+<rect x="328" y="162" width="233" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="444.5" y="188" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">competitor-research</text>
+<rect x="92" y="210" width="214" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="199.0" y="236" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">win-loss-analysis</text>
+<rect x="316" y="210" width="236" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="434.0" y="236" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">codebase-discovery</text>
+<rect x="92" y="258" width="168" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="176.0" y="284" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">user-research</text>
+<text x="92" y="336" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="336" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Evidence Pack</text>
+<circle cx="44" cy="392" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="400" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="92" y="400" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Roadmap</text>
+<text x="700" y="399" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:roadmap</text>
+<text x="92" y="434" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Proposes KPIs and scores the backlog.</text>
+<rect x="92" y="450" width="243" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
+<text x="213.5" y="476" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">prioritization-scoring</text>
+<rect x="345" y="450" width="169" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="429.5" y="476" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">market-sizing</text>
+<text x="92" y="528" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="528" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Outcome Contract</text>
+<circle cx="44" cy="584" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="592" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="92" y="592" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Prototype</text>
+<text x="700" y="591" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:prototype</text>
+<text x="92" y="626" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Tries 2 to 4 options. You confirm the choice.</text>
+<rect x="92" y="642" width="206" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
+<text x="195.0" y="668" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">design-decisions</text>
+<rect x="308" y="642" width="243" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
+<text x="429.5" y="668" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">prioritization-scoring</text>
+<rect x="92" y="690" width="168" height="38" rx="19" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
+<text x="176.0" y="716" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">user-research</text>
+<text x="92" y="768" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="768" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Option Assessment</text>
+<circle cx="44" cy="824" r="24" fill="#7d4fd9" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="832" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="92" y="832" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Spec &amp; design</text>
+<text x="700" y="831" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:spec</text>
+<text x="92" y="866" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Writes stories, design and quality targets.</text>
+<rect x="92" y="882" width="266" height="38" rx="19" fill="#1c1730" stroke="#7d4fd9" stroke-width="2"/>
+<text x="225.0" y="908" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">requirements-generator</text>
+<rect x="368" y="882" width="159" height="38" rx="19" fill="#1c1730" stroke="#7d4fd9" stroke-width="2"/>
+<text x="447.5" y="908" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">nfr-definition</text>
+<rect x="92" y="930" width="206" height="38" rx="19" fill="#1c1730" stroke="#7d4fd9" stroke-width="2"/>
+<text x="195.0" y="956" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">design-decisions</text>
+<rect x="308" y="930" width="181" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="398.5" y="956" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">canonical-data</text>
+<rect x="499" y="930" width="162" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="580.0" y="956" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">api-contracts</text>
+<rect x="92" y="978" width="202" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="193.0" y="1004" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">event-integration</text>
+<rect x="304" y="978" width="176" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="392.0" y="1004" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">migration-path</text>
+<rect x="490" y="978" width="194" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="587.0" y="1004" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">operating-model</text>
+<rect x="92" y="1026" width="236" height="38" rx="19" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="210.0" y="1052" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">codebase-discovery</text>
+<text x="92" y="1104" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="1104" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Product Slice</text>
+<polygon points="35.33333333333333,1140 52.66666666666667,1140 70,1160.0 52.66666666666667,1180 35.33333333333333,1180 18,1160.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
+<text x="92" y="1168" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Gate A</text>
+<text x="700" y="1167" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:gate-a</text>
+<text x="92" y="1202" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">The Product Lead says GO, REWORK or NO-GO.</text>
+<circle cx="44" cy="1268" r="24" fill="#107a72" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="1276" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="92" y="1276" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Development</text>
+<text x="700" y="1275" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:develop</text>
+<text x="92" y="1310" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Builds on a local branch, behind a switch.</text>
+<rect x="92" y="1326" width="206" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="195.0" y="1352" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">acceptance-tests</text>
+<rect x="308" y="1326" width="236" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="426.0" y="1352" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">codebase-discovery</text>
+<text x="92" y="1404" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="1404" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Code and tests</text>
+<circle cx="44" cy="1460" r="24" fill="#107a72" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="1468" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="92" y="1468" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">QA</text>
+<text x="700" y="1467" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:qa</text>
+<text x="92" y="1502" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Checks every criterion: READY or HOLD.</text>
+<rect x="92" y="1518" width="206" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="195.0" y="1544" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">acceptance-tests</text>
+<rect x="308" y="1518" width="159" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="387.5" y="1544" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">nfr-definition</text>
+<text x="92" y="1596" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="1596" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Delivery evidence</text>
+<polygon points="35.33333333333333,1632 52.66666666666667,1632 70,1652.0 52.66666666666667,1672 35.33333333333333,1672 18,1652.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
+<text x="92" y="1660" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Gate B</text>
+<text x="700" y="1659" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:gate-b</text>
+<text x="92" y="1694" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">HAND-OFF, ANOTHER-ROUND, PIVOT or STOP.</text>
+<polygon points="35.33333333333333,1740 52.66666666666667,1740 70,1760.0 52.66666666666667,1780 35.33333333333333,1780 18,1760.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
+<text x="92" y="1768" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Engineers</text>
+<text x="700" y="1767" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:handoff</text>
+<text x="92" y="1802" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Get the branch and the PR text. They push it.</text>
+<circle cx="44" cy="1868" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="1876" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="92" y="1876" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Analytics</text>
+<text x="700" y="1875" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:analytics</text>
+<text x="92" y="1910" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Reads the new numbers for the next cycle.</text>
+<text x="92" y="1956" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="1956" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Metrics baseline</text>
+<path d="M20 1992 H700" stroke="#3d444d" stroke-width="2"/>
+<rect x="20" y="2014" width="56" height="30" rx="15" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
+<text x="88" y="2037" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, always loaded</text>
+<rect x="366" y="2014" width="56" height="30" rx="15" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="434" y="2037" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, only when needed</text>
+<text x="20" y="2082" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Every agent also loads operating-rules, handoff-artifacts</text>
+<text x="20" y="2112" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">and the company skills that you chose for its step.</text>
 </svg>

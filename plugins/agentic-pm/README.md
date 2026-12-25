@@ -57,14 +57,15 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 
 ## Set up for your team
 
-Run `/agentic-pm:start`. On the first run it creates `product/` in your project and asks for the lane owners and your main KPIs. You can skip both. Add the rest to `product/team-context.md` when you need it: your repositories, test command and feature switches before `/agentic-pm:develop`, and your own scoring bands if the defaults do not fit.
+Run `/agentic-pm:start`. On the first run it creates `product/` in your project and asks for your company and product, the lane owners and your main KPIs. You can skip any of them. Add the rest to `product/team-context.md` when you need it: your repositories, test command and feature switches before `/agentic-pm:develop`, and your own scoring bands if the defaults do not fit.
 
 ## What research can read
 
 Put your files in `research/`, or give links to `/agentic-pm:research`.
 
 - **Files.** Text, CSV, Word, PowerPoint, Excel and PDF. PDF needs [poppler](https://poppler.freedesktop.org) (`brew install poppler`) or `pip install pypdf`. Claude reads a picture or a scan itself.
-- **The web.** You choose it for each research run. It looks for market facts, such as competitors and prices. The search words leave your company, so the agents must not use names or internal numbers in them.
+- **Competitors, from the web.** You choose the web for each research run. The agent first learns your company from its website: what you sell, what you work with, and who you compete with. You confirm that once, and `product/team-context.md` keeps it for every feature. Then it looks at how up to five competitors solve this one problem, with a quote for each fact.
+- **What leaves your company.** Search words hold public names only: your company, its products and its competitors. The agents are told never to search for a client, a person, an internal number or a plan that is not public.
 - **Copies.** The text of a PDF, an Office file or a web page is saved in the feature's `sources/` folder. The checker looks up each quote there. Do not commit that folder if the originals must stay private.
 - **Nothing is skipped in silence.** If a file cannot be read, such as a recording, the result names it and says why.
 

@@ -15,7 +15,7 @@ Tag every source with one type. These match the funnel's "Sources: sense" column
 | Type | Examples |
 |------|----------|
 | goals | Strategy docs, OKRs, initiative briefs |
-| market | Competitor notes, pricing pages, analyst reports, win/loss debriefs |
+| market | Competitor pages, prices, reviews, analyst reports, win/loss debriefs |
 | customers | Interviews, surveys, support tickets, sales call notes, requests |
 | development | Tech-debt lists, incident reviews, platform ideas, codebase discovery |
 | analytics | Funnels, usage exports, drop-off reports |

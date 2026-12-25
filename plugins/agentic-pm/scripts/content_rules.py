@@ -3,7 +3,7 @@
 check_handoffs.py checks the shape of the files and calls check() for their content:
 
 1. A finding is proven. Its quote is in the source, and its numbers are in the proof.
-   Every input is read, or the pack says why not.
+   Every input is read, or the pack says why not. What a competitor does is a finding.
 2. A KPI is a number with a date, and no Confidence is higher than the evidence allows.
 3. An option has something to try, and a user test or a plan for one. A story has
    something to test.
@@ -140,6 +140,21 @@ def check_inputs(pack, feature_dir, add):
                 add("NOT_READ", f"'{path}' is not in the pack. Read it, or name it under 'Gaps and open questions' and say why not.")
 
 
+def check_competitors(pack, wanted, add):
+    """A pack that used the web has a Competitors part. Each row stands on a finding from a market source."""
+    part = re.search(r"^### Competitors\n(.*?)(?=^##|\Z)", pack, re.M | re.S)
+    if not part:
+        if wanted:
+            add("NO_COMPETITORS", "The web is an input, but there is no '### Competitors' part. Say who else solves this problem, or that you found nobody.")
+        return
+    header, rows = ch.parse_table(part.group(1))
+    market = {row.get("ID") for row in table(pack, "Sources") if row.get("Type") == "market"}
+    proven = {eid for eid, body in items(pack, "Findings") if market & ch.ids(r"SRC-\d+", body)}
+    for row in (dict(zip(header, cells)) for cells in rows):
+        if not proven & ch.ids(r"E-\d+", row.get("Evidence", "")):
+            add("COMPETITOR_NOT_PROVEN", f"{row.get('Competitor')}: Evidence is '{row.get('Evidence', '')}'. Name a finding that has a market source.")
+
+
 def check_contract(text, docs, limits, add):
     known = numbers(ch.section(docs.get("evidence-pack", ""), "Findings") + docs.get("metrics-baseline", ""))
     for kpi in table(text, "KPIs"):
@@ -220,8 +235,12 @@ def check(feature_dir, docs, issues):
         return lambda code, message: issues.append(ch.Issue(code, f"{name}.md", message))
 
     limits = check_evidence(docs["evidence-pack"], feature_dir, add_to("evidence-pack")) if "evidence-pack" in docs else {}
-    if "evidence-pack" in docs and "outcome-contract" not in docs:  # later, a new file is for the next cycle
-        check_inputs(docs["evidence-pack"], feature_dir, add_to("evidence-pack"))
+    if "evidence-pack" in docs:
+        pack, add = docs["evidence-pack"], add_to("evidence-pack")
+        fresh = "outcome-contract" not in docs  # later, a new input is for the next cycle
+        if fresh:
+            check_inputs(pack, feature_dir, add)
+        check_competitors(pack, fresh and re.search(r"^Inputs:.*\bthe web\b", pack, re.M), add)
     if "outcome-contract" in docs:
         check_contract(docs["outcome-contract"], docs, limits, add_to("outcome-contract"))
     if "option-assessment" in docs:

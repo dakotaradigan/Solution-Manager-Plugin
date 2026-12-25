@@ -25,7 +25,7 @@ You do not write the spec or any production code. A prototype is throwaway: just
 
 ## Steps
 
-1. **Options.** Define 2 to 4 options (`O-1` ...) for the picked feature. Include the cheapest credible one.
+1. **Options.** Define 2 to 4 options (`O-1` ...) for the picked feature. Include the cheapest credible one. If the Evidence Pack has a Competitors table, say which options match them and which one does better.
 
 2. **Prototype each option** in `product/features/<feature-slug>/prototypes/o-<n>-<short-name>/`. Pick the lightest form that can answer "does this work?":
    - a clickable HTML mock-up (one `index.html`, no build step) for a screen or flow,

@@ -2,20 +2,19 @@
 
 ## 3.0.0-alpha.5 (2026-12-24)
 
-Research reads the files that teams really have, and helps you ask people.
+Research reads the files that teams really have, looks at your competitors, and helps you ask people.
 
 ### Added
 - **More file types.** `scripts/sources.py` reads Word, PowerPoint, Excel, PDF and web pages. It saves a text copy in the feature's `sources/` folder, or a CSV file for each Excel sheet, so that the checker can look up each quote and number. It names each file that it cannot read.
-- **The web.** `/agentic-pm:research` can look for market facts when you choose it. A quote must come from a saved page, not from a search result.
+- **Competitors.** Choose the web in `/agentic-pm:research`. A new skill, `competitor-research`, learns your company and its market first, then compares how up to five competitors solve the problem. `product/team-context.md` keeps your company, the products it works with and its competitors, so you confirm them once. A quote must come from a saved page, not from a search result.
 - **Interviews and user tests.** A new skill, `user-research`. Research puts the riskiest gap first and writes `interview-guide.md` when only people can close it. The prototype step writes `prototypes/test-plan.md`, with a pass mark that is set before the test.
 
 ### Changed
-- The checker refuses an input that nobody read, a web page that nobody saved, and a chosen option with no user test and no plan for one.
+- The checker refuses an input that nobody read, a web page that nobody saved, a competitor with no proven finding, and a chosen option with no user test and no plan for one.
 - `scripts/facts.py` also reads a CSV file with semicolons or tabs, or with a title above the table.
 
-### If you upgrade with an open feature
-- An Evidence Pack needs a line such as ``Inputs: `research/` `` under "Sources", until its Outcome Contract is there.
-- An option that nobody tested needs `prototypes/test-plan.md`. Run `/agentic-pm:prototype <slug>` to add it.
+### Is a feature already in progress?
+Run `/agentic-pm:status` after the update. It says what the new checks miss in that feature, and which command adds it. A new feature needs nothing.
 
 ## 3.0.0-alpha.4 (2026-12-23)
 

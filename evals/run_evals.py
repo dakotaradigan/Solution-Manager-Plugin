@@ -200,6 +200,8 @@ POSITIVE_CASES += [
     ("a saved web page, with a quote that has joined letters",
      new_source("acme.com-help.txt", edit(PACK, "\n## Findings", "| SRC-9 | market | `sources/acme.com-help.txt` (from https://acme.com/help) | 2026-12-24 |\n\n## Findings"),
                 edit(PACK, "## Signals by source type", '- **E-9** Acme says that a first import can fail. Sources: SRC-9. Confidence: low.\n  - Proof: SRC-9 "The \ufb01rst import often fails."\n\n## Signals by source type'))),
+    ("no web, so no competitors", chain(PACK_ONLY, edit(PACK, ", the web", ""), drop_lines(PACK, "### Competitors|.*Acme Planner \\| A|What this means for us"))),
+    ("the web, but nobody else solves this problem", chain(PACK_ONLY, drop_lines(PACK, r"\| (Acme Planner|Competitor) |\|---.*---\|$"), edit(PACK, "What this means for us:", "We found nobody.\n\nWhat this means for us:"))),
     ("a new file in the input folder after the contract", lambda d: (d / "sources" / "next-cycle.md").write_text("Later")),
 ]
 
@@ -280,6 +282,9 @@ NEGATIVE_CASES = [
     ("a pack that does not say which inputs it got", chain(PACK_ONLY, drop_lines(PACK, "Inputs: ")), "NO_INPUTS"),
     ("an input that nobody read", new_source("call.mp4"), "NOT_READ"),
     ("an input folder that does not exist", chain(PACK_ONLY, edit(PACK, "Inputs: `sources/`", "Inputs: `sources/`, `research/`")), "SOURCE_MISSING"),
+    ("the web, but nothing about competitors", chain(PACK_ONLY, edit(PACK, "### Competitors", "### Other")), "NO_COMPETITORS"),
+    ("a competitor that no finding names", edit(PACK, "you cannot open it again | E-4 |", "you cannot open it again | - |"), "COMPETITOR_NOT_PROVEN"),
+    ("a competitor with a finding that is not about the market", edit(PACK, "you cannot open it again | E-4 |", "you cannot open it again | E-2 |"), "COMPETITOR_NOT_PROVEN"),
     ("a web page that nobody saved", edit(PACK, "sources/tech-debt.md", "https://example.com/tech-debt"), "SOURCE_MISSING"),
     ("a finding with no proof", drop_lines(PACK, r"  - Proof: SRC-4"), "NO_PROOF"),
     ("a quote that nobody said", edit(PACK, "The import just stopped", "The import is terrible"), "PROOF_WRONG"),

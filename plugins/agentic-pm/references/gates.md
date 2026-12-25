@@ -16,7 +16,7 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 
 - **When:** after QA gives `Verdict: READY`, before engineers see the build.
 - **Who decides:** the Product Lead.
-- **Input:** `delivery-evidence.md`, `test-set/rounds.md` if there is one, `outcome-contract.md`, and the build itself. The KPIs are not measured yet, because nothing is live.
+- **Input:** `delivery-evidence.md`, `production-checks.md`, `test-set/rounds.md` if there is one, `outcome-contract.md`, and the build itself. The KPIs are not measured yet, because nothing is live.
 - **Output:** `gate-b-decision.md` with `Decision: HAND-OFF`, `ANOTHER-ROUND`, `PIVOT` or `STOP`. Only the command writes this file, after a person answers.
 - **Effect:**
   - HAND-OFF: `/agentic-pm:handoff` packs the branch for engineers.

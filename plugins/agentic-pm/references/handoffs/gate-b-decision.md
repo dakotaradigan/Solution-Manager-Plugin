@@ -18,8 +18,8 @@ Decision: {{PENDING | HAND-OFF | ANOTHER-ROUND | PIVOT | STOP}}
 ## What engineers would get
 
 - Build: {{branch, commit and feature switch from the delivery evidence}}
-- Results: {{acceptance results and test counts}}
-- Open items: {{known issues and anything nobody could check, or "None."}}
+- Results: {{acceptance results, test counts, and the score of the production checks}}
+- Open items: {{known issues and open production checks with their owner, or "None."}}
 
 ## Rationale
 

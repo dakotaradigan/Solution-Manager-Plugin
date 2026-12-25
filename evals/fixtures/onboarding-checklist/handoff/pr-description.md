@@ -22,9 +22,20 @@ New trial users see a 4-step checklist in a side panel and can invite a teammate
 
 - The invite step needs the Accounts invite API. See `web/checklist/invite.ts`.
 
-## Go live and undo
+## Production checks
 
-- Go live: turn `onboarding_checklist` on for 50% of new trials. After 6 weeks, turn it on for all if invites are above 38%.
-- Undo: turn the switch off when day-1 tickets go above 4 per 100 trials. The table `onboarding_progress` can stay.
+15 of 15 checks pass (100%). None open.
+
+## Go-live guide
+
+1. **Before:** nothing is open.
+2. **Turn it on:** turn `onboarding_checklist` on for 50% of new trials. After 6 weeks, turn it on for all if invites are above 38%.
+3. **Watch:** invites by day 3 (`onboarding.step_completed`), trial-to-paid conversion, and day-1 tickets. Above 4 tickets per 100 trials, stop.
+4. **Undo:** turn the switch off. The table `onboarding_progress` can stay.
+
+| What people see | Likely cause | What to do first |
+|-----------------|--------------|------------------|
+| The invite step shows "We could not send the invite" | The Accounts API is down or refuses the address | Look for the reason in the log. The user can invite from the team page |
+| Support gets more day-1 tickets | A step is not clear, or the panel covers something | Turn the switch off, and read the tickets |
 
 _Built with Agentic-PM. Agents wrote this code. Product Lead (sample) approved the handoff._

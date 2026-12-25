@@ -54,6 +54,18 @@ class S2ReadFileTest(unittest.TestCase):
 
 
 @mock.patch.dict("os.environ", SMART_INTAKE="on")
+class BadInputTest(unittest.TestCase):
+    def test_sec_broken_file_does_not_stop_the_upload(self):
+        never_ends = SCHWAB + '"AAPL,Apple,1,2\n' + "MSFT,Microsoft,1,2.00\n" * 10000
+        self.assertEqual(upload(never_ends).status, "manual parse")
+
+    def test_sec_strange_values_are_listed_for_review(self):
+        for cells in ("=cmd|' /C calc'!A0,x,1,2", "<script>alert(1)</script>,x,1,2", "AAPL,Apple,inf,nan", "AAPL"):
+            with self.subTest(cells=cells):
+                self.assertEqual(len(upload(SCHWAB + cells + "\n").for_review), 1)
+
+
+@mock.patch.dict("os.environ", SMART_INTAKE="on")
 class NfrTest(unittest.TestCase):
     def test_nfr_5000_positions_read_in_30_seconds(self):
         start = time.monotonic()

@@ -32,6 +32,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import content_rules  # it imports this module too, so use it only inside functions
+import production_checks  # the same
 import test_set  # the same
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "references" / "handoffs"
@@ -622,6 +623,11 @@ def check_pr_text(feature_dir, docs, issues):
     for name in company_skills(docs.get("delivery-evidence", "")):
         if name not in text:
             issues.append(Issue("SKILL_NOT_IN_PR", PR_TEXT, f"The agents followed '{name}', but the PR description does not say so."))
+    checks = feature_dir / production_checks.FILE
+    if checks.is_file():
+        score, missing = field(read(checks), "Build", "Score"), [row["ID"] for row in production_checks.open_checks(read(checks)) if row["ID"] not in text]
+        if score not in text or missing:
+            issues.append(Issue("CHECKS_NOT_IN_PR", PR_TEXT, f"Say '{score}'" + (f" and name what is open: {', '.join(missing)}." if missing else ".")))
 
 
 def check_feature(feature_dir):
@@ -645,6 +651,7 @@ def check_feature(feature_dir):
     check_company_skills(feature_dir, docs, issues)
     content_rules.check(feature_dir, docs, issues)
     test_set.check(feature_dir, docs, issues)
+    production_checks.check(feature_dir, docs, issues)
     if "engineering-handoff" in docs:
         check_pr_text(feature_dir, docs, issues)
     return issues

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2140" width="720" height="2140" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2236" width="720" height="2236" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
 <title>Each step, the command that starts it, the skills it loads, and the file it writes</title>
 <defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7d8590"/></marker></defs>
-<rect width="720" height="2140" rx="16" fill="#0d1117"/>
+<rect width="720" height="2236" rx="16" fill="#0d1117"/>
 <circle cx="31" cy="35" r="11" fill="#1a62d6"/>
 <text x="51" y="43" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Product Lead</text>
 <circle cx="211" cy="35" r="11" fill="#7d4fd9"/>
@@ -11,7 +11,7 @@
 <polygon points="500.3333333333333,26 511.6666666666667,26 523,35.0 511.6666666666667,44 500.3333333333333,44 489,35.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
 <text x="535" y="43" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Person decides</text>
 <path d="M20 64 H700" stroke="#3d444d" stroke-width="2"/>
-<path d="M44 104 L44 1840" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M44 104 L44 1936" fill="none" stroke="#7d8590" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <circle cx="44" cy="104" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
 <text x="44" y="112" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
 <text x="92" y="112" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Research</text>
@@ -93,41 +93,45 @@
 <text x="426.0" y="1352" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">codebase-discovery</text>
 <rect x="554" y="1326" width="105" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
 <text x="606.5" y="1352" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">test-set</text>
-<text x="92" y="1404" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="1404" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Code, tests and scores</text>
-<circle cx="44" cy="1460" r="24" fill="#107a72" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="1468" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
-<text x="92" y="1468" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">QA</text>
-<text x="700" y="1467" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:qa</text>
-<text x="92" y="1502" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Checks every criterion: READY or HOLD.</text>
-<rect x="92" y="1518" width="206" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
-<text x="195.0" y="1544" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">acceptance-tests</text>
-<rect x="308" y="1518" width="159" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
-<text x="387.5" y="1544" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">nfr-definition</text>
-<rect x="477" y="1518" width="105" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
-<text x="529.5" y="1544" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">test-set</text>
-<text x="92" y="1596" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="1596" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Delivery evidence</text>
-<polygon points="35.33333333333333,1632 52.66666666666667,1632 70,1652.0 52.66666666666667,1672 35.33333333333333,1672 18,1652.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
-<text x="92" y="1660" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Gate B</text>
-<text x="700" y="1659" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:gate-b</text>
-<text x="92" y="1694" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">HAND-OFF, ANOTHER-ROUND, PIVOT or STOP.</text>
-<polygon points="35.33333333333333,1740 52.66666666666667,1740 70,1760.0 52.66666666666667,1780 35.33333333333333,1780 18,1760.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
-<text x="92" y="1768" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Engineers</text>
-<text x="700" y="1767" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:handoff</text>
-<text x="92" y="1802" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Get the branch and the PR text. They push it.</text>
-<circle cx="44" cy="1868" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
-<text x="44" y="1876" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
-<text x="92" y="1876" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Analytics</text>
-<text x="700" y="1875" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:analytics</text>
-<text x="92" y="1910" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Says if the KPIs moved after the go-live.</text>
-<text x="92" y="1956" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
-<text x="172" y="1956" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Metrics baseline</text>
-<path d="M20 1992 H700" stroke="#3d444d" stroke-width="2"/>
-<rect x="20" y="2014" width="56" height="30" rx="15" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
-<text x="88" y="2037" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, always loaded</text>
-<rect x="366" y="2014" width="56" height="30" rx="15" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="434" y="2037" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, only when needed</text>
-<text x="20" y="2082" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Every agent also loads operating-rules, handoff-artifacts</text>
-<text x="20" y="2112" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">and the company skills that you chose for its step.</text>
+<rect x="92" y="1374" width="218" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="201.0" y="1400" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">production-checks</text>
+<text x="92" y="1452" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="1452" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Code, tests and scores</text>
+<circle cx="44" cy="1508" r="24" fill="#107a72" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="1516" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="92" y="1516" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">QA</text>
+<text x="700" y="1515" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:qa</text>
+<text x="92" y="1550" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Checks it for production: READY or HOLD.</text>
+<rect x="92" y="1566" width="206" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="195.0" y="1592" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">acceptance-tests</text>
+<rect x="308" y="1566" width="159" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="387.5" y="1592" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">nfr-definition</text>
+<rect x="477" y="1566" width="105" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="529.5" y="1592" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">test-set</text>
+<rect x="92" y="1614" width="218" height="38" rx="19" fill="#0d2222" stroke="#107a72" stroke-width="2"/>
+<text x="201.0" y="1640" font-size="21" font-weight="400" fill="#f0f6fc" text-anchor="middle">production-checks</text>
+<text x="92" y="1692" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="1692" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Delivery evidence and score</text>
+<polygon points="35.33333333333333,1728 52.66666666666667,1728 70,1748.0 52.66666666666667,1768 35.33333333333333,1768 18,1748.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
+<text x="92" y="1756" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Gate B</text>
+<text x="700" y="1755" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:gate-b</text>
+<text x="92" y="1790" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">HAND-OFF, ANOTHER-ROUND, PIVOT or STOP.</text>
+<polygon points="35.33333333333333,1836 52.66666666666667,1836 70,1856.0 52.66666666666667,1876 35.33333333333333,1876 18,1856.0" fill="#f0b849" stroke="#f0b849" stroke-width="6" stroke-linejoin="round"/>
+<text x="92" y="1864" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Engineers</text>
+<text x="700" y="1863" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:handoff</text>
+<text x="92" y="1898" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Get the branch and the PR text. They push it.</text>
+<circle cx="44" cy="1964" r="24" fill="#1a62d6" stroke="#0d1117" stroke-width="6"/>
+<text x="44" y="1972" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="92" y="1972" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Analytics</text>
+<text x="700" y="1971" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:analytics</text>
+<text x="92" y="2006" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Says if the KPIs moved after the go-live.</text>
+<text x="92" y="2052" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
+<text x="172" y="2052" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Metrics baseline</text>
+<path d="M20 2088 H700" stroke="#3d444d" stroke-width="2"/>
+<rect x="20" y="2110" width="56" height="30" rx="15" fill="#111d30" stroke="#1a62d6" stroke-width="2"/>
+<text x="88" y="2133" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, always loaded</text>
+<rect x="366" y="2110" width="56" height="30" rx="15" fill="none" stroke="#7d8590" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="434" y="2133" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Skill, only when needed</text>
+<text x="20" y="2178" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Every agent also loads operating-rules, handoff-artifacts</text>
+<text x="20" y="2208" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">and the company skills that you chose for its step.</text>
 </svg>

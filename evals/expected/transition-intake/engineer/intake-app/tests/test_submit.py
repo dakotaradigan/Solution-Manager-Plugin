@@ -53,8 +53,8 @@ class S3ReceiptTest(unittest.TestCase):
 
     def test_nfr_no_tax_id_in_emails_and_events(self):
         submit_request("Lee household", "rm@example.com", household_accounts())
-        for tax_id in TAX_IDS:
-            self.assertNotIn(tax_id, str(notify.OUTBOX) + str(EVENTS))
+        for personal in (*TAX_IDS, "Lee household"):
+            self.assertNotIn(personal, str(notify.OUTBOX) + str(EVENTS))
 
 
 if __name__ == "__main__":

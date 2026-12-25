@@ -2,6 +2,7 @@
 
 import csv
 import io
+import math
 import re
 from dataclasses import dataclass, field
 from typing import Optional
@@ -42,11 +43,12 @@ class HoldingsFile:
 
 
 def _number(text):
-    """The number in a cell, or None for an empty cell or text such as N/A."""
+    """The number in a cell, or None for an empty cell or text such as N/A or inf."""
     try:
-        return float((text or "").replace("$", "").replace(",", ""))
+        number = float((text or "").replace("$", "").replace(",", ""))
     except ValueError:
         return None
+    return number if math.isfinite(number) else None
 
 
 def _read(text):
@@ -57,7 +59,10 @@ def _read(text):
             if {"Symbol", "Quantity", basis} <= {name.strip() for name in header.split(separator)}:
                 rows = csv.DictReader(io.StringIO("".join(lines[start:])), delimiter=separator, skipinitialspace=True)
                 rows.fieldnames = [name.strip() for name in rows.fieldnames]
-                return custodian, list(rows)
+                try:
+                    return custodian, list(rows)
+                except csv.Error:  # a broken file, such as a quote that never ends: a person reads it
+                    return None, []
     return None, []
 
 

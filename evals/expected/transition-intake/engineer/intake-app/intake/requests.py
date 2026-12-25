@@ -78,7 +78,7 @@ def submit_request(household, submitted_by, accounts):
     notify.send_email(
         submitted_by,
         f"Transition request {req.id} received",
-        f"We received the transition request for {household}. Your request ID is {req.id}.",
+        f"We received your transition request. Its ID is {req.id}.",
     )
     return req
 

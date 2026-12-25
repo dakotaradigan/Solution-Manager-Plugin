@@ -16,7 +16,7 @@ Decision: HAND-OFF
 ## What engineers would get
 
 - Build: branch `agentic-pm/onboarding-checklist` at commit 7c1e9d4a2b, behind the switch `onboarding_checklist` (off by default)
-- Results: 3 of 3 acceptance criteria pass, 42 tests passed, 0 failed
+- Results: 3 of 3 acceptance criteria pass, 42 tests passed, 0 failed, 15 of 15 production checks pass
 - Open items: None.
 
 ## Rationale

@@ -41,7 +41,7 @@ One row for every acceptance criterion in the Product Slice.
 Verdict: {{PENDING | READY | HOLD}}
 
 - PENDING: built, not yet verified by qa-agent.
-- READY: every result is pass and no test failed. The Product Lead decides at Gate B.
+- READY: every result is pass, no test failed, and no production check is open for an agent. The Product Lead decides at Gate B.
 - HOLD: at least one result failed, or a known issue blocks the handoff.
 
 ## Handoff

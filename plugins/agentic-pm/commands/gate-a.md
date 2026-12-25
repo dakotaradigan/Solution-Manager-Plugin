@@ -25,6 +25,7 @@ The Product Lead's go / no-go on the finished Product Slice. You prepare the dec
    - the chosen option, its score, and where it takes the KPI (reach x change) beside the target. On the short path instead: that nobody did research or compared options, why, and who decided that,
    - the cost: what it takes to build and run, how long, and who confirmed it. If nobody did, say that first,
    - the stories (ID, title, KPI) and the NFRs,
+   - the test set: what good means, the target, what may never happen, and who judges it. Or why it needs none,
    - the rollout: who gets it first, what stops it, and when the numbers can answer; and the personal data in the slice,
    - the main risks and open questions,
    - the claims that do not hold, each KPI with no baseline, each number that is a guess or the Product Lead's own, and each option that nobody tested with users,

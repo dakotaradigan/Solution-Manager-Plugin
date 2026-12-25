@@ -1,0 +1,35 @@
+id,about,from,input,check,expected,must pass
+C-01,plain file,E-4,"Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,120,18250.00
+VTI,Vanguard Total Market,300,61200.00",contains,"schwab, 2 positions
+AAPL: quantity 120, cost basis 18250
+VTI: quantity 300, cost basis 61200",
+C-06,numbers,made up,"Symbol|Description|Quantity|Cost Basis Total
+VTI|Vanguard Total Market|12.345|2,962.80",contains,"VTI: quantity 12.345, cost basis 2962.8",
+C-09,numbers,made up,"Symbol,Description,Quantity,Cost Basis
+BND,Vanguard Total Bond,1,0.00",contains,"BND: quantity 1, cost basis 0",
+C-12,missing cost basis,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,30,--",contains,"AAPL: quantity 30, cost basis empty, for review",
+C-15,missing cost basis,made up,"Symbol,Description,Quantity,Cost Basis
+VTI,Vanguard Total Market,7",contains,"VTI: quantity 7, cost basis empty, for review",
+C-16,unknown symbol,E-3,"Symbol,Description,Quantity,Cost Basis
+ZZXX,Private placement,10,5000.00",contains,"ZZXX: quantity 10, cost basis 5000, for review",yes
+C-19,unknown symbol,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+,Private note,1,10000.00",contains,"(no symbol): quantity 1, cost basis 10000, for review",yes
+C-24,lines above the header,Transition analyst (sample),"""Positions for account Individual ...123 as of 09:30 AM ET, 2025/11/03""
+
+Symbol,Description,Quantity,Cost Basis
+ZZXX,Private placement,10,5000.00",contains,"ZZXX: quantity 10, cost basis 5000, for review",yes
+C-27,lines above the header,made up,"""Positions for account Individual ...123 as of 09:30 AM ET, 2025/11/03""
+
+Symbol,Description,Quantity,Cost Basis
+MSFT,Microsoft,2,",contains,"MSFT: quantity 2, cost basis empty, for review",
+C-28,total lines,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,120,18250.00
+Account Total,--,--,18250.00",contains,"schwab, 1 position
+AAPL: quantity 120, cost basis 18250",
+C-31,total lines,made up,"Symbol,Description,Quantity,Cost Basis
+VTI,Vanguard Total Market,3,700.00
+Totals,,3,700.00",contains,"schwab, 1 position",
+C-36,other formats,E-4,%PDF-1.7 statement,is,manual parse,yes
+C-39,other formats,made up,PK workbook.xlsx,is,manual parse,

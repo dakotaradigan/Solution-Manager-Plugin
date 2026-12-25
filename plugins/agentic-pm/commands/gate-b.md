@@ -23,12 +23,13 @@ The Product Lead decides if engineers get the build. You present it and write do
 5. **Present the build.** Show, in this order:
    - what users can do now, one line per story,
    - the results: acceptance criteria, test counts, and how to try it (the switch and the command),
+   - the test set: the score of the first and the last round beside the target, which cases still fail, what we tried and undid, and how many outputs a person read,
    - the open items: known issues, and anything that nobody could check,
    - the KPIs it should move. They are not measured yet, because nothing is live.
 
    Then ask: "Gate B: HAND-OFF, ANOTHER-ROUND, PIVOT or STOP? Please also give your name."
    - HAND-OFF: engineers get the branch.
-   - ANOTHER-ROUND: improve this build first. Ask what must change.
+   - ANOTHER-ROUND: improve this build first. Ask what must change. With a test set, each point becomes a case.
    - PIVOT: keep the outcome, change the approach. Ask what to try next.
    - STOP: close the feature.
 

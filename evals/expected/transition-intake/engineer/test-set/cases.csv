@@ -1,0 +1,80 @@
+id,about,from,input,check,expected,must pass
+C-02,plain file,E-4,"Symbol|Description|Quantity|Cost Basis Total
+MSFT|Microsoft|80|21400.00
+BND|Vanguard Total Bond|500|36100.00",contains,"fidelity, 2 positions
+MSFT: quantity 80, cost basis 21400
+BND: quantity 500, cost basis 36100",
+C-03,plain file,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,10,1500.00
+AAPL,Apple,5,900.00",contains,"schwab, 2 positions
+AAPL: quantity 10, cost basis 1500
+AAPL: quantity 5, cost basis 900",
+C-04,numbers,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+MSFT,Microsoft,""1,200"",""321,000.50""",contains,"MSFT: quantity 1200, cost basis 321000.5",
+C-05,numbers,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,15,""$2,250.00""",contains,"AAPL: quantity 15, cost basis 2250",
+C-07,numbers,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+JNJ,Johnson & Johnson,(40),6100.00",contains,"JNJ: quantity -40, cost basis 6100",
+C-08,numbers,made up,"Symbol|Description|Quantity|Cost Basis Total
+BND|Vanguard Total Bond|-25|1800.00",contains,"BND: quantity -25, cost basis 1800",
+C-10,missing cost basis,E-5,"Symbol|Description|Quantity|Cost Basis Total
+BND|Vanguard Total Bond|500|",contains,"BND: quantity 500, cost basis empty, for review",yes
+C-11,missing cost basis,E-5,"Symbol|Description|Quantity|Cost Basis Total
+JNJ|Johnson & Johnson|60|N/A",contains,"JNJ: quantity 60, cost basis empty, for review",yes
+C-13,missing cost basis,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,30,Incomplete
+VTI,Vanguard Total Market,4,980.00",contains,"AAPL: quantity 30, cost basis empty, for review
+VTI: quantity 4, cost basis 980",
+C-14,missing cost basis,made up,"Symbol|Description|Quantity|Cost Basis Total
+MSFT|Microsoft|8|unknown",contains,"MSFT: quantity 8, cost basis empty, for review",
+C-17,unknown symbol,E-3,"Symbol|Description|Quantity|Cost Basis Total
+316345206|Fidelity fund|75|2210.00
+MSFT|Microsoft|1|300.00",contains,"fidelity, 2 positions
+316345206: quantity 75, cost basis 2210, for review",yes
+C-18,unknown symbol,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+BRK.B,Berkshire Hathaway,12,3600.00",contains,"BRK.B: quantity 12, cost basis 3600, for review",yes
+C-20,unknown symbol,made up,"Symbol,Description,Quantity,Cost Basis
+aapl,Apple,3,450.00",is,"schwab, 1 position
+aapl: quantity 3, cost basis 450",
+C-21,unknown symbol,made up,"Symbol|Description|Quantity|Cost Basis Total
+ JNJ |Johnson & Johnson|2|310.00",contains,"JNJ: quantity 2, cost basis 310",
+C-22,lines above the header,Transition analyst (sample),"""Positions for account Individual ...123 as of 09:30 AM ET, 2025/11/03""
+
+Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,120,18250.00",contains,"schwab, 1 position
+AAPL: quantity 120, cost basis 18250",
+C-23,lines above the header,Transition analyst (sample),"Brokerage
+
+Symbol|Description|Quantity|Cost Basis Total
+MSFT|Microsoft|80|21400.00",contains,"fidelity, 1 position
+MSFT: quantity 80, cost basis 21400",
+C-25,lines above the header,made up,"Symbol,Description,Quantity,Cost Basis
+VTI,Vanguard Total Market,3,700.00",contains,"schwab, 1 position
+VTI: quantity 3, cost basis 700",
+C-26,lines above the header,made up,"Account: IRA
+Date: 2025-11-03
+Page 1 of 1
+Symbol|Description|Quantity|Cost Basis Total
+BND|Vanguard Total Bond|5|360.00",contains,"fidelity, 1 position
+BND: quantity 5, cost basis 360",
+C-29,total lines,Transition analyst (sample),"Symbol|Description|Quantity|Cost Basis Total
+MSFT|Microsoft|80|21400.00
+Grand total|||21400.00",contains,"fidelity, 1 position
+MSFT: quantity 80, cost basis 21400",
+C-30,total lines,Transition analyst (sample),"Symbol,Description,Quantity,Cost Basis
+AAPL,Apple,1,150.00
+
+Total,,,150.00",contains,"schwab, 1 position",
+C-32,total lines,made up,"Symbol|Description|Quantity|Cost Basis Total
+BND|Vanguard Total Bond|5|360.00
+TOTAL|||360.00",contains,"fidelity, 1 position",
+C-33,total lines,made up,"Symbol,Description,Quantity,Cost Basis
+TOTL,Total Bond ETF,6,240.00",contains,"TOTL: quantity 6, cost basis 240, for review",yes
+C-34,other column names,Transition analyst (sample),"Symbol,Description,Qty,Cost Basis
+AAPL,Apple,9,1300.00",contains,"AAPL: quantity 9, cost basis 1300",
+C-35,other column names,made up,"Quantity,Symbol,Cost Basis,Description
+5,BND,360.00,Vanguard Total Bond",contains,"BND: quantity 5, cost basis 360",
+C-37,other formats,E-4,<positions><position symbol='AAPL'/></positions>,is,manual parse,yes
+C-38,other formats,Transition analyst (sample),,is,manual parse,
+C-40,other formats,made up,"Symbol,Description,Quantity,Cost Basis",contains,"schwab, 0 positions",
+C-41,other formats,Transition analyst (sample),"Hi Raj, client holds 100 AAPL and 50 MSFT. Can you start?",is,manual parse,

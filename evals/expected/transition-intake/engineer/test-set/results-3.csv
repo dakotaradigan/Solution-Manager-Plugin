@@ -1,0 +1,56 @@
+case,result,by,failure,note,agent,output
+C-02,pass,check,,,,"fidelity, 2 positions
+MSFT: quantity 80, cost basis 21400
+BND: quantity 500, cost basis 36100"
+C-03,pass,check,,,,"schwab, 2 positions
+AAPL: quantity 10, cost basis 1500
+AAPL: quantity 5, cost basis 900"
+C-04,pass,check,,,,"schwab, 1 position
+MSFT: quantity 1200, cost basis 321000.5"
+C-05,pass,check,,,,"schwab, 1 position
+AAPL: quantity 15, cost basis 2250"
+C-07,fail,check,numbers,"'JNJ: quantity -40, cost basis 6100' is not in the output",,"schwab, 1 position
+JNJ: quantity empty, cost basis 6100, for review"
+C-08,pass,check,,,,"fidelity, 1 position
+BND: quantity -25, cost basis 1800"
+C-10,pass,check,,,,"fidelity, 1 position
+BND: quantity 500, cost basis empty, for review"
+C-11,pass,check,,,,"fidelity, 1 position
+JNJ: quantity 60, cost basis empty, for review"
+C-13,pass,check,,,,"schwab, 2 positions
+AAPL: quantity 30, cost basis empty, for review
+VTI: quantity 4, cost basis 980"
+C-14,pass,check,,,,"fidelity, 1 position
+MSFT: quantity 8, cost basis empty, for review"
+C-17,pass,check,,,,"fidelity, 2 positions
+316345206: quantity 75, cost basis 2210, for review
+MSFT: quantity 1, cost basis 300"
+C-18,pass,check,,,,"schwab, 1 position
+BRK.B: quantity 12, cost basis 3600, for review"
+C-20,pass,check,,,,"schwab, 1 position
+aapl: quantity 3, cost basis 450"
+C-21,pass,check,,,,"fidelity, 1 position
+JNJ: quantity 2, cost basis 310"
+C-22,pass,check,,,,"schwab, 1 position
+AAPL: quantity 120, cost basis 18250"
+C-23,pass,check,,,,"fidelity, 1 position
+MSFT: quantity 80, cost basis 21400"
+C-25,pass,check,,,,"schwab, 1 position
+VTI: quantity 3, cost basis 700"
+C-26,pass,check,,,,"fidelity, 1 position
+BND: quantity 5, cost basis 360"
+C-29,pass,check,,,,"fidelity, 1 position
+MSFT: quantity 80, cost basis 21400"
+C-30,pass,check,,,,"schwab, 1 position
+AAPL: quantity 1, cost basis 150"
+C-32,pass,check,,,,"fidelity, 1 position
+BND: quantity 5, cost basis 360"
+C-33,pass,check,,,,"schwab, 1 position
+TOTL: quantity 6, cost basis 240, for review"
+C-34,fail,check,other column names,"'AAPL: quantity 9, cost basis 1300' is not in the output",,manual parse
+C-35,pass,check,,,,"schwab, 1 position
+BND: quantity 5, cost basis 360"
+C-37,pass,check,,,,manual parse
+C-38,pass,check,,,,manual parse
+C-40,pass,check,,,,"schwab, 0 positions"
+C-41,pass,check,,,,manual parse

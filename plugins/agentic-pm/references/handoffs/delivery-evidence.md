@@ -17,6 +17,7 @@ development-agent writes this file with `Verdict: PENDING` and every result `pen
 - Branch: {{local branch, or "n/a: <reason>" when there is no repository}}
 - Commit: {{the commit these results belong to, or "n/a: <reason>"}}
 - Feature switch: {{name and default, for example "SMART_INTAKE, off by default", or "n/a: <reason>"}}
+- Run a case: {{the command that runs one test case, with the input as the next argument, or "n/a: no test set"}}
 
 ## Acceptance results
 
@@ -29,6 +30,7 @@ One row for every acceptance criterion in the Product Slice.
 ## Test results
 
 - {{Suite}}: {{passed}} passed, {{failed}} failed
+- Test set: {{n of n known cases, n of n held-back cases, after n rounds, or "n/a: no test set"}}
 
 ## Known issues
 

@@ -16,7 +16,7 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 
 - **When:** after QA gives `Verdict: READY`, before engineers see the build.
 - **Who decides:** the Product Lead.
-- **Input:** `delivery-evidence.md`, `outcome-contract.md`, and the build itself. The KPIs are not measured yet, because nothing is live.
+- **Input:** `delivery-evidence.md`, `test-set/rounds.md` if there is one, `outcome-contract.md`, and the build itself. The KPIs are not measured yet, because nothing is live.
 - **Output:** `gate-b-decision.md` with `Decision: HAND-OFF`, `ANOTHER-ROUND`, `PIVOT` or `STOP`. Only the command writes this file, after a person answers.
 - **Effect:**
   - HAND-OFF: `/agentic-pm:handoff` packs the branch for engineers.
@@ -32,6 +32,8 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 ## Rounds
 
 HOLD, ANOTHER-ROUND and CHANGES all lead to a new round on the same branch. development-agent does the work and then archives the files of the last round as `<file>-<n>` (`scripts/new_round.py`). Nothing is deleted.
+
+With a test set, development also improves the build in small rounds before QA: one change, all cases again, keep or undo. `test-set/rounds.md` is the log. These rounds need no gate.
 
 ## After a go-live
 

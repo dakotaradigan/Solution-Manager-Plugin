@@ -30,7 +30,7 @@ Gives engineers all they need to review, push and go live. Agentic-PM stops here
 
 5. **Show the result.** Give the branch, the commits, the test counts, the open items and the two file paths. Then say who does what next:
    - An engineer on this computer pushes the branch with the command in the file.
-   - An engineer on another computer needs the `handoff/` folder. It holds the branch in one file, and the PR text.
+   - An engineer on another computer needs the `handoff/` folder. It holds the branch in one file, the PR text, and the test set.
    - After they answer, and again when users have it, run `/agentic-pm:handoff <slug>`.
 
    Do not push, also not when the user asks: give them the command to run. Then stop.

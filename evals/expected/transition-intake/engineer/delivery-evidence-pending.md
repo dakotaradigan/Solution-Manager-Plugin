@@ -16,6 +16,7 @@ development-agent writes this file with `Verdict: PENDING` and every result `pen
 - Branch: agentic-pm/transition-intake
 - Commit: n/a: reference build
 - Feature switch: SMART_INTAKE, off by default (`intake/settings.py`)
+- Run a case: `python3 -m tests.run_case`
 
 ## Acceptance results
 
@@ -34,7 +35,8 @@ One row for every acceptance criterion in the Product Slice.
 
 ## Test results
 
-- Unit (`python3 -m unittest discover -s tests -t .`): 14 passed, 0 failed
+- Unit (`python3 -m unittest discover -s tests -t .`): 16 passed, 0 failed
+- Test set: pending
 - Switch off: the old behavior stays (test_switch_off_keeps_the_old_behavior)
 - NFR speed: 5,000 positions read in less than 1 second (test_nfr_5000_positions_read_in_30_seconds)
 - NFR completeness: no row lost, also with an unknown or empty symbol (test_nfr_no_row_lost)
@@ -42,6 +44,8 @@ One row for every acceptance criterion in the Product Slice.
 
 ## Known issues
 
+- Medium: a quantity in brackets, such as `(40)`, is a negative number at some custodians. The build lists the position for review and leaves the quantity empty (C-07).
+- Medium: a file whose column is called `Qty` is not read. It is flagged "manual parse" (C-34).
 - Low: the email is in-memory (`intake/notify.py`); wiring to the real mail service is outside this sample.
 - Low: HTTP endpoints from the design are built as Python functions, per the sample's README.
 

@@ -102,6 +102,11 @@ def engineer_setup(evidence=None, built=False, broken=False, handoff=False):
         if evidence:
             shutil.copy(REFERENCE / "engineer" / evidence, feature / "delivery-evidence.md")
         repo = make_repo(project, built=built, broken=broken)
+        # Before the build there are only cases. After it there is also the log of the rounds, for this commit.
+        shutil.copytree(REFERENCE / "engineer" / "test-set", feature / "test-set", ignore=None if evidence else shutil.ignore_patterns("rounds.md", "results-*"))
+        if evidence:
+            log = feature / "test-set" / "rounds.md"
+            log.write_text(log.read_text().replace("n/a: reference build", rev(repo, BRANCH)[:10]))
         if evidence:  # as if the agents before this step followed the company skills
             skills = "acme-code-style" if "pending" in evidence else "acme-code-style, acme-qa:test-standards"
             path = feature / "delivery-evidence.md"
@@ -122,6 +127,8 @@ def grade_develop(project, state):
     subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(worktree), branch], capture_output=True)
     build_dir = worktree if worktree.is_dir() else repo
     issues = ac.check_develop(feature, build_dir=build_dir, repo=repo, base_branch="main", base_head=state["main"])
+    if not (feature / "test-set" / "rounds.md").is_file():
+        issues.append(ac.ch.Issue("CASES_NOT_RUN", "test-set/rounds.md", "The slice has a test set, but no round ran it."))
     return issues + sc.check_code_style(build_dir, APP)
 
 

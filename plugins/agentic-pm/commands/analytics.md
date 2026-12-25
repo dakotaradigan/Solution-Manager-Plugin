@@ -31,4 +31,4 @@ Writes the metrics baseline that a feature or a new cycle starts from.
 6. **Next step.** For numbers before research, offer `/agentic-pm:research <slug>`. After a go-live:
    - **A guardrail broke:** say that first. An engineer can turn the switch off.
    - **Too early:** say when to look again, and stop.
-   - **Else** ask the Product Lead: "Is this work done, or do you want to go on with it?" Done: set `status: done` in `metrics-baseline.md`, which closes the feature. Go on: offer `/agentic-pm:research <slug>`.
+   - **Else** ask the Product Lead: "Is this work done, or do you want to go on with it?" Done: set `status: done` in `metrics-baseline.md`, which closes the feature. Go on: offer `/agentic-pm:research <slug>`, or `/agentic-pm:spec <slug> <change>` if they already know the next small change.

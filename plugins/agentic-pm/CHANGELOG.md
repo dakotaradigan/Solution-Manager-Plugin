@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0-alpha.9 (2026-12-25)
+
+Small work takes a short path, and each feature has one page to share.
+
+### Added
+- **Short path.** `/agentic-pm:spec <name> <file, link or words>` starts from a spec that is ready, or from a small change that you already decided. It skips research, the backlog and the options. The Product Slice then holds the KPI, the guardrail and an exact quote for each need. You say why it can skip these steps, and Gate A shows that first. The gates, the build and QA stay the same. On the roadmap, the feature is in Now and has no score.
+- **One page to share.** `/agentic-pm:status <feature>` writes `summary.md` for people who do not know the plugin. A check refuses a number that is not in the feature's files, IDs such as KPI-1, and more than 350 words. An old page never stops the work on the feature.
+
+### Is a feature already in progress?
+It needs nothing.
+
 ## 3.0.0-alpha.8 (2026-12-25)
 
 A feature stays open until you know its result, and the Product Lead's own judgment has a place in the files.

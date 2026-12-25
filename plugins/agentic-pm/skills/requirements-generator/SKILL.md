@@ -36,6 +36,32 @@ How spec-design-agent turns a chosen option into stories a developer and QA can 
 - Each story has 2 to 5 acceptance criteria as `- [ ] Given ..., when ..., then ...`. Include at least one edge case.
 - Keep the slice small: the fewest stories that move the KPI. Put the rest under "Out of scope".
 
+## Short path
+
+When the caller starts from a ready spec or a small change, there is no Evidence Pack, Outcome Contract or Option Assessment. The slice holds what it needs from them. Add these three sections before the Epic, and set `upstream: []`:
+
+```
+## Short path
+
+Product Lead's call: <the reason that the caller gives> (<name>, <YYYY-MM-DD>)
+
+- **E-1** <one need from the source>
+  - Proof: `<path>` "<exact words>"
+
+## KPIs
+
+| ID | Metric | Baseline | Target | By when | How measured |
+
+## Guardrails
+
+| ID | Metric | Limit |
+```
+
+- Every need in the source is a story, or a line under "Out of scope" with the reason. Do not drop one without a word.
+- Take the numbers from the source. A baseline that it does not have is `unknown`.
+- Do not add a need that the source does not have. Return each thing that you had to assume, so that the command can ask.
+- A small change is often one story. Keep every other section, in one or two lines each.
+
 ## Measurement
 
 - One row for each KPI that a story traces to, and one for each guardrail. Without the guardrail nobody sees the damage.

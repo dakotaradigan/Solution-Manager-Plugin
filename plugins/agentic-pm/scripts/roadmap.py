@@ -4,10 +4,11 @@
     python3 roadmap.py product
 
 The rows are the open features and the backlog ideas that nobody picked yet, with the
-scores of their own files. A feature that is being built is "now". Then the best scores fill
-the free places. How many places there are is in product/team-context.md, on the line
-"- Features at the same time: 2". A shipped feature stays on the roadmap until someone
-checked if its KPIs moved.
+scores of their own files. A feature that is being built is "now". So is a feature on the
+short path: it has no score, because the Product Lead already decided to do it. Then the
+best scores fill the free places. How many places there are is in product/team-context.md,
+on the line "- Features at the same time: 2". A shipped feature stays on the roadmap until
+someone checked if its KPIs moved.
 
 The Product Lead has the last word. The section "Changes by the Product Lead" of the roadmap
 holds one line for each change, and this script never edits it:
@@ -59,6 +60,17 @@ def read_features(folder):
     for stage in ch.stages(folder):
         slug, path = stage["feature"], Path(folder) / stage["feature"]
         contract, options = confirmed(path / "outcome-contract.md"), confirmed(path / "option-assessment.md")
+        where, when = f"`{slug}`, {stage['stage']}", "now" if stage["stage"] in UNDER_WAY else None
+        if stage["decision"] == "MERGED":
+            day = ch.judge_on(path)
+            where, when = f"`{slug}`, " + (f"check the KPIs on {day}" if day else "merged, users do not have it yet"), "shipped"
+        slice_ = ch.load(path).get("product-slice", "")
+        if ch.section(slice_, ch.SHORT):  # no score: the Product Lead already decided to do it
+            what = re.search(r"^# (?:Product Slice: )?(.+)", slice_, re.M).group(1)
+            picks.add(what)
+            goal = "; ".join(f"{k['Metric']}: {k['Baseline']}, target {k['Target']}" for k in rules.table(slice_, "KPIs"))
+            features += [] if stage["closed"] else [{"what": what, "score": 0, "reach": "-", "result": goal, "where": where + ", short path", "when": when or "now"}]
+            continue
         if not contract:
             unscored += [] if stage["closed"] else [slug]
             continue
@@ -70,13 +82,7 @@ def read_features(folder):
         for row in backlog:
             if row.get("Item") == pick:
                 chosen = [o for o in rules.table(options, "Comparison") if o.get("Option") == ch.chosen_option(options)]
-                if stage["closed"]:
-                    continue
-                where, when = f"`{slug}`, {stage['stage']}", "now" if stage["stage"] in UNDER_WAY else None
-                if stage["decision"] == "MERGED":
-                    day = ch.judge_on(path)
-                    where, when = f"`{slug}`, " + (f"check the KPIs on {day}" if day else "merged, users do not have it yet"), "shipped"
-                features.append(entry(pick, (chosen or [row])[0], kpis, where, when))
+                features += [] if stage["closed"] else [entry(pick, (chosen or [row])[0], kpis, where, when)]
             else:
                 idea = entry(row.get("Item"), row, kpis, f"idea in `{slug}`", None)
                 if idea["score"] > ideas.get(idea["what"], {"score": -1})["score"]:  # one idea can be in two backlogs
@@ -92,6 +98,10 @@ def read_features(folder):
 def entry(what, row, kpis, where, when):
     return {"what": what, "score": ch.first_number(row.get("Score")) or 0, "reach": re.sub(r" \(.*", "", row.get("Reach", "-")),
             "result": expected_result(row, kpis), "where": where, "when": when}
+
+
+def score(row):
+    return f"{row['score']:.2f}" if row["score"] else "-"
 
 
 def plan(rows, changes, places):
@@ -137,7 +147,7 @@ def main(product):
     notes += more
 
     head = HEAD.format(places=f"Room for {places} feature{'s' * (places > 1)} at the same time" + ("" if room else " (not set in `team-context.md`)"))
-    body = "".join(f"| {NAMES[r['when']]} | {r['what']} | {r['result']} | {r['reach']} | {r['score']:.2f} | {r['where']} |\n" for r in rows)
+    body = "".join(f"| {NAMES[r['when']]} | {r['what']} | {r['result']} | {r['reach']} | {score(r)} | {r['where']} |\n" for r in rows)
     text = head + body + "".join(f"\n- {n}" for n in notes) + "\n" * bool(notes) + f"\n## {CHANGES}\n\n{written or NO_CHANGES.strip()}\n"
     target.write_text(text, encoding="utf-8")
     print(text)

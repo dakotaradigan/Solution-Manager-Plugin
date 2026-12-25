@@ -1,6 +1,6 @@
 {
   "name": "agentic-pm",
-  "version": "3.0.0-alpha.8",
+  "version": "3.0.0-alpha.9",
   "description": "Agentic-PM: run agentic product management in any domain. Seven agents in three lanes (Product Lead, Architect, Engineer), joined by handoff artifacts and two human gates.",
   "author": {
     "name": "Dakota Radigan",

@@ -29,6 +29,7 @@ flowchart LR
     R -- "Evidence Pack" --> RM
     RM -- "Outcome Contract" --> P
     P -- "Option Assessment" --> S
+    SP(["Ready spec or small change"]) -. "short path" .-> S
     S -- "Product Slice" --> GA{{"Gate A<br/>Product Lead says go"}}
     GA -- "GO" --> D
     D -- "Local branch, tests" --> Q
@@ -90,6 +91,7 @@ stateDiagram-v2
     sensed --> framed: roadmap-agent writes Outcome Contract
     framed --> compared: prototype-agent writes Option Assessment (Chosen O-n)
     compared --> defined: spec-design-agent writes Product Slice
+    [*] --> defined: short path, from a ready spec or a small change
     defined --> gate_a: Decision PENDING
     state gate_a <<choice>>
     gate_a --> building: GO

@@ -25,6 +25,8 @@ Read the pack and every source.
 
 Read `outcome-contract.md`, `option-assessment.md`, `product-slice.md`, the Evidence Pack and the chosen prototype.
 
+A slice with the section `## Short path` has only its sources. Check it against these, skip point 3, and also flag each need of the source that has no story and is not under "Out of scope".
+
 1. **Support.** Take each statement of fact and each reason for a decision (`D-n`). Does the finding that it cites say that?
 2. **Reach.** Can the picked feature move each KPI from its baseline to its target? Do the sum.
 3. **Prototype.** Does it work, and does it answer its question?

@@ -5,6 +5,7 @@ Usage:
     check_handoffs.py <feature-dir> [--json]
     check_handoffs.py --lint-templates
     check_handoffs.py --version <feature-dir>
+    check_handoffs.py --summary <feature-dir>
     check_handoffs.py --stages <features-dir> [--json]
 
 A feature dir holds the handoff files for one feature, for example
@@ -13,7 +14,8 @@ that is present must be complete, must trace to its upstream files, and must
 respect the gates. Exit code is 0 when there are no issues, 1 otherwise.
 
 content_rules.py checks what the product files say: proofs, numbers, testable
-stories. --version prints the version that a GO at Gate A approves.
+stories. --version prints the version that a GO at Gate A approves. --summary checks
+summary.md, the page for other people. An old page never stops the work on a feature.
 
 --stages reads every feature folder and reports its stage, whether it is
 closed, and the next step. It derives everything from the files, so
@@ -64,6 +66,10 @@ STEP_OF = {"metrics-baseline": "analytics", "evidence-pack": "research", "outcom
 
 # A slice that passed Gate A before 3.0.0-alpha.8 does not have all of these sections.
 NEW_IN_SLICE = ("Measurement", "Privacy and security", "Rollout", "Cost")
+
+# A slice with this section starts from a ready spec or a small change. It holds the proof, the KPIs and the guardrails itself.
+SHORT = "Short path"
+SKIPPED = ("evidence-pack", "outcome-contract", "option-assessment")
 
 SCORE_TOLERANCE = 0.01
 NO_EVIDENCE_MAX_CONFIDENCE = 0.25
@@ -219,10 +225,16 @@ def check_structure(name, text, approved, issues):
                                     f"A row in '## {title}' has {len(row)} cells, the header has {len(header)}."))
 
 
+def kpi_source(docs):
+    """The text with the KPIs and guardrails: the Outcome Contract, or the slice itself on the short path."""
+    return docs.get("outcome-contract") or docs.get("product-slice", "")
+
+
 def check_upstream(name, text, present, issues):
     fm = parse_front_matter(text) or {}
+    skipped = SKIPPED if section(present.get("product-slice", ""), SHORT) else ()
     for up in fm.get("upstream", []) or []:
-        if up.removesuffix(".md") not in present:
+        if up.removesuffix(".md") not in present and up.removesuffix(".md") not in skipped:
             issues.append(Issue("MISSING_UPSTREAM", f"{name}.md", f"Upstream file '{up}' does not exist."))
 
 
@@ -367,8 +379,9 @@ def check_traces(docs, issues):
                 issues.append(Issue("FINDING_NO_SOURCE", "evidence-pack.md", f"{fid.group(1)} cites no source."))
             for ref in sorted(cited - sources):
                 issues.append(Issue("UNKNOWN_SOURCE", "evidence-pack.md", f"{fid.group(1)} cites {ref}, not in Sources."))
+    evidence |= ids(r"\*\*(E-\d+)\*\*", section(docs.get("product-slice", ""), SHORT))
     contract = docs.get("outcome-contract", "")
-    kpis = {row[0] for row in parse_table(section(contract, "KPIs"))[1] if row}
+    kpis = {row[0] for row in parse_table(section(kpi_source(docs), "KPIs"))[1] if row}
 
     if "outcome-contract" in docs and "evidence-pack" in docs:
         header, rows = parse_table(section(contract, "Ranked backlog"))
@@ -507,17 +520,26 @@ def check_baseline(text, docs, issues):
             issues.append(Issue("MET_MISMATCH", fname, f"{row[0]}: {why} means Met is {expected}, not {met}."))
 
 
+def load(feature_dir):
+    """The handoff files of a feature: name to text."""
+    paths = {name: Path(feature_dir) / f"{name}.md" for name in CHAIN}
+    return {name: read(path) for name, path in paths.items() if path.exists()}
+
+
+def last_cycle(feature_dir):
+    """The folder of cycle n-1, or None."""
+    folder = Path(feature_dir).resolve()
+    return next((d for d in folder.parent.glob("*") if next_cycle_name(d.name) == folder.name), None)
+
+
 def check_last_cycle(feature_dir, docs, issues):
     """The baseline of cycle n reports on every KPI and guardrail that cycle n-1 took live."""
-    earlier = next((d for d in feature_dir.resolve().parent.glob("*") if next_cycle_name(d.name) == feature_dir.resolve().name), None)
+    earlier = last_cycle(feature_dir)
     if earlier is None or "metrics-baseline" not in docs or feature_stage(earlier)["decision"] != "MERGED":
-        return
-    contract = earlier / "outcome-contract.md"
-    if not contract.exists():
         return
     reported = {row[0] for row in parse_table(section(docs["metrics-baseline"], "Last cycle's targets"))[1] if row}
     for title in ("KPIs", "Guardrails"):
-        for row in parse_table(section(read(contract), title))[1]:
+        for row in parse_table(section(kpi_source(load(earlier)), title))[1]:
             if row[0] not in reported:
                 issues.append(Issue("KPI_NOT_REVIEWED", "metrics-baseline.md", f"{row[0]} of '{earlier.name}' has no result."))
 
@@ -605,12 +627,7 @@ def check_feature(feature_dir):
     global FEATURE_SLUG
     feature_dir = Path(feature_dir)
     FEATURE_SLUG = feature_dir.name
-    docs = {}
-    issues = []
-    for name in CHAIN:
-        path = feature_dir / f"{name}.md"
-        if path.exists():
-            docs[name] = read(path)
+    docs, issues = load(feature_dir), []
     if not docs:
         return [Issue("NO_ARTIFACTS", str(feature_dir), "No handoff files found.")]
     for name, text in docs.items():
@@ -773,6 +790,8 @@ def main(argv):
         return 0
     if args == ["--lint-templates"]:
         issues = lint_templates()
+    elif len(args) == 2 and args[0] == "--summary":
+        issues = content_rules.check_summary(args[1])
     elif len(args) == 1 and not args[0].startswith("-"):
         issues = check_feature(args[0])
     else:

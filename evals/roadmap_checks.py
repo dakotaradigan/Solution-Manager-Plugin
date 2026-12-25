@@ -78,6 +78,15 @@ def merged_not_on(product):
     return rows["Onboarding checklist"] == "Shipped" and "users do not have it yet" in text and OLD_NUMBERS not in text
 
 
+def short_path(product):
+    """The Product Lead already decided to do it. It has no score, takes a place in Now, and can still be moved."""
+    text, rows = make(product, EXPECTED / "invite-reminder", INTAKE, room=1)
+    first = rows["Reminder for open invites"] == "Now" and rows[FORM] == "Next" and "44%, target 55% | - | - | `invite-reminder`, defined, short path" in text
+    (product / "roadmap.md").write_text(text.replace("## Changes by the Product Lead\n", "## Changes by the Product Lead\n\n- Reminder for open invites: later. The form comes first.\n"))
+    _, rows = again(product)
+    return first and rows["Reminder for open invites"] == "Later" and rows[FORM] == "Now"
+
+
 def checked(product):
     """After the result, the feature leaves the roadmap. The ideas that nobody picked stay."""
     text, rows = make(product, CHECKLIST, CHECKLIST.with_name("onboarding-checklist-2"), INTAKE, room=2)
@@ -132,6 +141,7 @@ CASES = [
     ("a feature that is being built stays in Now", under_way),
     ("a shipped feature stays until its KPIs are checked", shipped),
     ("a merged feature that users do not have yet", merged_not_on),
+    ("a feature on the short path is in Now until someone moves it", short_path),
     ("a checked feature leaves the roadmap, its other ideas stay", checked),
     ("the Product Lead's changes win and stay", changes),
     ("more features in Now than the team can build", too_many),

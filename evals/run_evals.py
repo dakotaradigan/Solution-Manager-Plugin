@@ -9,7 +9,8 @@
    expected issue code. This proves the checker catches what it claims to.
    Also check a feature that is complete but makes no sense (evals/nonsense/).
 5. Check that every agent can load the skills it names, and break that too.
-6. Check that the company skills a team lists are used and named in the handoff.
+6. Check that the company skills a team lists are used and named in the handoff. Check a feature
+   on the short path (evals/expected/invite-reminder) and the one-page summary, and break both.
 7. Check that no command, help text or next step sends the user to a dead end.
 8. Run the scripts that start a new round, pack a branch, block a push, read files and make the roadmap.
 
@@ -44,6 +45,8 @@ PLUGIN = ROOT / "plugins" / "agentic-pm"
 GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
 NEXT_CYCLE = ROOT / "evals" / "fixtures" / "onboarding-checklist-2"
 REFERENCE = ROOT / "evals" / "expected" / "transition-intake"
+SHORT_PATH = ROOT / "evals" / "expected" / "invite-reminder"
+SUMMARY = ROOT / "evals" / "expected" / "summary.md"
 # Every file is there, every score adds up, and it says nothing. Before 3.0.0-alpha.4 it passed.
 NONSENSE = ROOT / "evals" / "nonsense" / "make-it-better"
 NONSENSE_CODES = {"NO_PROOF", "OVERSTATED", "VAGUE_KPI", "PROTOTYPE_MISSING", "TEST_NOT_RECORDED", "STORY_FORMAT", "BAD_CRITERION", "KPI_NOT_MEASURED"}
@@ -493,6 +496,63 @@ RESULT_STAGE_CASES = [
 ]
 
 
+def to_the_end(d):
+    """Take the short path up to the merge, with the later files of the golden feature."""
+    for name in ("gate-a-decision.md", "delivery-evidence.md", "gate-b-decision.md", "engineering-handoff.md"):
+        (d / name).write_text((GOLDEN / name).read_text().replace(GOLDEN.name, d.name))
+    shutil.copytree(GOLDEN / "handoff", d / "handoff")
+    row = "| S-1 | One reminder after 2 days | pass | test_reminder |\n"
+    path = d / "delivery-evidence.md"
+    path.write_text(re.sub(r"(\| S-\d .*\n)+", row * 4, path.read_text()))
+    approve(d)
+
+
+def with_summary(d):
+    shutil.copy(SUMMARY, d / "summary.md")
+
+
+# A slice that starts from a ready spec or a small change. (name, mutation, expected issue code or None for "must pass")
+SHORT_CASES = [
+    ("a small change in the words of the Product Lead", lambda d: None, None),
+    ("the whole way to the merge", to_the_end, None),
+    ("a baseline that nobody measured", edit(SLICE, "| 44% | 55% |", "| unknown | 55% |"), None),
+    ("nobody says why it skips research", drop_lines(SLICE, r"Product Lead's call:"), "CALL_NOT_SIGNED"),
+    ("an agent that chose the short path", edit(SLICE, "(Product Lead, sample, 2027-01-12)", "(spec-design-agent, 2027-01-12)"), "CALL_NOT_SIGNED"),
+    ("a need that the source does not have", edit(SLICE, '"Send one reminder email', '"Send two reminder emails'), "PROOF_WRONG"),
+    ("a need without a proof", drop_lines(SLICE, r"  - Proof: .*unsubscribe"), "NO_PROOF"),
+    ("a source that is not there", remove("sources/request.md"), "PROOF_WRONG"),
+    ("a baseline that the source does not have", edit(SLICE, "| 44% | 55% |", "| 40% | 55% |"), "BASELINE_NOT_PROVEN"),
+    ("a KPI in words", edit(SLICE, "| 44% | 55% |", "| 44% | better |"), "VAGUE_KPI"),
+    ("a story for a KPI that is not there", edit(SLICE, "Traces to: KPI-1", "Traces to: KPI-2"), "UNKNOWN_KPI"),
+    ("a guardrail that nothing records", drop_lines(SLICE, r"\| G-1 \| `"), "KPI_NOT_MEASURED"),
+    ("a slice that has a contract too", lambda d: shutil.copy(GOLDEN / CONTRACT, d / CONTRACT), "SHORT_PATH_MIXED"),
+    ("a normal slice without the files before it", drop_section(SLICE, "Short path"), "UNKNOWN_EVIDENCE"),
+]
+
+# One page to share. (name, mutation, expected issue code or None for "must pass")
+SUMMARY_CASES = [
+    ("a page with the numbers of the files", with_summary, None),
+    ("a number that no file has", chain(with_summary, edit("summary.md", "17.7%", "19.7%")), "SUMMARY_NUMBER"),
+    ("a page that is older than the files", chain(with_summary, edit(CONTRACT, "| 38% | 55% |", "| 38% | 50% |"), edit(CONTRACT, "If 55% invite", "If 50% invite"), approve), "SUMMARY_NUMBER"),
+    ("a page with the IDs of the plugin", chain(with_summary, edit("summary.md", "Trials that become paid:", "KPI-1:")), "SUMMARY_IDS"),
+    ("a page with the rules still in it", lambda d: shutil.copy(PLUGIN / "references" / "summary.md", d / "summary.md"), "PLACEHOLDER"),
+    ("no page", lambda d: None, "NO_SUMMARY"),
+    ("two pages", chain(with_summary, edit("summary.md", "## Why", "very " * 100 + "\n\n## Why")), "SUMMARY_TOO_LONG"),
+]
+
+
+OLD_PAGE = ("an old page does not stop the work on the feature", chain(with_summary, edit("summary.md", "17.7%", "19.7%")), None)
+
+
+def next_cycle_summary():
+    """The page of the next cycle can use the numbers of the cycle that went live."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for fixture in (GOLDEN, NEXT_CYCLE):
+            shutil.copytree(fixture, Path(tmp) / fixture.name)
+        with_summary(Path(tmp) / NEXT_CYCLE.name)
+        return content_rules.check_summary(Path(tmp) / NEXT_CYCLE.name)
+
+
 def run_stage_case(mutate, extra, base=GOLDEN):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / base.name
@@ -656,12 +716,12 @@ def run_agent_case(mutate, check, base=REFERENCE):
         return check(work)
 
 
-def run_case(mutate, base=GOLDEN):
+def run_case(mutate, base=GOLDEN, check=ch.check_feature):
     with tempfile.TemporaryDirectory() as tmp:
         features = Path(tmp) / "features"
-        shutil.copytree(GOLDEN.parent, features)  # with the other cycle beside it, as in a real project
+        shutil.copytree(base.parent, features)  # with the other cycle beside it, as in a real project
         mutate(features / base.name)
-        return ch.check_feature(features / base.name)
+        return check(features / base.name)
 
 
 def main():
@@ -707,11 +767,17 @@ def main():
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'}  baseline: {name}" + (f" -> {expected}" if expected else "") + ("" if ok else f" (got {sorted(codes)})"))
 
-    for name, mutate, expected in COMPANY_CASES:
-        codes = {i.code for i in run_case(mutate)}
+    more = ([("company skills", GOLDEN, ch.check_feature, *c) for c in COMPANY_CASES] + [("short path", SHORT_PATH, ch.check_feature, *c) for c in SHORT_CASES]
+            + [("summary", GOLDEN, content_rules.check_summary, *c) for c in SUMMARY_CASES] + [("summary", GOLDEN, ch.check_feature, *OLD_PAGE)])
+    for kind, base, check, name, mutate, expected in more:
+        codes = {i.code for i in run_case(mutate, base, check)}
         ok = (not codes) if expected is None else (expected in codes)
         failures += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  company skills: {name}" + (f" -> {expected}" if expected else "") + ("" if ok else f" (got {sorted(codes)})"))
+        print(f"{'PASS' if ok else 'FAIL'}  {kind}: {name}" + (f" -> {expected}" if expected else "") + ("" if ok else f" (got {sorted(codes)})"))
+
+    strange = {i.code for i in next_cycle_summary()}
+    failures += bool(strange)
+    print(f"{'FAIL' if strange else 'PASS'}  summary: the next cycle uses the numbers of the last one" + (f" (got {sorted(strange)})" if strange else ""))
 
     for base, name, mutate, extra, stage, closed, *step in [(GOLDEN, *c) for c in STAGE_CASES] + [(NEXT_CYCLE, *c) for c in RESULT_STAGE_CASES]:
         try:
@@ -753,7 +819,7 @@ def main():
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))
 
-    total = 4 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(kpi_results) + len(AGENT_CASES) + len(STAGE_CASES) + len(RESULT_STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES) + len(COMPANY_CASES)
+    total = 5 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(kpi_results) + len(AGENT_CASES) + len(STAGE_CASES) + len(RESULT_STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES) + len(more)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

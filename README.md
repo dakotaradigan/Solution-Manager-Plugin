@@ -18,6 +18,7 @@ Time runs down the page. Each step hands a file to the next one.
 ## What engineers get
 
 - One local branch with the complete feature, one commit for each story, and a test for each acceptance criterion.
+- For AI answers, matches and files from outside: a [test set](plugins/agentic-pm/README.md#a-test-set-and-rounds-that-make-the-build-better) with its scores, and what we tried to make them better.
 - The feature is off by default, so a merge changes nothing for users.
 - A PR description, the test results, the known issues, and the exact commands to push it.
 - The same branch in one file, if the engineer works on another computer.
@@ -65,7 +66,7 @@ Each step has one command. The command starts an agent, and the agent loads the 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="diagrams/images/steps-and-skills-dark.svg">
-    <img src="diagrams/images/steps-and-skills-light.svg" width="560" alt="The seven steps in order, with the command, the skills and the output of each. 1 Research writes the Evidence Pack. 2 Roadmap writes the Outcome Contract. 3 Prototype writes the Option Assessment. 4 Spec &amp; design writes the Product Slice. Then Gate A. 5 Development writes code and tests on a local branch. 6 QA writes the delivery evidence. Then Gate B, and the handoff to engineers. 7 Analytics says if the KPIs moved, in the metrics baseline.">
+    <img src="diagrams/images/steps-and-skills-light.svg" width="560" alt="The seven steps in order, with the command, the skills and the output of each. 1 Research writes the Evidence Pack. 2 Roadmap writes the Outcome Contract. 3 Prototype writes the Option Assessment. 4 Spec &amp; design writes the Product Slice. Then Gate A. 5 Development writes code and tests on a local branch, and improves it in rounds against a test set. 6 QA writes the delivery evidence. Then Gate B, and the handoff to engineers. 7 Analytics says if the KPIs moved, in the metrics baseline.">
   </picture>
 </p>
 

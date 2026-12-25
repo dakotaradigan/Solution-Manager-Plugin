@@ -72,6 +72,10 @@ Format: Quality + Target + Conditions + Measurement.
 
 - Latency: panel renders in under 200 ms at p95 under normal load, measured by front-end timing.
 
+## Test set
+
+n/a: each step of the checklist is done or not, so the acceptance tests are enough.
+
 ## Out of scope
 
 - Checklist for existing paid users.

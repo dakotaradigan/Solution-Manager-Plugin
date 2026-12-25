@@ -12,6 +12,7 @@ Exit code 1 means that the branch is not ready to hand over.
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -44,6 +45,13 @@ def find_base(repo, wanted):
     raise NotReady(f"No base branch found. Tried {', '.join(n for n in names if n)}. Name it with --base.")
 
 
+def uncommitted(repo, feature):
+    """The changes that no commit has. product/ can be in the same repository, but its files are notes and not the build."""
+    notes = os.path.relpath(Path(feature).resolve().parent.parent, git(repo, "rev-parse", "--show-toplevel"))
+    others = [] if notes.startswith("..") else [f":(top,exclude){notes}"]
+    return git(repo, "status", "--porcelain", "--", ":/", *others)
+
+
 def pack(feature, repo, base=None):
     feature = Path(feature)
     slug = feature.name
@@ -52,6 +60,9 @@ def pack(feature, repo, base=None):
         raise NotReady(f"Gate B has not said HAND-OFF, or the handoff exists. Next: {state['next_step']}")
     evidence = ch.read(feature / "delivery-evidence.md")
     skills = ch.company_skills(evidence)
+    if (feature / "test-set").is_dir():
+        shutil.copytree(feature / "test-set", feature / "handoff" / "test-set", dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("review.html", "new.csv", "marks.csv", "promptfooconfig.json"))
     branch, commit = (ch.field(evidence, "Build", label).strip("`") for label in ("Branch", "Commit"))
     if branch.lower().startswith("n/a"):
         return {"repository": branch, "branch": branch, "commit": commit, "base": "n/a: no repository", "bundle": "n/a: no repository",
@@ -71,10 +82,7 @@ def pack(feature, repo, base=None):
         raise NotReady(f"'{branch}' has no commits that {base} does not have.")
 
     warnings = []
-    # product/ can be in the same repository. Its files are notes, not the build.
-    notes = os.path.relpath(feature.resolve().parent.parent, git(repo, "rev-parse", "--show-toplevel"))
-    others = [] if notes.startswith("..") else [f":(top,exclude){notes}"]
-    if git(repo, "branch", "--show-current") == branch and git(repo, "status", "--porcelain", "--", ":/", *others):
+    if git(repo, "branch", "--show-current") == branch and uncommitted(repo, feature):
         warnings.append("Some changes on the branch are not committed. Engineers will not get them.")
     moved = int(git(repo, "rev-list", "--count", f"{start}..{base}"))
     if moved:

@@ -132,6 +132,9 @@ def pack_works(tmp):
     feature = feature_at_gate_b(tmp)
     remote, repo = built_repo(tmp, feature)
     replace(feature / "delivery-evidence.md", "status: handed-off", "company_skills: [acme-code-style]\nstatus: handed-off")
+    (feature / "test-set" / "held-back").mkdir(parents=True)
+    for name in ("rounds.md", "held-back/cases.csv", "held-back/review.html"):
+        (feature / "test-set" / name).write_text("x")
     before = git(repo, "status", "--porcelain", "--branch")
     out = script("pack_handoff.py", feature, repo, "--json")
     if out.returncode:
@@ -141,6 +144,8 @@ def pack_works(tmp):
         return f"commits {result['commits']}, warnings {result['warnings']}, skills {result['skills']}"
     if git(repo, "status", "--porcelain", "--branch") != before or git(remote, "branch", "--list", "agentic-pm/*"):
         return "it changed the repository or the remote"
+    if sorted(p.name for p in (feature / "handoff" / "test-set").rglob("*.*")) != ["cases.csv", "rounds.md"]:
+        return "the engineers do not get the test set"
     # The engineer's side: a fresh clone, the command from the script, then a push.
     clone = Path(tmp) / "engineer"
     git(tmp, "clone", "-q", str(remote), str(clone))
@@ -222,6 +227,21 @@ def gates_belong_to_people(_tmp):
         return f"wrong answer for {wrong}"
 
 
+def held_back_cases_stay_hidden(_tmp):
+    """The development agent cannot look at the held-back cases. It can run the script that uses them, and QA can read them."""
+    def denied(tool, agent="agentic-pm:development-agent", **call):
+        event = {"tool_name": tool, "tool_input": call, "hook_event_name": "PreToolUse", "agent_type": agent}
+        return '"deny"' in script("block_push.py", stdin=json.dumps(event)).stdout
+
+    path = "product/features/x/test-set/held-back/cases.csv"
+    looks = [denied("Read", file_path=path), denied("Grep", pattern="AAPL", path="product/features/x/test-set/held-back/"), denied("Glob", pattern="**/held-back/*"),
+             denied("Bash", command=f"cat {path}"), denied("Write", file_path=path, content="x")]
+    fine = [denied("Read", agent="agentic-pm:qa-agent", file_path=path), denied("Read", agent="", file_path=path), denied("Read", file_path="product/features/x/test-set/cases.csv"),
+            denied("Bash", command="python3 scripts/test_set.py run product/features/x app --change 'Read totals'"), denied("Bash", command="git commit -m 'S-2: list held-back orders'")]
+    if not all(looks) or any(fine):
+        return f"stopped {looks}, but should allow {fine}"
+
+
 def hook_only_our_agents(_tmp):
     if not hook("git push", {"agent_type": "agentic-pm:development-agent"}):
         return "development-agent can push"
@@ -289,6 +309,7 @@ CASES = [
     (f"the push block knows {len(BLOCKED)} commands to stop and {len(ALLOWED)} to allow", hook_table),
     ("the push block stops only our agents", hook_only_our_agents),
     ("no agent can write a gate file", gates_belong_to_people),
+    ("the development agent cannot look at the held-back test cases", held_back_cases_stay_hidden),
     ("the live check knows if a build followed the sample company skill", code_style_check),
     ("the push block also covers the helpers that our agents start", hook_covers_helpers),
 ]

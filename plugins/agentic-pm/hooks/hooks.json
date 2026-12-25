@@ -1,11 +1,17 @@
 {
-  "description": "Stops Agentic-PM agents, and the helpers that they start, from pushing, merging, deploying or deciding a gate",
+  "description": "Stops Agentic-PM agents, and the helpers that they start, from pushing, merging, deploying or deciding a gate. Keeps the held-back test cases away from the development agent",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Write|Edit|Skill|Agent",
+        "matcher": "Bash|Write|Edit|Skill|Agent|Grep|Glob",
         "hooks": [
           { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/block_push.py\"" }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          { "type": "command", "if": "Read(**/held-back/**)", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/block_push.py\"" }
         ]
       }
     ],

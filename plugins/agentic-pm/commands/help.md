@@ -10,7 +10,7 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.9
+Agentic-PM 3.0.0-alpha.10
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
@@ -22,7 +22,7 @@ THE STEPS, IN ORDER                                        WRITES
   3  /agentic-pm:prototype   Try 2 to 4 options            Option Assessment
   4  /agentic-pm:spec        Write stories and design      Product Slice
   ◆  /agentic-pm:gate-a      You decide: GO, REWORK, NO-GO
-  5  /agentic-pm:develop     Build on a local branch       Code, tests
+  5  /agentic-pm:develop     Build it, improve in rounds   Code, tests, scores
   6  /agentic-pm:qa          Check every criterion         Delivery evidence
   ◆  /agentic-pm:gate-b      You decide: HAND-OFF, ANOTHER-ROUND, PIVOT, STOP
   7  /agentic-pm:handoff     Pack the branch               PR text, handoff file

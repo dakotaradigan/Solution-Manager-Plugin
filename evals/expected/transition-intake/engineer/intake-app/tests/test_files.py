@@ -38,6 +38,14 @@ class S2ReadFileTest(unittest.TestCase):
     def test_s2_a_real_zero_is_not_missing(self):
         self.assertEqual(upload(SCHWAB + "BND,Bond,1,0.00\n").positions[-1].cost_basis, 0)
 
+    def test_s2_lines_above_the_header_are_skipped(self):
+        holdings = upload("Positions for account ...123\n\n" + SCHWAB)
+        self.assertEqual([p.raw_symbol for p in holdings.positions], ["AAPL", "MSFT"])
+
+    def test_s2_a_total_is_not_a_position(self):
+        holdings = upload(SCHWAB + "TOTL,Total Bond ETF,6,240.00\nAccount Total,--,--,2990.50\n")
+        self.assertEqual([p.raw_symbol for p in holdings.positions], ["AAPL", "MSFT", "TOTL"])
+
     def test_s2_pdf_or_image_flagged_manual_parse(self):
         for name, content in (("statement.pdf", b"%PDF-1.7 \xff"), ("scan.png", b"\x89PNG"), ("bny.xml", "<positions/>")):
             with self.subTest(name=name):

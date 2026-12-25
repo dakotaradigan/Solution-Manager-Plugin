@@ -1,0 +1,26 @@
+case,result,by,failure,note,agent,output
+C-01,pass,check,,,,"schwab, 2 positions
+AAPL: quantity 120, cost basis 18250
+VTI: quantity 300, cost basis 61200"
+C-06,pass,check,,,,"fidelity, 1 position
+VTI: quantity 12.345, cost basis 2962.8"
+C-09,pass,check,,,,"schwab, 1 position
+BND: quantity 1, cost basis 0"
+C-12,pass,check,,,,"schwab, 1 position
+AAPL: quantity 30, cost basis empty, for review"
+C-15,pass,check,,,,"schwab, 1 position
+VTI: quantity 7, cost basis empty, for review"
+C-16,pass,check,,,,"schwab, 1 position
+ZZXX: quantity 10, cost basis 5000, for review"
+C-19,pass,check,,,,"schwab, 1 position
+(no symbol): quantity 1, cost basis 10000, for review"
+C-24,pass,check,,,,"schwab, 1 position
+ZZXX: quantity 10, cost basis 5000, for review"
+C-27,pass,check,,,,"schwab, 1 position
+MSFT: quantity 2, cost basis empty, for review"
+C-28,pass,check,,,,"schwab, 1 position
+AAPL: quantity 120, cost basis 18250"
+C-31,pass,check,,,,"schwab, 1 position
+VTI: quantity 3, cost basis 700"
+C-36,pass,check,,,,manual parse
+C-39,pass,check,,,,manual parse

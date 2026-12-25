@@ -34,6 +34,7 @@ import check_handoffs as ch  # noqa: E402
 import content_rules  # noqa: E402
 import agent_checks as ac  # noqa: E402
 import roadmap_checks  # noqa: E402
+import round_checks  # noqa: E402
 import script_checks  # noqa: E402
 import source_checks  # noqa: E402
 import skill_checks as sc  # noqa: E402
@@ -569,6 +570,7 @@ def built(stage):
         eng = d / "engineer"
         shutil.copy(eng / "gate-a-decision.md", d / GATE_A)
         shutil.copy(eng / ("delivery-evidence-pending.md" if stage == "pending" else "delivery-evidence.md"), d / QA)
+        shutil.copytree(eng / "test-set", d / "test-set")
     return apply
 
 
@@ -589,6 +591,7 @@ def research_check(d):
 
 # Agent checks on the hand-written reference outputs for sample-data/research.
 # (name, mutation, check, expected code or None for "must pass")
+RESULTS, HELD_RESULTS = "test-set/results-3.csv", "test-set/held-back/results-3.csv"
 AGENT_CASES = [
     ("reference Evidence Pack passes research checks", lambda d: None, research_check, None),
     ("reference Outcome Contract passes roadmap checks", lambda d: None, ac.check_roadmap, None),
@@ -630,6 +633,21 @@ AGENT_CASES = [
      chain(built("ready"), edit(QA, "Verdict: READY", "Verdict: PENDING")), ac.check_qa, "NO_VERDICT"),
     ("QA gave READY where HOLD was due",
      built("ready"), lambda d: ac.check_qa(d, expect="HOLD"), "WRONG_VERDICT"),
+    # The test set: the slice asks for one, and READY needs a score at the target for this build.
+    ("a build whose cases did not run yet", chain(built("pending"), remove("test-set/rounds.md", RESULTS, HELD_RESULTS)), develop_check, None),
+    ("a target that is not a number", chain(built("ready"), edit(SLICE, "Target: 90% of the cases.", "Target: most cases.")), ac.check_qa, "NO_TEST_TARGET"),
+    ("a target and no cases", chain(built("pending"), remove("test-set")), develop_check, "NO_CASES"),
+    ("a case with a check that does not exist", chain(built("ready"), edit("test-set/cases.csv", ",contains,", ",looks good,")), ac.check_qa, "BAD_CASE"),
+    ("a build that cannot run a case", chain(built("pending"), drop_lines(QA, r"- Run a case:")), develop_check, "NO_CASE_COMMAND"),
+    ("READY and no round", chain(built("ready"), remove("test-set/rounds.md")), ac.check_qa, "CASES_NOT_RUN"),
+    ("READY with the score of an older build", chain(built("ready"), edit(QA, "- Commit: n/a: reference build", "- Commit: 7c1e9d4a2b")), ac.check_qa, "SCORE_OF_OTHER_BUILD"),
+    ("READY after a round that must be undone", chain(built("ready"), drop_lines("test-set/rounds.md", r"\| 3 \|")), ac.check_qa, "SCORE_OF_OTHER_BUILD"),
+    ("READY with outputs that nobody judged", chain(built("ready"), edit(RESULTS, "C-02,pass,check", "C-02,open,")), ac.check_qa, "CASES_NOT_JUDGED"),
+    ("READY and only the agent read the outputs",
+     chain(built("ready"), edit("test-set/cases.csv", ",contains,", ",judge,"), edit(RESULTS, "C-02,pass,check", "C-02,pass,agent")), ac.check_qa, "NOBODY_READ"),
+    ("READY and a case that must always pass fails", chain(built("ready"), edit(RESULTS, "C-10,pass", "C-10,fail")), ac.check_qa, "MUST_PASS_FAILS"),
+    ("READY below the target", chain(built("ready"), edit(SLICE, "Target: 90%", "Target: 95%")), ac.check_qa, "BELOW_TARGET"),
+    ("a score that the results do not have", chain(built("ready"), edit(QA, "26 of 28 known", "28 of 28 known")), ac.check_qa, "SCORE_NOT_STATED"),
     # Analytics: the next cycle's baseline against sample-data/metrics/trial-funnel.csv.
     ("golden metrics baseline passes analytics checks", lambda d: None, analytics_check, None, NEXT_CYCLE),
     ("a number that is not in the data",
@@ -814,7 +832,7 @@ def main():
         for i in issues if not ok else []:
             print(f"      {i.code} {i.file}: {i.message}")
 
-    script_results = script_checks.run() + source_checks.run() + roadmap_checks.run()
+    script_results = script_checks.run() + source_checks.run() + roadmap_checks.run() + round_checks.run()
     for name, problem in script_results:
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))

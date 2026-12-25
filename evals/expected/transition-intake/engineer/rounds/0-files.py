@@ -1,0 +1,74 @@
+"""S-2: read a custodian file into positions."""
+
+import csv
+import io
+from dataclasses import dataclass, field
+from typing import Optional
+
+from intake.security_master import lookup
+from intake.settings import require_smart_intake
+
+# D-1: the two formats we read. The cost basis column tells them apart.
+FORMATS = {  # custodian: (separator, cost basis column)
+    "schwab": (",", "Cost Basis"),
+    "fidelity": ("|", "Cost Basis Total"),
+}
+
+
+@dataclass
+class ParsedPosition:
+    raw_symbol: str
+    security_id: Optional[str]  # None: not in the security master
+    quantity: Optional[float]
+    cost_basis: Optional[float]  # D-2: None when the file does not have it, never 0
+
+    @property
+    def for_review(self):
+        return None in (self.security_id, self.quantity, self.cost_basis)
+
+
+@dataclass
+class HoldingsFile:
+    filename: str
+    custodian: str = "unknown"
+    status: str = "manual parse"  # or "parsed"
+    positions: list = field(default_factory=list)
+
+    @property
+    def for_review(self):
+        return [p for p in self.positions if p.for_review]
+
+
+def _number(text):
+    """The number in a cell, or None for an empty cell or text such as N/A."""
+    try:
+        return float((text or "").replace("$", "").replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _read(text):
+    """Return (custodian, rows as dicts), or (None, []) for a format that we do not read."""
+    header = text.partition("\n")[0]
+    for custodian, (separator, basis) in FORMATS.items():
+        if {"Symbol", "Quantity", basis} <= {name.strip() for name in header.split(separator)}:
+            rows = csv.DictReader(io.StringIO(text), delimiter=separator, skipinitialspace=True)
+            rows.fieldnames = [name.strip() for name in rows.fieldnames]
+            return custodian, list(rows)
+    return None, []
+
+
+def upload_file(account, filename, content):
+    """Attach a file to an account. A format that we do not read is accepted and flagged for an analyst."""
+    require_smart_intake()
+    text = content.decode("utf-8-sig", errors="replace") if isinstance(content, bytes) else content
+    custodian, rows = _read(text)
+    holdings = HoldingsFile(filename)
+    if custodian:
+        holdings.custodian, holdings.status = custodian, "parsed"
+        basis = FORMATS[custodian][1]
+        for row in rows:
+            symbol = (row["Symbol"] or "").strip()
+            holdings.positions.append(ParsedPosition(symbol, lookup(symbol), _number(row["Quantity"]), _number(row[basis])))
+    account.files.append(holdings)
+    return holdings

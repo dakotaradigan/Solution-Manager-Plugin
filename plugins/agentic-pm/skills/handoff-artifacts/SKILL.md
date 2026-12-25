@@ -36,6 +36,7 @@ product/
                           interview-guide.md   who to talk to, and what to ask
                           sources/             text copies of PDF, Office and web pages, and requests in words
                           summary.md           one page to share; made by /agentic-pm:status <feature>
+                          test-set/            cases, results and rounds.md; made by scripts/test_set.py
                           prototypes/          one folder for each option, and test-plan.md
 ```
 
@@ -43,7 +44,7 @@ product/
 
 1. Start from the template. Keep every `##` section, even if the content is "None".
 2. Fill every `{{...}}` placeholder.
-3. Be specific. The checker refuses a KPI without a number and a date, a finding without a proof, an input that nobody read, an option with nothing to try, a criterion that QA cannot test, a KPI that nothing records, a rollout that nothing stops, and a cost that differs from the score.
+3. Be specific. The checker refuses a KPI without a number and a date, a finding without a proof, an input that nobody read, an option with nothing to try, a criterion that QA cannot test, a KPI that nothing records, a rollout that nothing stops, a cost that differs from the score, and a READY below the target of the test set.
 4. Use IDs: SRC-n for sources, E-n for findings, KPI-n and G-n for metrics, O-n for options, S-n for stories.
 5. Trace down the chain. Every backlog item cites E-n. The Option Assessment records `Chosen: O-n` before the spec starts. Every story cites a KPI-n and an E-n. QA reports on every S-n. The next cycle's metrics baseline reports on every KPI-n and G-n.
 6. An agent only starts when its upstream files exist, or when the slice is on the short path.

@@ -24,7 +24,7 @@ Verifies the build and gives the verdict.
 
 4. **Run the agent.** Launch the `agentic-pm:qa-agent` agent with the slug.
 
-5. **Show the result.** Print the verdict, the acceptance results table, the test counts, known issues, and the checker result.
+5. **Show the result.** Print the verdict, the acceptance results table, the test counts, the test set scores, known issues, and the checker result.
 
 6. **Next step.**
    - READY: offer `/agentic-pm:gate-b <slug>` for the Product Lead.

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Claude Code hook: stop Agentic-PM agents from pushing, merging, deploying or deciding a gate.
 
+It also keeps the held-back test cases away from the development agent.
+
 Claude Code runs this before every shell command and file change (hooks/hooks.json).
 It blocks a call only when one of this plugin's agents makes it, or a helper that such
 an agent started. What a person or the main session does is never touched.
@@ -23,6 +25,8 @@ REASON = ("Agentic-PM agents never push, merge or deploy ({found}). "
           "Leave the work on the local branch. An engineer pushes it after Gate B.")
 GATE_REASON = ("Agentic-PM agents never write {found}. They can read it, and rename it to keep it as a record. "
                "The command writes it after a person answers.")
+HELD_REASON = ("The development agent never sees the held-back test cases ({found}). They show if a change really helps. "
+               "Work with test-set/cases.csv and the newest test-set/results-<n>.csv.")
 GATE_FILE = re.compile(r"(gate-[ab]-decision|engineering-handoff)[\w*-]*\.md\b")
 GATE_READERS = {"cat", "head", "tail", "grep", "ls", "test", "[", "diff", "wc"}
 
@@ -132,6 +136,15 @@ def find_gate_write(tool, call):
     return None
 
 
+def find_held_back(event):
+    """Return the place that development-agent wants to look at, when it holds the held-back cases of a test set."""
+    if event.get("agent_type") != "agentic-pm:development-agent":
+        return None
+    call = event.get("tool_input", {})
+    places = [str(call.get(name, "")) for name in ("command", "file_path", "path", "pattern", "glob")]
+    return next((p for p in places if re.search(r"test-set\S*/held-back|held-back/", p)), None)
+
+
 def is_ours(event):
     """True for one of our agents, and for a helper that one of them started.
 
@@ -160,11 +173,13 @@ def main(argv):
         return 0
     event = json.load(sys.stdin)
     tool, call = event.get("tool_name"), event.get("tool_input", {})
-    if not is_ours(event) or tool not in ("Bash", "Write", "Edit") or event.get("hook_event_name") != "PreToolUse":
+    if not is_ours(event) or tool in ("Skill", "Agent") or event.get("hook_event_name") != "PreToolUse":
         return 0
-    reason = GATE_REASON
+    reason = HELD_REASON
     try:
-        found = find_gate_write(tool, call)
+        found = find_held_back(event)
+        if not found and tool in ("Bash", "Write", "Edit"):
+            found, reason = find_gate_write(tool, call), GATE_REASON
         if not found and tool == "Bash":
             found, reason = find_blocked(call.get("command", "")), REASON
     except Exception as exc:  # when in doubt, stop

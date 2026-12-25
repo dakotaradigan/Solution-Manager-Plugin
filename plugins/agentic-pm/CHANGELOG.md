@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.0.0-alpha.10 (2026-12-25)
+
+The build is tested on many cases and gets better in rounds.
+
+### Added
+- **Test set.** For AI answers, matches and files from outside, the Product Slice says what a good output is, the target, what may never happen, and who judges. Gate A shows it. If each criterion has one right answer, the section says so in one line.
+- **Cases.** In `/agentic-pm:develop`, the QA agent writes 20 to 50 cases from your research, and made-up ones. You add your own. One in three is held back, and a hook hides those from the agent that builds.
+- **Improvement rounds.** Each round makes one change and runs all cases again. A script says keep or undo. A change is undone if it does not help, if the held-back cases get worse, or if a case that must always pass fails. It stops at the target or after three rounds.
+- **A page to read outputs.** When no script can judge an output, a person reads it and presses P or F. The log says how often the agent gave the same mark.
+- **Promptfoo, HALO and evals-skills.** One command writes a Promptfoo config from your cases. The new `test-set` skill says how to use the others. None is needed.
+
+### Changed
+- `READY` needs the target of the test set, on the commit that QA checked.
+- Gate B, the PR text and the `handoff/` folder have the scores and the cases.
+
+### Is a feature already in progress?
+Run `/agentic-pm:status` after the update.
+
 ## 3.0.0-alpha.9 (2026-12-25)
 
 Small work takes a short path, and each feature has one page to share.

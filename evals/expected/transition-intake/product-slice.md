@@ -104,8 +104,17 @@ The slice does not change tax or wash-sale logic (G-2) or compliance review (G-1
 Format: Quality + Target + Conditions + Measurement.
 
 - Speed: a file with 5,000 positions is read in 30 seconds or less under normal load, measured by an automated test.
-- Completeness: 0 rows are lost under any readable input file, measured by comparing the rows in the file with the stored positions.
+- Completeness: 0 positions are lost under any readable input file, measured by comparing the lines with a position in the file with the stored positions.
 - Privacy: 0 tax IDs appear in emails and events under any request, measured by a test that searches both for the tax IDs of the request.
+
+## Test set
+
+Custodian files never look the same twice, so one test for each criterion does not say if real files work.
+
+- Good means: every position in the file is there with its numbers, and anything unclear is listed for review.
+- Target: 90% of the cases. An analyst still corrects the rest by hand, as today for every file (E-3). The number is a guess: nobody counted the corrections.
+- Never: a position disappears, or a missing cost basis looks like a real number.
+- Judged by: Transition analyst (sample)
 
 ## Out of scope
 

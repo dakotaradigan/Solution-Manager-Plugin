@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the outputs</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f7f7f5; --card: #fff; --text: #1d1d1f; --soft: #6b6b70; --line: #dcdce0; --pass: #1a7f4b; --fail: #c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161618; --card: #212124; --text: #ececf0; --soft: #a0a0a8; --line: #3a3a40; --pass: #4cc38a; --fail: #ff8577; } }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 860px; padding: 24px 16px 48px; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 20px 0 6px; font-size: 13px; font-weight: 600; color: var(--soft); }
+  p { margin: 4px 0; }
+  .soft { color: var(--soft); }
+  main { margin: 20px 0; padding: 4px 20px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  pre { margin: 0; max-height: 340px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.5 ui-monospace, monospace; }
+  #output { padding: 12px; border-left: 3px solid var(--line); background: var(--bg); }
+  textarea { width: 100%; min-height: 60px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  #pass { color: var(--pass); border-color: var(--pass); } #fail { color: var(--fail); border-color: var(--fail); }
+  #pass[aria-pressed=true] { background: var(--pass); color: var(--card); } #fail[aria-pressed=true] { background: var(--fail); color: var(--card); }
+  progress { width: 100%; height: 6px; margin-top: 12px; accent-color: var(--pass); }
+</style>
+<h1>Would you accept this output?</h1>
+<p class="soft" id="about"></p>
+<p id="good"></p>
+<progress id="bar"></progress>
+<main>
+  <h2 id="which"></h2>
+  <h2>What went in</h2><pre id="input"></pre>
+  <h2>What came out</h2><pre id="output"></pre>
+  <h2>A good output</h2><pre id="wanted"></pre>
+  <h2><label for="note">What is wrong, in your words (needed for a fail)</label></h2>
+  <textarea id="note"></textarea>
+  <div class="row">
+    <button id="pass">Pass (P)</button><button id="fail">Fail (F)</button>
+    <button id="back">Back</button><button id="next">Next</button>
+  </div>
+</main>
+<button id="save">Save my marks</button>
+<p class="soft" id="done" role="status"></p>
+<script>
+const data = {/*DATA*/};
+const $ = id => document.getElementById(id), key = `agentic-pm:${data.feature}:${data.round}`;
+let at = 0, marks = {};
+try { marks = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* the marks then stay on this page only */ }
+$("about").textContent = `${data.feature}, round ${data.round}. Read at least 30, or all of them. Your mark counts more than the agent's.`;
+$("good").textContent = data.good && `Good means: ${data.good}`;
+$("bar").max = data.outputs.length;
+
+function show() {
+  const item = data.outputs[at], mark = marks[item.case] || {};
+  $("which").textContent = `${item.case}: ${item.about} (${at + 1} of ${data.outputs.length})`;
+  $("input").textContent = item.input || "(empty)";
+  $("output").textContent = item.output || "(nothing)";
+  $("wanted").textContent = item.good;
+  $("note").value = mark.note || "";
+  for (const result of ["pass", "fail"]) $(result).setAttribute("aria-pressed", mark.result === result);
+  $("back").disabled = at === 0;
+  $("next").disabled = at === data.outputs.length - 1;
+  const read = Object.values(marks).filter(m => m.result).length;
+  $("bar").value = read;
+  $("save").disabled = !read;
+  $("done").textContent = `${read} of ${data.outputs.length} read`;
+}
+function keep(change) {
+  const name = data.outputs[at].case;
+  marks[name] = { ...marks[name], ...change };
+  try { localStorage.setItem(key, JSON.stringify(marks)); } catch { /* see above */ }
+}
+function set(result) {
+  keep({ result });
+  if (result === "fail" && !$("note").value.trim()) { show(); return $("note").focus(); }
+  go(1);
+}
+function go(step) { at = Math.min(Math.max(at + step, 0), data.outputs.length - 1); show(); }
+$("pass").onclick = () => set("pass");
+$("fail").onclick = () => set("fail");
+$("back").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("note").oninput = () => keep({ note: $("note").value });
+document.onkeydown = e => {
+  if (e.target === $("note") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const act = { p: () => set("pass"), f: () => set("fail"), ArrowLeft: () => go(-1), ArrowRight: () => go(1) }[e.key];
+  if (act) { e.preventDefault(); act(); }
+};
+$("save").onclick = () => {
+  const cell = text => `"${String(text || "").replaceAll('"', '""')}"`;
+  const lines = Object.entries(marks).filter(([, m]) => m.result).map(([name, m]) => [name, m.result, m.note].map(cell).join(","));
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["case,result,note\n" + lines.join("\n") + "\n"], { type: "text/csv" }));
+  link.download = `${data.feature}-marks.csv`;
+  link.click();
+  $("done").textContent = `Saved as ${link.download}. Tell Claude: "I read the outputs", and give your name.`;
+};
+show();
+</script>
+</html>

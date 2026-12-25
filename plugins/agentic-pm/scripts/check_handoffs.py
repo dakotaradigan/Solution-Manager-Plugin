@@ -32,6 +32,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import content_rules  # it imports this module too, so use it only inside functions
+import test_set  # the same
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "references" / "handoffs"
 
@@ -64,8 +65,8 @@ PR_TEXT = "handoff/pr-description.md"
 STEP_OF = {"metrics-baseline": "analytics", "evidence-pack": "research", "outcome-contract": "roadmap",
            "option-assessment": "prototype", "product-slice": "spec", "delivery-evidence": "develop"}
 
-# A slice that passed Gate A before 3.0.0-alpha.8 does not have all of these sections.
-NEW_IN_SLICE = ("Measurement", "Privacy and security", "Rollout", "Cost")
+# A slice that passed Gate A before 3.0.0-alpha.10 does not have all of these sections.
+NEW_IN_SLICE = ("Measurement", "Privacy and security", "Rollout", "Cost", "Test set")
 
 # A slice with this section starts from a ready spec or a small change. It holds the proof, the KPIs and the guardrails itself.
 SHORT = "Short path"
@@ -643,6 +644,7 @@ def check_feature(feature_dir):
     check_last_cycle(feature_dir, docs, issues)
     check_company_skills(feature_dir, docs, issues)
     content_rules.check(feature_dir, docs, issues)
+    test_set.check(feature_dir, docs, issues)
     if "engineering-handoff" in docs:
         check_pr_text(feature_dir, docs, issues)
     return issues

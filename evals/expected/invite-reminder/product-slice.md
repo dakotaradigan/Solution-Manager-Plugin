@@ -86,6 +86,10 @@ As an invited teammate, I want one reminder, so that I do not miss the invite in
 
 - Load: the daily job ends in under 5 minutes under 10,000 open invites, measured by the job log.
 
+## Test set
+
+n/a: the reminder goes out or it does not, so the acceptance tests are enough.
+
 ## Out of scope
 
 - A second reminder, and a reminder in the app.

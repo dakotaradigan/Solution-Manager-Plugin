@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -13,6 +14,7 @@ FORMATS = {  # custodian: (separator, cost basis column)
     "schwab": (",", "Cost Basis"),
     "fidelity": ("|", "Cost Basis Total"),
 }
+TOTAL = re.compile(r"((account|grand) )?totals?", re.I)  # a line that sums the others, and not a position
 
 
 @dataclass
@@ -49,12 +51,13 @@ def _number(text):
 
 def _read(text):
     """Return (custodian, rows as dicts), or (None, []) for a format that we do not read."""
-    header = text.partition("\n")[0]
-    for custodian, (separator, basis) in FORMATS.items():
-        if {"Symbol", "Quantity", basis} <= {name.strip() for name in header.split(separator)}:
-            rows = csv.DictReader(io.StringIO(text), delimiter=separator, skipinitialspace=True)
-            rows.fieldnames = [name.strip() for name in rows.fieldnames]
-            return custodian, list(rows)
+    lines = text.splitlines(keepends=True)
+    for start, header in enumerate(lines):  # custodians put the account and the date above the header
+        for custodian, (separator, basis) in FORMATS.items():
+            if {"Symbol", "Quantity", basis} <= {name.strip() for name in header.split(separator)}:
+                rows = csv.DictReader(io.StringIO("".join(lines[start:])), delimiter=separator, skipinitialspace=True)
+                rows.fieldnames = [name.strip() for name in rows.fieldnames]
+                return custodian, list(rows)
     return None, []
 
 
@@ -69,6 +72,8 @@ def upload_file(account, filename, content):
         basis = FORMATS[custodian][1]
         for row in rows:
             symbol = (row["Symbol"] or "").strip()
+            if TOTAL.fullmatch(symbol):
+                continue
             holdings.positions.append(ParsedPosition(symbol, lookup(symbol), _number(row["Quantity"]), _number(row[basis])))
     account.files.append(holdings)
     return holdings

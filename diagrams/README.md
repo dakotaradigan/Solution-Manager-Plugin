@@ -74,11 +74,13 @@ Scoring that shrinks the funnel:
 
 | Criterion | Question |
 |-----------|----------|
+| Reach | Which share of the users that the KPI counts does it touch? |
+| Value | How far does it move the KPI for each of them, on the way from baseline to target? |
+| Confidence | How strong is the evidence for these two? |
 | Cost | What does it take to build and run it (people, agents, infrastructure)? |
 | Time to market | How soon do users see it, and how soon do we learn whether it worked? |
-| Value | Expected move in the metrics: conversion up, LTV up, churn down, strategic fit |
 
-`Score = Value x Confidence / (Cost + Time to market)`
+`Score = Reach x Value x Confidence / (Cost + Time to market)`
 
 ## 3. Gates and feature stages
 

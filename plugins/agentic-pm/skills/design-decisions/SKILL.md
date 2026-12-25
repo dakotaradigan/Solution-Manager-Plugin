@@ -18,14 +18,15 @@ How to compare real options and write down why one won.
 
 | Dimension | Question |
 |-----------|----------|
-| Value | Which KPIs does it move, and by how much? |
+| Reach | Which share of the users does it touch? |
+| Value | Which KPI does it move, and by how much? |
 | Cost | Build and run cost (people, agents, infrastructure) |
 | Time to market | When do users see it, and when do we learn if it works? |
 | Complexity | How hard is it to build and to operate? |
 | Reversibility | How hard is it to undo or change later? Often underweighted. |
 | Risk | What could go wrong, and how bad is it? |
 
-Cost, Time to market and Value use the bands from the `prioritization-scoring` skill, so options compare with the backlog.
+Reach, Value, Cost and Time to market are scored by the `prioritization-scoring` skill, so options compare with the backlog.
 
 ## Decision record (inside the slice's Design section)
 

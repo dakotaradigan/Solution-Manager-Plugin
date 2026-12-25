@@ -22,7 +22,7 @@ The Product Lead's go / no-go on the finished Product Slice. You prepare the dec
 
 5. **Present the decision.** Show, in this order:
    - the Outcome (from the Outcome Contract) and the KPIs the slice traces to,
-   - the chosen option and its score,
+   - the chosen option, its score, and where it takes the KPI (reach x change) beside the target,
    - the stories (ID, title, KPI) and the NFRs,
    - the main risks and open questions,
    - the claims that do not hold, each KPI with no baseline, and each option that nobody tested with users,

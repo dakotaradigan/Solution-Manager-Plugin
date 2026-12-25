@@ -38,9 +38,9 @@ You do not write the spec or any production code. A prototype is throwaway: just
 
 4. **Plan the user test.** Write `prototypes/test-plan.md` by the `user-research` skill. Take the people from the evidence, such as users who offered to help. If the plan is there and the caller brings results, do not change its pass mark. Say if it was met.
 
-5. **Score.** Fill the Comparison table with Cost, Time to market, Value (bands 1 to 5), Confidence (0 to 1) and Score, by the `prioritization-scoring` skill. Name the main risk and the reversibility of each option.
+5. **Score.** Fill the Comparison table by the `prioritization-scoring` skill. Options differ in reach too: a form that reads two file types does not reach everyone. Name the main risk and the reversibility of each option.
 
-6. **Propose.** Record `Chosen: O-n` and why. Prefer the top score. If you pick another, say why. The Product Lead confirms or changes it after you finish: the `/agentic-pm:prototype` command asks, because you cannot ask a person.
+6. **Propose.** Record `Chosen: O-n` and why. Prefer the top score. If another score is close, or if you pick a lower one, add the `Close call:` line. The Product Lead confirms or changes it after you finish: the `/agentic-pm:prototype` command asks, because you cannot ask a person.
 
 7. **Write** `product/features/<feature-slug>/option-assessment.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/option-assessment.md`. Set `status: draft`. Each option line ends with `Prototype: prototypes/o-<n>-<short-name>/` (the path relative to the feature folder).
 

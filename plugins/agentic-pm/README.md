@@ -4,7 +4,7 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.5.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.6.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -33,7 +33,7 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:setup` | Let the agents use your company's own skills and data. |
 | `/agentic-pm:status` | Funnel view plus a check of every handoff file. |
 | `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your files and the web. |
-| `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. |
+| `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. Without a feature: now, next and later for all of them. |
 | `/agentic-pm:prototype` | Product Lead: prototype and score options, record the chosen one. |
 | `/agentic-pm:spec` | Architect: write the Product Slice, ready for Gate A. |
 | `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
@@ -70,6 +70,16 @@ Put your files in `research/`, or give links to `/agentic-pm:research`.
 - **Nothing is skipped in silence.** If a file cannot be read, such as a recording, the result names it and says why.
 
 When only people can close a gap, you get help with that too. Research writes an interview guide, and the prototype step writes a plan for a user test with a pass mark. You do the talks and add the notes.
+
+## One roadmap for all features
+
+Run `/agentic-pm:roadmap` without a feature. It puts your open features, and the backlog ideas that nobody started, in one table: now, next, later and not doing. Each row says what the KPI should do, such as "9 to about 6.5 days (target 6)".
+
+- **The score gives the first order.** How many features fit in Now is your number: "Features at the same time" in `product/team-context.md`.
+- **You have the last word.** Say what to move and why. The roadmap keeps your reason, also when the scores change.
+- **It stays current.** The table is made from the features' own files, so nobody has to maintain it.
+
+An example: [`evals/expected/roadmap.md`](../../evals/expected/roadmap.md).
 
 ## Use your company's skills and data
 
@@ -129,7 +139,7 @@ cp ../Agentic-PM/sample-data/metrics/trial-funnel.csv metrics/
 An agent can write a page that looks complete and says nothing. So a script checks the content too:
 
 - **No proof, no finding.** Each finding has the exact words or a computed number from its source. The script looks each one up again. Every input is a source, or the pack says why not.
-- **Numbers, not wishes.** A KPI has a baseline, a target and a date. No score is more certain than its evidence.
+- **Numbers, not wishes.** A KPI has a baseline, a target and a date. A score says who an item reaches, from which finding, and how far it moves the KPI. It is never more certain than its evidence. When two scores are close, the file has to say so.
 - **Something to try, something to test.** Each option has a prototype, and notes from a user test or a plan for one. Each criterion says "Given, when, then". The design says how each KPI is recorded.
 - **A GO is for one version.** If the contract, the option or the slice changes after a GO, Gate A opens again.
 

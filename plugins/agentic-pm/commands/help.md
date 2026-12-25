@@ -10,7 +10,7 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.5
+Agentic-PM 3.0.0-alpha.6
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
@@ -31,6 +31,7 @@ THE STEPS, IN ORDER                                        WRITES
 ANY TIME
   /agentic-pm:start    The next step for each feature
   /agentic-pm:status   All features, and a check of every file
+  /agentic-pm:roadmap  Without a feature: now, next and later for all of them
   /agentic-pm:setup    Use your company's own skills and data
 
 WHO DECIDES
@@ -46,5 +47,6 @@ SAFETY
 FILES
   product/team-context.md            your team, KPIs, repositories and skills
   product/funnel.md                  all features at a glance
+  product/roadmap.md                 now, next and later, with your changes
   product/features/<feature>/        the files each step writes
 ```

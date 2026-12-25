@@ -11,7 +11,7 @@
 5. Check that every agent can load the skills it names, and break that too.
 6. Check that the company skills a team lists are used and named in the handoff.
 7. Check that no command, help text or next step sends the user to a dead end.
-8. Run the scripts that start a new round, pack a branch and block a push.
+8. Run the scripts that start a new round, pack a branch, block a push, read files and make the roadmap.
 
 Usage: python3 evals/run_evals.py
 Exit code is 0 when every case behaves as expected.
@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "evals"))
 import check_handoffs as ch  # noqa: E402
 import content_rules  # noqa: E402
 import agent_checks as ac  # noqa: E402
+import roadmap_checks  # noqa: E402
 import script_checks  # noqa: E402
 import source_checks  # noqa: E402
 import skill_checks as sc  # noqa: E402
@@ -150,6 +151,12 @@ def rework(target):
     return chain(REWORK, edit(GATE_A, "## Conditions\n\n", f"## Conditions\n\n- Rework: {target}\n"))
 
 
+# Before 3.0.0-alpha.6 a score had no Reach.
+OLD_SCORE = chain(edit(CONTRACT, "| Type | Reach |", "| Type | Audience |"), edit(CONTRACT, "| 0.78 | E-1, E-2 |", "| 1.25 | E-1, E-2 |"),
+                  edit(CONTRACT, "| 0.23 | E-1 |", "| 0.38 | E-1 |"), edit(CONTRACT, "| 0.01 | E-3 |", "| 0.14 | E-3 |"))
+# The second item scores 0.62 beside 0.78.
+CLOSER = ("| 3 (KPI-1 +1 point) | 0.5 | 2 | 2 | 0.23 |", "| 4 (KPI-1 +2 points) | 0.75 | 2 | 1 | 0.62 |")
+
 # Valid states that must pass with zero issues.
 POSITIVE_CASES = [
     ("a REWORK that says what goes back", rework("slice")),
@@ -163,13 +170,16 @@ POSITIVE_CASES = [
     ("waiting for the engineers", WAITING),
     ("engineers ask for changes", CHANGES),
     ("raw numbers beside bands",
-     chain(edit(CONTRACT, "| 2 | 1 | 4 | 0.75 | 1.00 |", "| 2 (€20k) | 1 (1 wk) | 4 | 0.75 | 1.00 |"), approve)),
+     chain(edit(CONTRACT, "| 0.75 | 2 | 1 | 0.78 |", "| 0.75 | 2 (€20k) | 1 (1 wk) | 0.78 |"), approve)),
     ("story heading with a colon after the ID",
      chain(edit(SLICE, "### S-2 Invite a teammate", "### S-2: Invite a teammate"), approve)),
     ("a ticked criterion and a new front matter line do not reopen Gate A",
      chain(edit(SLICE, "- [ ] Given the checklist", "- [x] Given the checklist"), edit(SLICE, "status: handed-off", "company_skills: [x]\nstatus: handed-off"))),
     ("a quote with a line break, capitals and curly quotes",
      edit(PACK, '"The import just stopped, no message."', "“the import just stopped,  No Message.”")),
+    ("a score from before Reach, after a GO", chain(OLD_SCORE, approve)),
+    ("a close call that the file names",
+     chain(edit(CONTRACT, *CLOSER), edit(CONTRACT, "\n## Dependencies", "\nClose call: Usage-based trial extension. It needs a new billing rule first.\n\n## Dependencies"), approve)),
     ("a baseline that nobody measured", chain(edit(CONTRACT, "| 38% | 55% |", "| unknown | 55% |"), approve)),
     ("options that nobody tested yet", chain(edit(OPTIONS, "Notes: prototypes/o2-tour/test-notes.md", "Not tested with users yet."), approve)),
     ("a person named Claude signs Gate A",
@@ -186,6 +196,7 @@ POSITIVE_CASES = [
 
 # Only the Evidence Pack is there, as after /agentic-pm:research.
 PACK_ONLY = chain(AT_GATE_B, remove(GATE_B, QA, GATE_A, SLICE, OPTIONS, CONTRACT))
+PACK_AND_CONTRACT = chain(AT_GATE_B, remove(GATE_B, QA, GATE_A, SLICE, OPTIONS))
 
 
 def new_source(name, *steps):
@@ -227,15 +238,15 @@ NEGATIVE_CASES = [
     # Options
     ("chosen option does not exist", edit(OPTIONS, "Chosen: O-1", "Chosen: O-3"), "UNKNOWN_OPTION"),
     ("Gate A names another option", edit(GATE_A, "O-1 Side-panel checklist", "O-2 Guided tour"), "OPTION_MISMATCH"),
-    ("wrong option score", edit(OPTIONS, "| 0.5 | 0.50 | Users skip it |", "| 0.5 | 0.90 | Users skip it |"), "SCORE_MISMATCH"),
+    ("wrong option score", edit(OPTIONS, "| 0.31 | Users skip it |", "| 0.90 | Users skip it |"), "SCORE_MISMATCH"),
     # Scoring
-    ("score does not match formula", edit(CONTRACT, "| 0.75 | 1.00 |", "| 0.75 | 1.50 |"), "SCORE_MISMATCH"),
+    ("score does not match formula", edit(CONTRACT, "| 0.78 | E-1, E-2 |", "| 1.50 | E-1, E-2 |"), "SCORE_MISMATCH"),
     ("backlog not sorted by score",
-     edit(CONTRACT, "| 3 | 0.5 | 0.38 | E-1 |", "| 3 | 0.5 | 0.38 | E-1 |\n| 4 | Dark mode | customer-request | 1 | 1 | 5 | 1 | 2.50 | E-2 |"),
+     edit(CONTRACT, "| 0.23 | E-1 |", "| 0.23 | E-1 |\n| 4 | Dark mode | customer-request | 100% (all) | 5 (KPI-1 +3) | 1 | 1 | 1 | 2.50 | E-2 |"),
      "RANK_ORDER"),
-    ("band above 5", edit(CONTRACT, "| 2 | 1 | 4 | 0.75 | 1.00 |", "| 2 | 1 | 6 | 0.75 | 1.00 |"), "BAD_BAND"),
-    ("cost 0 and time 0 (no crash)", edit(CONTRACT, "| 4 | 3 | 3 | 0.5 | 0.21 |", "| 0 | 0 | 3 | 0.5 | 0.21 |"), "BAD_BAND"),
-    ("confidence above 1", edit(CONTRACT, "| 2 | 2 | 3 | 0.5 | 0.38 |", "| 2 | 2 | 3 | 1.5 | 0.38 |"), "BAD_CONFIDENCE"),
+    ("band above 5", edit(CONTRACT, "| 5 (KPI-1 +4.3 points) |", "| 6 (KPI-1 +4.3 points) |"), "BAD_BAND"),
+    ("cost 0 and time 0 (no crash)", edit(CONTRACT, "| 0.25 | 4 | 3 | 0.01 |", "| 0.25 | 0 | 0 | 0.01 |"), "BAD_BAND"),
+    ("confidence above 1", edit(CONTRACT, "| 0.5 | 2 | 2 | 0.23 |", "| 1.5 | 2 | 2 | 0.23 |"), "BAD_CONFIDENCE"),
     ("empty backlog", drop_lines(CONTRACT, r"\| [123] \| "), "EMPTY_BACKLOG"),
     ("no guardrails", drop_lines(CONTRACT, r"\| G-1 \|"), "NO_GUARDRAILS"),
     # Traceability
@@ -245,7 +256,7 @@ NEGATIVE_CASES = [
     ("story with no acceptance criteria",
      edit(SLICE, "  - [ ] Given the checklist is open", "  Given the checklist is open"), "STORY_NO_AC"),
     ("slice with no stories", empty_section(SLICE, "Stories"), "NO_STORIES"),
-    ("backlog cites unknown evidence", edit(CONTRACT, "| 0.21 | E-3 |", "| 0.21 | E-8 |"), "UNKNOWN_EVIDENCE"),
+    ("backlog cites unknown evidence", edit(CONTRACT, "| 0.01 | E-3 |", "| 0.01 | E-8 |"), "UNKNOWN_EVIDENCE"),
     ("story not verified by QA", edit(QA, "| S-2 | Invite sent", "| S-1 | Invite sent"), "STORY_NOT_VERIFIED"),
     ("READY with a failed result",
      FAILED, "READY_WITH_FAILURES"),
@@ -255,7 +266,7 @@ NEGATIVE_CASES = [
     ("story heading without an ID", edit(SLICE, "### S-1 Show the checklist", "### Show the checklist"), "STORY_NO_ID"),
     ("finding cites unknown source", edit("evidence-pack.md", "Sources: SRC-3. Confidence: high", "Sources: SRC-9. Confidence: high"), "UNKNOWN_SOURCE"),
     ("finding cites no source", edit("evidence-pack.md", "Sources: SRC-3. Confidence: high", "Confidence: high"), "FINDING_NO_SOURCE"),
-    ("confidence above 0.25 with no evidence", edit(CONTRACT, "| 0.21 | E-3 |", "| 0.21 | none |"), "UNEVIDENCED_CONFIDENCE"),
+    ("confidence above 0.25 with no evidence", edit(CONTRACT, "| 0.23 | E-1 |", "| 0.23 | none |"), "UNEVIDENCED_CONFIDENCE"),
     ("file names another feature", edit(SLICE, "feature: onboarding-checklist", "feature: dark-mode"), "FEATURE_MISMATCH"),
     ("READY with a blank result",
      edit(QA, "| pass | test_invite_from_checklist |", "|  | test_invite_from_checklist |"), "BAD_RESULT"),
@@ -298,7 +309,18 @@ NEGATIVE_CASES = [
     ("a date in words", edit(CONTRACT, "| 2027-03-31 |", "| next spring |"), "VAGUE_KPI"),
     ("a guardrail in words", edit(CONTRACT, "| Not above 4 |", "| Not many |"), "VAGUE_KPI"),
     ("a baseline that is not in the evidence", edit(CONTRACT, "| 38% | 55% |", "| 41% | 55% |"), "BASELINE_NOT_PROVEN"),
-    ("more confidence than the evidence allows", edit(CONTRACT, "| 4 | 3 | 3 | 0.5 | 0.21 |", "| 4 | 3 | 3 | 0.9 | 0.39 |"), "CONFIDENCE_ABOVE_EVIDENCE"),
+    ("more confidence than the evidence allows", edit(CONTRACT, "| 0.25 | 4 | 3 | 0.01 |", "| 0.9 | 4 | 3 | 0.05 |"), "CONFIDENCE_ABOVE_EVIDENCE"),
+    ("a new score without Reach", chain(PACK_AND_CONTRACT, OLD_SCORE), "NO_REACH"),
+    ("a reach above 100%", edit(CONTRACT, "| 62% (E-1) | 3", "| 620% (E-1) | 3"), "BAD_REACH"),
+    ("a reach that its finding does not have", edit(CONTRACT, "| 62% (E-1) | 5", "| 80% (E-1) | 5"), "REACH_NOT_PROVEN"),
+    ("a reach from nowhere", edit(CONTRACT, "| 62% (E-1) | 5", "| 62% | 5"), "REACH_NOT_PROVEN"),
+    ("a guess with more confidence than a guess has", edit(CONTRACT, "| 0.25 | 4 | 3 | 0.01 |", "| 0.5 | 4 | 3 | 0.03 |"), "REACH_NOT_PROVEN"),
+    ("a high value with no KPI", edit(CONTRACT, "| 5 (KPI-1 +4.3 points) |", "| 5 |"), "VALUE_NOT_A_MOVE"),
+    ("a value band that is too high for its move", edit(CONTRACT, "| 3 (KPI-1 +1 point) |", "| 4 (KPI-1 +1 point) |"), "VALUE_NOT_A_MOVE"),
+    ("a move in the wrong direction", edit(CONTRACT, "| 3 (KPI-1 +1 point) |", "| 3 (KPI-1 -1 point) |"), "VALUE_NOT_A_MOVE"),
+    ("a value for a KPI that does not exist", edit(OPTIONS, "| 5 (KPI-1 +4.3 points) |", "| 5 (KPI-7 +4.3 points) |"), "VALUE_NOT_A_MOVE"),
+    ("a close call that nobody mentions", edit(CONTRACT, *CLOSER), "CLOSE_CALL"),
+    ("a pick with a lower score, without a word about it", edit(OPTIONS, "Chosen: O-1", "Chosen: O-2"), "CLOSE_CALL"),
     # Content: options and stories
     ("an option with only a README", remove("prototypes/o2-tour/index.html", "prototypes/o2-tour/test-notes.md"), "PROTOTYPE_MISSING"),
     ("a user test with no notes", edit(OPTIONS, "Notes: prototypes/o2-tour/test-notes.md", ""), "TEST_NOT_RECORDED"),
@@ -314,7 +336,7 @@ NEGATIVE_CASES = [
     ("a KPI target that changed after GO", edit(CONTRACT, "| 8% | 11% |", "| 8% | 9% |"), "CHANGED_AFTER_GO"),
     ("a GO that names no version", drop_lines(GATE_A, r"- Approved version:"), "NO_APPROVED_VERSION"),
     # Structure
-    ("short table row", edit(OPTIONS, "| O-2 | 1 | 1 | 2 | 0.5 | 0.50 | Users skip it |", "| O-2 | 1 | 1 | 2 | 0.5 |"), "SHORT_ROW"),
+    ("short table row", edit(OPTIONS, "| 1 | 1 | 0.31 | Users skip it |", "| 1 | 1 | 0.31 |"), "SHORT_ROW"),
     ("required section missing", drop_section("evidence-pack.md", "Gaps and open questions"), "MISSING_SECTION"),
     ("placeholder left in", edit(OPTIONS, "The side-panel checklist. It has", "{{option}}. It has"), "PLACEHOLDER"),
     ("upstream file missing", remove(OPTIONS), "MISSING_UPSTREAM"),
@@ -443,7 +465,7 @@ AGENT_CASES = [
      chain(edit_all(PACK, ", SRC-5", ""), edit_all(PACK, "Sources: SRC-5", "Sources: SRC-4"), drop_lines(PACK, r"  - Proof: SRC-5")),
      research_check, "SOURCE_UNUSED"),
     ("pick is not a backlog item",
-     edit(CONTRACT, "Standard intake form with custodian file ingestion (rank 1).", "A new mobile app."), ac.check_roadmap, "PICK_NOT_IN_BACKLOG"),
+     chain(edit(CONTRACT, "Standard intake form with custodian file ingestion (rank 1).", "A new mobile app."), remove(OPTIONS, SLICE)), ac.check_roadmap, "PICK_NOT_IN_BACKLOG"),
     ("only one backlog item", drop_lines(CONTRACT, r"\| [2-6] \| "), ac.check_roadmap, "TOO_FEW_ITEMS"),
     ("reference Option Assessment passes prototype checks", lambda d: None, ac.check_prototype, None),
     ("reference Product Slice passes spec checks", lambda d: None, ac.check_spec, None),
@@ -627,7 +649,7 @@ def main():
         for i in issues if not ok else []:
             print(f"      {i.code} {i.file}: {i.message}")
 
-    script_results = script_checks.run() + source_checks.run()
+    script_results = script_checks.run() + source_checks.run() + roadmap_checks.run()
     for name, problem in script_results:
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))

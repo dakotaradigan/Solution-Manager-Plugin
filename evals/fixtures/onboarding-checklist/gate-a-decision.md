@@ -29,7 +29,7 @@ Highest score, best prototype result, and it targets the strongest conversion si
 
 - Name: Product Lead (sample)
 - Date: 2026-12-03
-- Approved version: 89ef1376c3
+- Approved version: 072d2b42f2
 
 ## Handoff
 

@@ -5,7 +5,7 @@ checks say whether an agent did its job on a known input:
 
 - research-agent: every input file is a source or named as not read, every
   source is used, and there are enough findings.
-- roadmap-agent: the backlog has real choices, and the pick is a backlog item.
+- roadmap-agent: the backlog has real choices.
 - prototype-agent: real options, all compared and tried.
 - spec-design-agent: a slice, and no gate file.
 - development-agent: evidence left PENDING for QA, every cited test exists,
@@ -49,7 +49,7 @@ def check_research(feature_dir, project_root, inputs_dir):
 
 
 def check_roadmap(feature_dir):
-    """Check an Outcome Contract for real choices and a valid pick."""
+    """Check an Outcome Contract for real choices. The checker itself looks at the scores and the pick."""
     feature_dir = Path(feature_dir)
     issues = [i for i in ch.check_feature(feature_dir)]
     contract = (feature_dir / "outcome-contract.md").read_text()
@@ -57,9 +57,6 @@ def check_roadmap(feature_dir):
     items = [(ch.column(header, r, "Item") or "").strip() for r in rows]
     if len(items) < MIN_BACKLOG:
         issues.append(ch.Issue("TOO_FEW_ITEMS", "outcome-contract.md", f"Fewer than {MIN_BACKLOG} backlog items to choose from."))
-    picked = ch.section(contract, "Picked feature")
-    if not any(item and item in picked for item in items):
-        issues.append(ch.Issue("PICK_NOT_IN_BACKLOG", "outcome-contract.md", "'Picked feature' does not name a backlog item."))
     return issues
 
 

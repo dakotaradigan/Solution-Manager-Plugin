@@ -18,10 +18,10 @@ Turns an Outcome Contract's picked feature into compared, prototyped options and
 
 3. **Check the input.** `outcome-contract.md` must exist, pass the checker, and not be a draft. If not, suggest `/agentic-pm:roadmap <slug>`.
 
-4. **Run the agent.** Launch the `agentic-pm:prototype-agent` agent with the slug. It builds the prototypes, scores the options and proposes one, with `status: draft`. If `option-assessment.md` is already there as a draft, skip this step and confirm that draft.
+4. **Run the agent.** Launch the `agentic-pm:prototype-agent` agent with the slug. It builds the prototypes, scores the options and proposes one, with `status: draft`. If `option-assessment.md` is already there as a draft, skip this step and confirm that draft. But if the user brings results of a user test, run the agent with them.
 
 5. **Show the proposal.** Print the comparison table, the proposed option, the prototype folders (with how to open each), and the checker result.
 
-6. **Confirm with the Product Lead.** You ask this, because an agent cannot ask a person. Ask them to try the prototypes first. Then ask: "Go with O-n, or choose another option?" Put the answer in the file (`Chosen:` and why), run the checker again, and set `status: handed-off` only after an answer.
+6. **Confirm with the Product Lead.** You ask this, because an agent cannot ask a person. Ask them to try the prototypes first. Then ask: "Go with O-n, choose another option, or test with users first?" For a test, show the people, the tasks and the pass mark from `prototypes/test-plan.md`, and stop. The user runs this command again with the notes. Else put the answer in the file (`Chosen:` and why), run the checker again, and set `status: handed-off` only after an answer.
 
 7. **Next step.** Offer `/agentic-pm:spec <slug>`.

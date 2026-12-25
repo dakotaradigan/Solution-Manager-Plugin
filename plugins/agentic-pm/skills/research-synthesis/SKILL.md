@@ -1,6 +1,6 @@
 ---
 name: research-synthesis
-description: Use when turning raw inputs (interviews, surveys, workshop notes, support tickets, analytics exports, goals, tech-debt notes) into the findings of an Evidence Pack. Gives the source types, ID rules and confidence rules.
+description: Use when turning raw inputs (interviews, surveys, workshop notes, support tickets, analytics exports, goals, web pages) into the findings of an Evidence Pack. Gives the source types, ID rules and confidence rules.
 user-invocable: false
 ---
 
@@ -15,7 +15,7 @@ Tag every source with one type. These match the funnel's "Sources: sense" column
 | Type | Examples |
 |------|----------|
 | goals | Strategy docs, OKRs, initiative briefs |
-| market | Competitor notes, pricing pages, analyst reports, win/loss debriefs |
+| market | Competitor pages, prices, reviews, analyst reports, win/loss debriefs |
 | customers | Interviews, surveys, support tickets, sales call notes, requests |
 | development | Tech-debt lists, incident reviews, platform ideas, codebase discovery |
 | analytics | Funnels, usage exports, drop-off reports |
@@ -23,7 +23,7 @@ Tag every source with one type. These match the funnel's "Sources: sense" column
 
 ## IDs
 
-- Each input file or link is one source: `SRC-1`, `SRC-2` ... in the Sources table, with its real path.
+- Each input file or web page is one source: `SRC-1`, `SRC-2` ... in the Sources table, with the Location that `sources.py` printed. For a copy, that is `sources/report.pdf.txt (from research/report.pdf)`.
 - Each finding is `**E-n**`, one distinct point, with the `SRC-n` IDs behind it.
 - A finding never cites a source that is not in the table.
 
@@ -52,6 +52,7 @@ The level limits the scoring confidence later: low 0.25, medium 0.5, high up to 
 ## Rules
 
 - Every finding traces to a source. Do not invent data.
+- A company's own page proves what that company says, not that it is true. Write "Acme says ...", and look for a second source.
 - Write down each clear need, also one that only a small group has, such as compliance. If you leave one out, say so under "Gaps and open questions".
 - Keep verbatim quotes short, and mark them as quotes.
 - Contradictions between segments are findings. Write them down, do not average them away.

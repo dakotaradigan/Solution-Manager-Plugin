@@ -16,9 +16,11 @@ status: {{draft | handed-off}}
 
 ## Sources
 
+Inputs: {{`research/`, the web}}
+
 | ID | Type | Location | Date |
 |----|------|----------|------|
-| SRC-1 | {{goals \| market \| customers \| development \| analytics \| product-metrics}} | {{file path or link}} | {{YYYY-MM-DD}} |
+| SRC-1 | {{goals \| market \| customers \| development \| analytics \| product-metrics}} | {{research/notes.md, or sources/report.pdf.txt (from research/report.pdf)}} | {{YYYY-MM-DD}} |
 
 ## Findings
 
@@ -39,9 +41,20 @@ Each finding has an ID, its sources, a confidence level, and a proof from each s
 | Analytics | {{...}} |
 | Product metrics | {{...}} |
 
+### Competitors
+
+{{Only if the web is an input. Else delete this part.}}
+
+| Competitor | How it solves this problem | Price | Weak spot | Evidence |
+|------------|----------------------------|-------|-----------|----------|
+| {{name}} | {{what it does today}} | {{price, or "not found"}} | {{what its users complain about, or "not found"}} | {{E-3, E-4}} |
+
+{{What this means for us: match it, beat it or leave it, and why.}}
+
 ## Gaps and open questions
 
-- {{What we do not know yet, and how to find out}}
+- {{Riskiest first: what we believe but do not know, what goes wrong if it is not true, and how to find out}}
+- {{Not read: a file that nobody could read, and why}}
 
 ## Handoff
 

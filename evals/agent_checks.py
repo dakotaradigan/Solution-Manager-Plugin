@@ -3,8 +3,8 @@
 The handoff checker says whether a file is well formed, proven and testable. These
 checks say whether an agent did its job on a known input:
 
-- research-agent: every input file is a source, every source is used, and
-  there are enough findings.
+- research-agent: every input file is a source or named as not read, every
+  source is used, and there are enough findings.
 - roadmap-agent: the backlog has real choices, and the pick is a backlog item.
 - prototype-agent: real options, all compared and tried.
 - spec-design-agent: a slice, and no gate file.
@@ -24,10 +24,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "plugins" / "agentic-pm" / "scripts"))
 import check_handoffs as ch  # noqa: E402
+import sources  # noqa: E402
 
 MIN_FINDINGS = 3
 MIN_BACKLOG = 2
-INPUT_SUFFIXES = {".md", ".txt", ".csv"}
 
 
 def check_research(feature_dir, project_root, inputs_dir):
@@ -35,14 +35,13 @@ def check_research(feature_dir, project_root, inputs_dir):
     feature_dir, project_root, inputs_dir = Path(feature_dir), Path(project_root), Path(inputs_dir)
     issues = [i for i in ch.check_feature(feature_dir)]
     pack = (feature_dir / "evidence-pack.md").read_text()
-    header, rows = ch.parse_table(ch.section(pack, "Sources"))
-    listed = {row[0]: (ch.column(header, row, "Location") or "").strip() for row in rows}
-    wanted = {str(p.relative_to(project_root)) for p in inputs_dir.rglob("*") if p.suffix in INPUT_SUFFIXES and p.is_file()}
-    for missing in sorted(wanted - set(listed.values())):
-        issues.append(ch.Issue("INPUT_NOT_COVERED", "evidence-pack.md", f"Input '{missing}' is not listed as a source."))
+    _, rows = ch.parse_table(ch.section(pack, "Sources"))
+    wanted = [p.relative_to(project_root).as_posix() for p in sources.files(inputs_dir)]
+    for missing in [path for path in wanted if path not in pack]:
+        issues.append(ch.Issue("INPUT_NOT_COVERED", "evidence-pack.md", f"Input '{missing}' is not in the pack."))
     findings = ch.section(pack, "Findings")
     used = set(re.findall(r"SRC-\d+", findings))
-    for sid in sorted(set(listed) - used):
+    for sid in sorted({row[0] for row in rows} - used):
         issues.append(ch.Issue("SOURCE_UNUSED", "evidence-pack.md", f"{sid} is listed but no finding cites it."))
     if len(re.findall(r"\*\*E-\d+\*\*", findings)) < MIN_FINDINGS:
         issues.append(ch.Issue("TOO_FEW_FINDINGS", "evidence-pack.md", f"Fewer than {MIN_FINDINGS} findings."))

@@ -17,7 +17,7 @@ status: {{draft | handed-off}}
 
 ## What the prototypes showed
 
-- **O-1** {{what we learned}}. {{"Not tested with users yet", or "Notes: prototypes/o-1-name/test-notes.md"}}
+- **O-1** {{what we learned}}. {{"Not tested with users yet. Plan: prototypes/test-plan.md", or "Notes: prototypes/o-1-name/test-notes.md"}}
 - **O-2** {{...}}
 
 ## Comparison

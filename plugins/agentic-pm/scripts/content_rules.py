@@ -3,8 +3,10 @@
 check_handoffs.py checks the shape of the files and calls check() for their content:
 
 1. A finding is proven. Its quote is in the source, and its numbers are in the proof.
+   Every input is read, or the pack says why not. What a competitor does is a finding.
 2. A KPI is a number with a date, and no Confidence is higher than the evidence allows.
-3. An option has something to try. A story has something to test.
+3. An option has something to try, and a user test or a plan for one. A story has
+   something to test.
 4. A GO belongs to the version that the person saw.
 
 A script cannot judge if an idea is good. The Product Lead does that.
@@ -12,11 +14,13 @@ A script cannot judge if an idea is good. The Product Lead does that.
 
 import hashlib
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 
 import check_handoffs as ch  # it imports this module too, so use ch only inside functions
 import facts
+import sources
 
 MEASURED = {"analytics", "product-metrics"}
 SOURCE_TYPES = MEASURED | {"goals", "market", "customers", "development"}
@@ -47,14 +51,20 @@ def items(text, title):
 
 
 def plain(text):
-    """Text without markdown marks, line breaks, capitals and curly quotes, so that a quote can be found."""
+    """Text without markdown marks, line breaks, capitals, curly quotes and joined letters, so that a quote can be found."""
+    text = unicodedata.normalize("NFKC", text)
     return " ".join(re.sub(r"[*`>]", " ", text.translate(str.maketrans("“”‘’", "\"\"''"))).split()).lower()
 
 
 def find_file(location, feature_dir):
     """The file at a Location, seen from the feature folder or a folder above it."""
+    place = find_place(location, feature_dir)
+    return place if place and place.is_file() else None
+
+
+def find_place(location, feature_dir):
     folder = Path(feature_dir).resolve()
-    return next((d / location for d in (folder, *folder.parents) if location and (d / location).is_file()), None)
+    return next((d / location for d in (folder, *folder.parents) if location and (d / location).exists()), None)
 
 
 # ---------------------------------------------------------------- the four rules
@@ -82,14 +92,15 @@ def check_evidence(pack, feature_dir, add):
     """Return the highest Confidence that each finding allows."""
     kinds, files, limits = {}, {}, {}
     for row in table(pack, "Sources"):
-        sid, location = row.get("ID"), row.get("Location", "").strip("`")
+        sid, location = row.get("ID"), re.sub(r" \(from .*\)$", "", row.get("Location", "").replace("`", ""))
         kinds[sid] = row.get("Type")
         if kinds[sid] not in SOURCE_TYPES:
             add("BAD_SOURCE", f"{sid}: Type is '{kinds[sid]}'. Use one of {', '.join(sorted(SOURCE_TYPES))}.")
-        if not location.startswith("http"):
-            files[sid] = find_file(location, feature_dir)
-            if files[sid] is None:
-                add("SOURCE_MISSING", f"{sid}: there is no file '{location}'.")
+        files[sid] = find_file(location, feature_dir)
+        if sources.is_web(location):
+            add("SOURCE_MISSING", f"{sid}: save the page with sources.py, so that its quotes can be looked up. Location is then 'sources/... (from {location})'.")
+        elif files[sid] is None:
+            add("SOURCE_MISSING", f"{sid}: there is no file '{location}'.")
     for eid, body in items(pack, "Findings"):
         claim, _, rest = body.partition("Sources:")
         cited = ch.ids(r"SRC-\d+", rest.partition("\n")[0])
@@ -110,6 +121,38 @@ def check_evidence(pack, feature_dir, add):
         elif level.group(1) == "high" and len(cited) < SOURCES_FOR_HIGH and not MEASURED & {kinds.get(s) for s in cited}:
             add("OVERSTATED", f"{eid} says high. That needs measured data or {SOURCES_FOR_HIGH} independent sources.")
     return limits
+
+
+def check_inputs(pack, feature_dir, add):
+    """Every file that the agent got is in the pack: as a source, or under the gaps with the reason."""
+    line = re.search(r"^Inputs: *(\S.*)", ch.section(pack, "Sources"), re.M)
+    if not line:
+        add("NO_INPUTS", "Sources has no line such as 'Inputs: `research/`, the web'. Name every file and folder that you got.")
+        return
+    for name in re.findall(r"`(.+?)`", line.group(1)):
+        place = find_place(name, feature_dir)
+        if place is None:
+            add("SOURCE_MISSING", f"Inputs: there is no file or folder '{name}'.")
+            continue
+        paths = [name if place.is_file() else f"{name.rstrip('/')}/{p.relative_to(place).as_posix()}" for p in sources.files(place)]
+        for path in paths:
+            if path not in pack:
+                add("NOT_READ", f"'{path}' is not in the pack. Read it, or name it under 'Gaps and open questions' and say why not.")
+
+
+def check_competitors(pack, wanted, add):
+    """A pack that used the web has a Competitors part. Each row stands on a finding from a market source."""
+    part = re.search(r"^### Competitors\n(.*?)(?=^##|\Z)", pack, re.M | re.S)
+    if not part:
+        if wanted:
+            add("NO_COMPETITORS", "The web is an input, but there is no '### Competitors' part. Say who else solves this problem, or that you found nobody.")
+        return
+    header, rows = ch.parse_table(part.group(1))
+    market = {row.get("ID") for row in table(pack, "Sources") if row.get("Type") == "market"}
+    proven = {eid for eid, body in items(pack, "Findings") if market & ch.ids(r"SRC-\d+", body)}
+    for row in (dict(zip(header, cells)) for cells in rows):
+        if not proven & ch.ids(r"E-\d+", row.get("Evidence", "")):
+            add("COMPETITOR_NOT_PROVEN", f"{row.get('Competitor')}: Evidence is '{row.get('Evidence', '')}'. Name a finding that has a market source.")
 
 
 def check_contract(text, docs, limits, add):
@@ -149,6 +192,12 @@ def check_options(text, feature_dir, add):
             add("TEST_NOT_RECORDED", f"{oid}: name the file with the notes of the user test, or write 'Not tested with users yet'.")
 
 
+    chosen = re.search(r"^Chosen: (O-\d+)", text, re.M)
+    plan = Path(feature_dir) / "prototypes" / "test-plan.md"
+    if chosen and UNTESTED in learned.get(chosen.group(1), "").lower() and not (plan.exists() and re.search(r"^- Pass: .*\d", ch.read(plan), re.M)):
+        add("NO_TEST_PLAN", f"No user has tried {chosen.group(1)}. prototypes/test-plan.md needs the people, the tasks, and a line '- Pass:' with a number.")
+
+
 def check_slice(text, add):
     stories, design = ch.section(text, "Stories"), ch.section(text, "Design")
     for story in re.split(r"^### ", stories, flags=re.M)[1:]:
@@ -186,6 +235,12 @@ def check(feature_dir, docs, issues):
         return lambda code, message: issues.append(ch.Issue(code, f"{name}.md", message))
 
     limits = check_evidence(docs["evidence-pack"], feature_dir, add_to("evidence-pack")) if "evidence-pack" in docs else {}
+    if "evidence-pack" in docs:
+        pack, add = docs["evidence-pack"], add_to("evidence-pack")
+        fresh = "outcome-contract" not in docs  # later, a new input is for the next cycle
+        if fresh:
+            check_inputs(pack, feature_dir, add)
+        check_competitors(pack, fresh and re.search(r"^Inputs:.*\bthe web\b", pack, re.M), add)
     if "outcome-contract" in docs:
         check_contract(docs["outcome-contract"], docs, limits, add_to("outcome-contract"))
     if "option-assessment" in docs:

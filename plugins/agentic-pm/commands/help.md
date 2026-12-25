@@ -10,14 +10,14 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.4
+Agentic-PM 3.0.0-alpha.5
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
 
 THE STEPS, IN ORDER                                        WRITES
   0  /agentic-pm:analytics   Read your numbers (optional)  Metrics baseline
-  1  /agentic-pm:research    Find the evidence             Evidence Pack
+  1  /agentic-pm:research    Read your files and the web   Evidence Pack
   2  /agentic-pm:roadmap     Set KPIs, score the backlog   Outcome Contract
   3  /agentic-pm:prototype   Try 2 to 4 options            Option Assessment
   4  /agentic-pm:spec        Write stories and design      Product Slice

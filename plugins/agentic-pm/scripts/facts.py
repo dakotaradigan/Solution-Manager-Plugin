@@ -22,8 +22,7 @@ def compute(path, fact):
     if not match:
         raise ValueError(f"'{fact}' is not a fact such as share(status = open)")
     kind, what, where = match.group(1), match.group(2).strip(), match.group(3) or ""
-    with open(path, newline="", encoding="utf-8-sig") as fh:
-        rows = [r for r in csv.DictReader(fh) if holds(r, where)]
+    rows = [r for r in table(path) if holds(r, where)]
     if kind == "count":
         return sum(holds(r, what) for r in rows)
     if not rows:
@@ -32,6 +31,23 @@ def compute(path, fact):
         return 100 * sum(holds(r, what) for r in rows) / len(rows)
     values = [number(cell(r, what)) for r in rows if cell(r, what)]
     return (statistics.fmean if kind == "mean" else statistics.median)(values)
+
+
+def table(path):
+    """The rows as dicts. Finds the separator (a comma, a semicolon or a tab), and the header below a title."""
+    best, found = -1, []
+    for delimiter in ",;\t":
+        with open(path, newline="", encoding="utf-8-sig") as fh:
+            lines = [line for line in csv.reader(fh, delimiter=delimiter) if any(line)]
+        filled = [sum(map(bool, line)) for line in lines]
+        start = next((i for i, n in enumerate(filled) if 2 * n > max(filled)), 0)
+        fit = sum(len(line) == len(lines[start]) > 1 for line in lines[start:])
+        if fit > best:
+            best, found = fit, lines[start:]
+    if not found:
+        raise ValueError("the file is empty")
+    header, *rows = found
+    return [dict(zip(header, row + [""] * (len(header) - len(row)))) for row in rows]
 
 
 def holds(row, conditions):
@@ -53,7 +69,7 @@ def holds(row, conditions):
 def cell(row, column):
     if column not in row:
         raise ValueError(f"there is no column '{column}'")
-    return (row[column] or "").strip()
+    return row[column].strip()
 
 
 if __name__ == "__main__":

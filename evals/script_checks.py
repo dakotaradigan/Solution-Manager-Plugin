@@ -217,7 +217,7 @@ def gates_belong_to_people(_tmp):
     wrong = [c for c in (f"echo GO >> {gate}", f"cat > '{gate}' <<X\nDecision: GO\nX", f"sed -i s/PENDING/GO/ {gate}", f"mv /tmp/x.md {gate}", f"tee {gate}",
                          f"rm {gate}", "cp a.md engineering-handoff.md", f"python3 -c \"open('{gate}', 'w')\"") if not denied("Bash", command=c)]
     wrong += [c for c in (f"cat {gate}", f"grep Decision {gate} 2>/dev/null", f"mv {gate} product/features/x/gate-a-decision-1.md",
-                          "python3 scripts/new_round.py product/features/x", f"if [ -f {gate} ]; then cat {gate}; fi") if denied("Bash", command=c)]
+                          "python3 scripts/new_round.py product/features/x", f"python3 '/a b/scripts/sources.py' product/features/x-2 {gate}", f"if [ -f {gate} ]; then cat {gate}; fi") if denied("Bash", command=c)]
     if wrong:
         return f"wrong answer for {wrong}"
 

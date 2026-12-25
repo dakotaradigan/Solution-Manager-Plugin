@@ -18,6 +18,8 @@ skills/
   handoff-artifacts/       the chain and its file rules
   prioritization-scoring/  cost / time to market / value
   research-synthesis/      source types, IDs, confidence
+  user-research/           interview guide, test plan, notes
+  competitor-research/     the company and its market first, then its competitors
   market-sizing/ win-loss-analysis/ codebase-discovery/
   design-decisions/        option tradeoffs and decision records
   requirements-generator/ nfr-definition/ canonical-data/ api-contracts/
@@ -31,7 +33,8 @@ references/
 hooks/hooks.json           stops our agents and their helpers from pushing, merging, deploying or deciding a gate
 scripts/                   Python, standard library only
   check_handoffs.py        handoff checker, and the only place that says what comes next
-  content_rules.py         what the product files must say: proofs, numbers, testable stories
+  content_rules.py         what the product files must say: inputs, proofs, numbers, testable stories
+  sources.py               text copies of Office, PDF and web pages, and what nobody can read
   facts.py                 one number from a CSV file, for a proof
   new_round.py             keeps the last round's files as a record
   pack_handoff.py          packs the verified branch for engineers

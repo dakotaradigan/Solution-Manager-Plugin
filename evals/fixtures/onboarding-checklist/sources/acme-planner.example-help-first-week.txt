@@ -1,0 +1,6 @@
+From: https://acme-planner.example/help/first-week (read 2026-12-02)
+
+Your first week with Acme Planner
+Each new workspace opens with a three-step checklist: create a board, add a task, invite a colleague.
+The checklist closes when you invite a colleague. You cannot open it again.
+The checklist is part of every plan, also the free one.

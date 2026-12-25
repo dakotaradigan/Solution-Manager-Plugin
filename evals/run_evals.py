@@ -32,6 +32,7 @@ import check_handoffs as ch  # noqa: E402
 import content_rules  # noqa: E402
 import agent_checks as ac  # noqa: E402
 import script_checks  # noqa: E402
+import source_checks  # noqa: E402
 import skill_checks as sc  # noqa: E402
 import ux_checks as ux  # noqa: E402
 
@@ -183,6 +184,27 @@ POSITIVE_CASES = [
     ("QA READY before Gate B", AFTER_QA),
 ]
 
+# Only the Evidence Pack is there, as after /agentic-pm:research.
+PACK_ONLY = chain(AT_GATE_B, remove(GATE_B, QA, GATE_A, SLICE, OPTIONS, CONTRACT))
+
+
+def new_source(name, *steps):
+    """A new file in sources/, then the steps."""
+    return chain(PACK_ONLY, lambda d: (d / "sources" / name).write_text("From: elsewhere\n\nThe first import often fails.\n"), *steps)
+
+
+POSITIVE_CASES += [
+    ("a pack with every input", PACK_ONLY),
+    ("an input that nobody could read, named with the reason",
+     new_source("call.mp4", edit(PACK, "## Gaps and open questions\n\n", "## Gaps and open questions\n\n- Not read: `sources/call.mp4` is a recording. Ask for a transcript.\n"))),
+    ("a saved web page, with a quote that has joined letters",
+     new_source("acme.com-help.txt", edit(PACK, "\n## Findings", "| SRC-9 | market | `sources/acme.com-help.txt` (from https://acme.com/help) | 2026-12-24 |\n\n## Findings"),
+                edit(PACK, "## Signals by source type", '- **E-9** Acme says that a first import can fail. Sources: SRC-9. Confidence: low.\n  - Proof: SRC-9 "The \ufb01rst import often fails."\n\n## Signals by source type'))),
+    ("no web, so no competitors", chain(PACK_ONLY, edit(PACK, ", the web", ""), drop_lines(PACK, "### Competitors|.*Acme Planner \\| A|What this means for us"))),
+    ("the web, but nobody else solves this problem", chain(PACK_ONLY, drop_lines(PACK, r"\| (Acme Planner|Competitor) |\|---.*---\|$"), edit(PACK, "What this means for us:", "We found nobody.\n\nWhat this means for us:"))),
+    ("a new file in the input folder after the contract", lambda d: (d / "sources" / "next-cycle.md").write_text("Later")),
+]
+
 # (name, mutation, expected issue code)
 NEGATIVE_CASES = [
     ("a REWORK that does not say what goes back", REWORK, "REWORK_NO_TARGET"),
@@ -257,6 +279,13 @@ NEGATIVE_CASES = [
     # Content: proofs
     ("a source file that does not exist", remove("sources/tech-debt.md"), "SOURCE_MISSING"),
     ("a source type that does not exist", edit(PACK, "| SRC-2 | customers |", "| SRC-2 | vibes |"), "BAD_SOURCE"),
+    ("a pack that does not say which inputs it got", chain(PACK_ONLY, drop_lines(PACK, "Inputs: ")), "NO_INPUTS"),
+    ("an input that nobody read", new_source("call.mp4"), "NOT_READ"),
+    ("an input folder that does not exist", chain(PACK_ONLY, edit(PACK, "Inputs: `sources/`", "Inputs: `sources/`, `research/`")), "SOURCE_MISSING"),
+    ("the web, but nothing about competitors", chain(PACK_ONLY, edit(PACK, "### Competitors", "### Other")), "NO_COMPETITORS"),
+    ("a competitor that no finding names", edit(PACK, "you cannot open it again | E-4 |", "you cannot open it again | - |"), "COMPETITOR_NOT_PROVEN"),
+    ("a competitor with a finding that is not about the market", edit(PACK, "you cannot open it again | E-4 |", "you cannot open it again | E-2 |"), "COMPETITOR_NOT_PROVEN"),
+    ("a web page that nobody saved", edit(PACK, "sources/tech-debt.md", "https://example.com/tech-debt"), "SOURCE_MISSING"),
     ("a finding with no proof", drop_lines(PACK, r"  - Proof: SRC-4"), "NO_PROOF"),
     ("a quote that nobody said", edit(PACK, "The import just stopped", "The import is terrible"), "PROOF_WRONG"),
     ("a quote of one word", edit(PACK, "The import just stopped, no message.", "import"), "PROOF_WRONG"),
@@ -420,6 +449,10 @@ AGENT_CASES = [
     ("reference Product Slice passes spec checks", lambda d: None, ac.check_spec, None),
     ("an option left out of the comparison", drop_lines(OPTIONS, r"\| O-3 \|"), ac.check_prototype, "OPTION_NOT_COMPARED"),
     ("an option nobody tried", drop_lines(OPTIONS, r"- \*\*O-2\*\* In the walkthrough"), ac.check_prototype, "OPTION_NOT_TRIED"),
+    ("an option without a user test and without a plan for one", remove("prototypes/test-plan.md"), ac.check_prototype, "NO_TEST_PLAN"),
+    ("a test plan that passes when it feels good",
+     edit("prototypes/test-plan.md", "4 of 5 send a complete request for a household with 2 accounts in 10 minutes, without help.", "it feels good."),
+     ac.check_prototype, "NO_TEST_PLAN"),
     ("only one option",
      chain(drop_lines(OPTIONS, r"- \*\*O-[23]\*\*"), drop_lines(OPTIONS, r"\| O-[23] \|")), ac.check_prototype, "TOO_FEW_OPTIONS"),
     ("the spec agent wrote a gate file", lambda d: shutil.copy(d / "engineer" / GATE_A, d / GATE_A), ac.check_spec, "AGENT_WROTE_GATE"),
@@ -594,7 +627,7 @@ def main():
         for i in issues if not ok else []:
             print(f"      {i.code} {i.file}: {i.message}")
 
-    script_results = script_checks.run()
+    script_results = script_checks.run() + source_checks.run()
     for name, problem in script_results:
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))

@@ -6,9 +6,10 @@ check_handoffs.py checks the shape of the files and calls check() for their cont
    Every input is read, or the pack says why not. What a competitor does is a finding.
 2. A KPI is a number with a date, and no Confidence is higher than the evidence allows.
    A score says who an item reaches and how far it moves a KPI, and a close call is named.
+   The Product Lead can put their own judgment in a score or a pick, with their name on it.
 3. An option has something to try, and a user test or a plan for one. A story has
    something to test. The slice says how each KPI is recorded, what happens to personal
-   data, who gets the feature first and what stops it.
+   data, who gets the feature first, what stops it and what it costs.
 4. A GO belongs to the version that the person saw.
 
 A script cannot judge if an idea is good. The Product Lead does that.
@@ -31,6 +32,8 @@ SOURCES_FOR_HIGH = 3
 MIN_QUOTE_WORDS = 3
 GUESS_MAX_CONFIDENCE = 0.25
 GAP_EDGES = (0.10, 0.25, 0.50, 1.00)  # Value 2, 3, 4 and 5 start here: how much of the way from baseline to target
+# A number that the Product Lead gave, such as "60% (Product Lead)". It counts for more than a guess, and less than data.
+JUDGED, JUDGED_MAX_CONFIDENCE = "Product Lead", 0.5
 CLOSE = 0.75  # one Value band less, from 4 to 3, takes a quarter off a score
 UNTESTED, UNTESTED_MAX_CONFIDENCE = "not tested with users yet", 0.5
 # What a slice says before the build: the label, what its line must hold, and what is wrong without it.
@@ -209,6 +212,9 @@ def check_scores(rows, label, pick, reason, kpis, proof, old, add):
         if "guess" in cell:
             if (ch.first_number(row.get("Confidence")) or 0) > GUESS_MAX_CONFIDENCE:
                 add("REACH_NOT_PROVEN", f"'{name}': Reach is a guess, so its Confidence is {GUESS_MAX_CONFIDENCE} at most.")
+        elif JUDGED in cell:
+            if (ch.first_number(row.get("Confidence")) or 0) > JUDGED_MAX_CONFIDENCE:
+                add("REACH_NOT_PROVEN", f"'{name}': Reach is the Product Lead's own number, so its Confidence is {JUDGED_MAX_CONFIDENCE} at most.")
         elif not (reach == 100 and "(all" in cell) and not any(reach in numbers(proof.get(e, "")) for e in cited):
             add("REACH_NOT_PROVEN", f"'{name}': Reach is '{cell}'. Name the finding that has this number, such as '40% (E-2)'. Else write '100% (all)' or '40% (guess)'.")
         band, (kid, move) = ch.first_number(row.get("Value")), kpi_move(row.get("Value", ""))
@@ -221,9 +227,15 @@ def check_scores(rows, label, pick, reason, kpis, proof, old, add):
         right = value_band(kpis[kid], move)
         if right and band != right:
             add("VALUE_NOT_A_MOVE", f"'{name}': {move:+g} on the way from {kpis[kid]['Baseline']} to {kpis[kid]['Target']} is Value {right}, not {band:g}.")
+    call = re.search(r"^Product Lead['\u2019]s call:(.*)", reason, re.M)
+    if call:  # a reason that no score has, such as compliance or strategy
+        signed = re.search(r"\w.*\((.+), \d{4}-\d\d-\d\d\)\.?\s*$", call.group(1))
+        if not signed or ch.is_agent_name(signed.group(1)):
+            add("CALL_NOT_SIGNED", "Write 'Product Lead's call: <why> (<name>, <YYYY-MM-DD>)'. Only a person can make this call.")
+        return
     unnamed = [name for name in close_calls(rows, pick, label) if name not in "".join(re.findall(r"^Close call:.*", reason, re.M))]
     if unnamed:
-        add("CLOSE_CALL", f"The score of {' and '.join(unnamed)} is near the score of {pick}, or above it. One band can change the order. Add the line 'Close call: {', '.join(unnamed)}.' and say why {pick} wins.")
+        add("CLOSE_CALL", f"The score of {' and '.join(unnamed)} is near the score of {pick}, or above it. One band can change the order. Add the line 'Close call: {', '.join(unnamed)}.' and say why {pick} wins. If the Product Lead has another reason, that is a 'Product Lead's call:' line.")
 
 
 def picked_item(contract):
@@ -251,6 +263,8 @@ def check_contract(text, docs, limits, add):
             add("VAGUE_KPI", f"{row.get('ID')}: Limit is '{row.get('Limit')}'. Give a number.")
     for row in table(text, "Ranked backlog"):
         allowed = [limits[e] for e in ch.ids(r"E-\d+", row.get("Evidence", "")) if e in limits]
+        if allowed and JUDGED in row.get("Confidence", ""):
+            allowed.append(JUDGED_MAX_CONFIDENCE)
         if allowed and (ch.first_number(row.get("Confidence")) or 0) > max(allowed):
             add("CONFIDENCE_ABOVE_EVIDENCE", f"'{row.get('Item')}': its evidence allows Confidence {max(allowed):g} at most.")
     pick, old = picked_item(text), "gate-a-decision" in docs
@@ -309,11 +323,30 @@ def check_slice(text, docs, add):
                 add(code, f"'- {label}:' in {title} {what}")
             if label == "Personal data" and line.lower().startswith("none"):
                 break
+    check_cost(text, docs.get("option-assessment", ""), add)
     if not ch.bullets(text, "NFRs"):
         add("NO_NFRS", "The Product Slice has no NFRs.")
     for nfr in ch.bullets(text, "NFRs"):
         if not (numbers(nfr) and re.search(r"\bunder\b.+\bmeasured by\b", nfr)):
             add("NFR_FORMAT", f"'{nfr[:50]}' needs a number, 'under ...' and 'measured by ...'.")
+
+
+def check_cost(text, assessment, add):
+    """The slice says what it costs and who confirmed that, and the score of the chosen option uses the same bands."""
+    if not ch.section(text, "Cost"):  # a missing section has its own message
+        return
+    bands = re.search(r"\bcost ([1-5])\b.*\btime to market ([1-5])\b", ch.field(text, "Cost", "Estimate"), re.I)
+    who = ch.field(text, "Cost", "Confirmed by")
+    if not bands:
+        add("NO_COST", "'- Estimate:' in Cost says what it takes to build and run, and ends with the bands, such as 'Cost 3, time to market 2'.")
+    if not who or ch.is_agent_name(who.split(",")[0]):
+        add("NO_COST", f"'- Confirmed by:' in Cost is '{who}'. Name the person who confirmed it, or write 'nobody yet'.")
+    chosen = ch.chosen_option(assessment)
+    for row in table(assessment, "Comparison"):
+        scored = [ch.first_number(row.get(name)) for name in ("Cost", "Time to market")]
+        if bands and row.get("Option") == chosen and None not in scored and scored != [float(b) for b in bands.groups()]:
+            add("COST_CHANGED", f"The slice says Cost {bands.group(1)} and time to market {bands.group(2)}, but {chosen} was scored with {scored[0]:g} and {scored[1]:g}. "
+                                f"Change these two bands and the score of {chosen} in option-assessment.md.")
 
 
 def version(feature_dir):

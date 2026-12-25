@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.0.0-alpha.8 (2026-12-25)
+
+A feature stays open until you know its result, and the Product Lead's own judgment has a place in the files.
+
+### Added
+- **Did it work?** A merge does not close a feature. `/agentic-pm:handoff` records the day when users got it. `/agentic-pm:start` and `/agentic-pm:status` show the day when the KPIs can answer, and ask for the result from then on. The roadmap shows the feature as shipped until someone looks. After `/agentic-pm:analytics`, you say if the work is done or goes on.
+- **Your own numbers.** `/agentic-pm:roadmap` asks if the reach and the change fit what you know. Write `60% (Product Lead)` for a number that you know and no file has. It allows a Confidence of 0.5 at most: more than a guess, less than data.
+- **Your own pick.** Choose an item with a lower score, for a reason such as compliance or strategy. The file keeps the reason, the name and the date.
+- **A cost before Gate A.** The Product Slice has a Cost section: what it takes to build and run, how long, and who confirmed it. `/agentic-pm:spec` asks for a person who knows the code. If the cost differs from the one in the score, the score changes too. If that puts another option near or ahead, you choose again.
+
+### Changed
+- `MERGED` starts the new stage `live`. Before, it closed the feature.
+
+### Is a feature already in progress?
+Run `/agentic-pm:status` after the update. It says if a spec needs a cost, and if a merged feature needs its go-live date. A build in progress needs nothing.
+
 ## 3.0.0-alpha.7 (2026-12-25)
 
 The spec says what happens after the go-live, and the metrics say how sure they are.

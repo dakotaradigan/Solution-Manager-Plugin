@@ -61,9 +61,26 @@ def under_way(product):
     return rows["Onboarding checklist"] == "Now" and rows[FORM] == "Next" and rows["CSV import rewrite"] == "Later"
 
 
-def merged(product):
-    """What is live leaves the roadmap. The ideas that nobody picked stay."""
-    text, rows = make(product, CHECKLIST, INTAKE, room=2)
+OLD_NUMBERS = "scored with the numbers from before the go-live"
+
+
+def shipped(product):
+    """What is live stays until someone checked its KPIs. It takes no place in Now, and the Product Lead cannot move it."""
+    text, rows = make(product, CHECKLIST, INTAKE, room=1, changes="- Onboarding checklist: later. It was planned for spring.")
+    return rows["Onboarding checklist"] == "Shipped" and "`onboarding-checklist`, check the KPIs on 2027-01-25" in text and rows[FORM] == "Now" and OLD_NUMBERS in text
+
+
+def merged_not_on(product):
+    make(product, CHECKLIST)
+    answer = product / "features" / CHECKLIST.name / "engineering-handoff.md"
+    answer.write_text(answer.read_text().replace("Live since: 2026-12-14", "Live since: pending"))
+    text, rows = again(product)
+    return rows["Onboarding checklist"] == "Shipped" and "users do not have it yet" in text and OLD_NUMBERS not in text
+
+
+def checked(product):
+    """After the result, the feature leaves the roadmap. The ideas that nobody picked stay."""
+    text, rows = make(product, CHECKLIST, CHECKLIST.with_name("onboarding-checklist-2"), INTAKE, room=2)
     return "Onboarding checklist" not in rows and rows["Usage-based trial extension"] in ("Next", "Now") and "0.43 | `transition-intake`, defined" in text
 
 
@@ -113,7 +130,9 @@ def no_project(product):
 CASES = [
     ("the sample roadmap is up to date", sample),
     ("a feature that is being built stays in Now", under_way),
-    ("a merged feature leaves the roadmap, its other ideas stay", merged),
+    ("a shipped feature stays until its KPIs are checked", shipped),
+    ("a merged feature that users do not have yet", merged_not_on),
+    ("a checked feature leaves the roadmap, its other ideas stay", checked),
     ("the Product Lead's changes win and stay", changes),
     ("more features in Now than the team can build", too_many),
     ("a close call between Next and Later", close_call),

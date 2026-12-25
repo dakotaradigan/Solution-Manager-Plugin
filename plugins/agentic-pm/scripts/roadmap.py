@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Write product/roadmap.md: what comes now, next and later, for all features.
+"""Write product/roadmap.md: what is shipped, and what comes now, next and later, for all features.
 
     python3 roadmap.py product
 
 The rows are the open features and the backlog ideas that nobody picked yet, with the
 scores of their own files. A feature that is being built is "now". Then the best scores fill
 the free places. How many places there are is in product/team-context.md, on the line
-"- Features at the same time: 2".
+"- Features at the same time: 2". A shipped feature stays on the roadmap until someone
+checked if its KPIs moved.
 
 The Product Lead has the last word. The section "Changes by the Product Lead" of the roadmap
 holds one line for each change, and this script never edits it:
@@ -23,7 +24,7 @@ import content_rules as rules
 
 UNDER_WAY = {"building", "verified", "gate-b", "handoff", "with-engineers"}
 CHANGES = "Changes by the Product Lead"
-NAMES = {"now": "Now", "next": "Next", "later": "Later", "no": "Not doing"}
+NAMES = {"shipped": "Shipped", "now": "Now", "next": "Next", "later": "Later", "no": "Not doing"}
 HEAD = """# Roadmap
 
 What we do now, next and later. {places}. The score gives the first order. Features move different KPIs, so the Product Lead has the last word.
@@ -54,7 +55,7 @@ def expected_result(row, kpis):
 
 def read_features(folder):
     """The rows for the roadmap, and notes about the features whose scores are missing or old."""
-    features, ideas, picks, unscored, old = [], {}, set(), [], []
+    features, ideas, picks, unscored, old, live = [], {}, set(), [], [], []
     for stage in ch.stages(folder):
         slug, path = stage["feature"], Path(folder) / stage["feature"]
         contract, options = confirmed(path / "outcome-contract.md"), confirmed(path / "option-assessment.md")
@@ -65,29 +66,38 @@ def read_features(folder):
         pick = rules.picked_item(contract)
         picks.add(pick)
         old += [slug] if backlog and "Reach" not in backlog[0] else []
+        live += [slug] if ch.judge_on(path) else []
         for row in backlog:
             if row.get("Item") == pick:
                 chosen = [o for o in rules.table(options, "Comparison") if o.get("Option") == ch.chosen_option(options)]
-                if not stage["closed"]:
-                    features.append(entry(pick, (chosen or [row])[0], kpis, f"`{slug}`, {stage['stage']}", stage["stage"] in UNDER_WAY))
+                if stage["closed"]:
+                    continue
+                where, when = f"`{slug}`, {stage['stage']}", "now" if stage["stage"] in UNDER_WAY else None
+                if stage["decision"] == "MERGED":
+                    day = ch.judge_on(path)
+                    where, when = f"`{slug}`, " + (f"check the KPIs on {day}" if day else "merged, users do not have it yet"), "shipped"
+                features.append(entry(pick, (chosen or [row])[0], kpis, where, when))
             else:
-                idea = entry(row.get("Item"), row, kpis, f"idea in `{slug}`", False)
+                idea = entry(row.get("Item"), row, kpis, f"idea in `{slug}`", None)
                 if idea["score"] > ideas.get(idea["what"], {"score": -1})["score"]:  # one idea can be in two backlogs
                     ideas[idea["what"]] = idea
+    left = [idea for what, idea in ideas.items() if what not in picks]
+    before = [slug for slug in live if any(idea["where"] == f"idea in `{slug}`" for idea in left)]
     notes = [f"{words}: " + ", ".join(f"`{s}`" for s in slugs) + "." for words, slugs in (
-        ("No confirmed score yet", unscored), ("The scores of these features do not count reach, so they look too high", old)) if slugs]
-    return features + [idea for what, idea in ideas.items() if what not in picks], notes
+        ("No confirmed score yet", unscored), ("The scores of these features do not count reach, so they look too high", old),
+        ("The ideas in these features are scored with the numbers from before the go-live, so their order can change", before)) if slugs]
+    return features + left, notes
 
 
-def entry(what, row, kpis, where, under_way):
+def entry(what, row, kpis, where, when):
     return {"what": what, "score": ch.first_number(row.get("Score")) or 0, "reach": re.sub(r" \(.*", "", row.get("Reach", "-")),
-            "result": expected_result(row, kpis), "where": where, "when": "now" if under_way else None}
+            "result": expected_result(row, kpis), "where": where, "when": when}
 
 
 def plan(rows, changes, places):
     """Give each row its place. Changes come first, then the features under way, then the best scores."""
     for row in rows:
-        row["when"] = changes.get(row["what"], row["when"])
+        row["when"] = row["when"] if row["when"] == "shipped" else changes.get(row["what"], row["when"])
     free = {"now": places, "next": places}
     for row in rows:
         if row["when"] in free:

@@ -22,4 +22,6 @@ Writes the Product Slice: Epic, stories traced to KPIs and evidence, acceptance 
 
 5. **Show the result.** Print the Epic, the story list (ID, title, KPI), the design decisions, the rollout (who first, what stops it, when to judge), and the checker result.
 
-6. **Next step.** Offer `/agentic-pm:gate-a <slug>` for the Product Lead.
+6. **Confirm the cost.** You ask this, because an agent cannot ask a person. Show the estimate, and say if it differs from the one that the option was scored with. Ask: "Does someone who knows the code agree with this? Give the name, or the number that you would use." Write the name and the date behind `Confirmed by:`. If nobody can say it now, leave "nobody yet": Gate A shows that. If a band changes, change the row and the score of the chosen option in `option-assessment.md` too. Run the checker again. A `CLOSE_CALL` now means that the cost opened the choice again. Then ask the Product Lead: keep the option (add `Product Lead's call: <why> (<name>, <date>)`), or go back to `/agentic-pm:prototype <slug>`?
+
+7. **Next step.** Offer `/agentic-pm:gate-a <slug>` for the Product Lead.

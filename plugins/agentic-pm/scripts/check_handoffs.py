@@ -26,6 +26,7 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 import content_rules  # it imports this module too, so use it only inside functions
@@ -61,11 +62,14 @@ PR_TEXT = "handoff/pr-description.md"
 STEP_OF = {"metrics-baseline": "analytics", "evidence-pack": "research", "outcome-contract": "roadmap",
            "option-assessment": "prototype", "product-slice": "spec", "delivery-evidence": "develop"}
 
-# A slice that passed Gate A before 3.0.0-alpha.7 does not have these sections.
-NEW_IN_SLICE = ("Measurement", "Privacy and security", "Rollout")
+# A slice that passed Gate A before 3.0.0-alpha.8 does not have all of these sections.
+NEW_IN_SLICE = ("Measurement", "Privacy and security", "Rollout", "Cost")
 
 SCORE_TOLERANCE = 0.01
 NO_EVIDENCE_MAX_CONFIDENCE = 0.25
+TODAY = date.today()
+DAYS = {"day": 1, "week": 7, "month": 30}
+JUDGE_AFTER_DAYS = 28  # when the slice does not say it
 FEATURE_SLUG = None  # set per check_feature call
 BAND_MIN, BAND_MAX = 1, 5
 
@@ -251,9 +255,9 @@ def check_score_table(text, title, fname, issues, label_col, ranked):
         if bad:
             continue
         evidence_cell = column(header, row, "Evidence")
-        if evidence_cell is not None and not ids(r"E-\d+", evidence_cell) and conf > NO_EVIDENCE_MAX_CONFIDENCE:
-            issues.append(Issue("UNEVIDENCED_CONFIDENCE", fname,
-                                f"'{label}': no evidence cited, so Confidence can be at most {NO_EVIDENCE_MAX_CONFIDENCE}."))
+        most = content_rules.JUDGED_MAX_CONFIDENCE if content_rules.JUDGED in column(header, row, "Confidence") else NO_EVIDENCE_MAX_CONFIDENCE
+        if evidence_cell is not None and not ids(r"E-\d+", evidence_cell) and conf > most:
+            issues.append(Issue("UNEVIDENCED_CONFIDENCE", fname, f"'{label}': no evidence cited, so Confidence can be at most {most}."))
         expected = reach / 100 * value * conf / (cost + ttm)
         if abs(expected - score) > SCORE_TOLERANCE:
             issues.append(Issue("SCORE_MISMATCH", fname, f"'{label}': score {score} but formula gives {expected:.2f}."))
@@ -304,6 +308,13 @@ def field(text, title, label):
     """The value of a '- label: value' line in the '## title' section, or ''."""
     match = re.search(r"^- " + label + r":(.*)$", section(text, title), re.M)
     return match.group(1).strip() if match else ""
+
+
+def iso_date(text):
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return None
 
 
 def bullets(text, title):
@@ -537,6 +548,9 @@ def check_gates(docs, issues):
             if evidence is not None and built != handed:
                 issues.append(Issue("HANDOFF_MISMATCH", "engineering-handoff.md",
                                     f"{label} is '{handed}', but QA verified '{built}'."))
+        live = field(handoff, "Engineers' answer", "Live since")
+        if live.lower() not in ("", "pending", "never") and iso_date(live) is None:
+            issues.append(Issue("BAD_DATE", "engineering-handoff.md", f"Live since is '{live}'. Use YYYY-MM-DD, pending or never."))
         if decision_value(handoff, "Answer") == "CHANGES" and not bullets(handoff, "Comments from engineers"):
             issues.append(Issue("NO_COMMENTS", "engineering-handoff.md",
                                 "Answer is CHANGES but 'Comments from engineers' is empty."))
@@ -622,6 +636,8 @@ def check_feature(feature_dir):
 NEXT_STEP = {
     None: ("new", "Product Lead", "Run /agentic-pm:research {slug} to build the Evidence Pack"),
     "metrics-baseline": ("new", "Product Lead", "Run /agentic-pm:research {slug} to build the Evidence Pack from the metrics and your other sources"),
+    ("metrics-baseline", "TOO EARLY"): ("new", "Product Lead", "Too early to judge every KPI. Run /agentic-pm:analytics {slug} again when there is more data"),
+    ("metrics-baseline", "DONE"): ("closed", "Product Lead", "Closed. The result is in metrics-baseline.md"),
     "evidence-pack": ("sensed", "Product Lead", "Run /agentic-pm:roadmap {slug} to set KPIs and score the backlog"),
     "outcome-contract": ("framed", "Product Lead", "Run /agentic-pm:prototype {slug} to compare the options"),
     "option-assessment": ("compared", "Architect", "Run /agentic-pm:spec {slug} to write the Product Slice"),
@@ -644,12 +660,15 @@ NEXT_STEP = {
     ("gate-b-decision", "STOP"): ("closed", "Product Lead", "Closed at Gate B. The learnings are sources for new research"),
     ("engineering-handoff", "PENDING"): ("with-engineers", "Engineer", "An engineer pushes the branch, reviews it and goes live. Then run /agentic-pm:handoff {slug} to record the answer"),
     ("engineering-handoff", "CHANGES"): ("building", "Engineer", "Run /agentic-pm:develop {slug} to make the changes that engineers asked for"),
-    ("engineering-handoff", "MERGED"): ("closed", "Product Lead", "Engineers merged it. Run /agentic-pm:analytics {next} when there are new metrics"),
+    ("engineering-handoff", "MERGED"): ("with-engineers", "Engineer", "Engineers merged it. When users have it, run /agentic-pm:handoff {slug} to record the date"),
+    ("engineering-handoff", "LIVE"): ("live", "Product Lead", "Users have it. The KPIs can answer on {date}. Then run /agentic-pm:analytics {next}"),
+    ("engineering-handoff", "DUE"): ("live", "Product Lead", "Did the KPIs move? They can answer since {date}. Run /agentic-pm:analytics {next}"),
+    ("engineering-handoff", "NEVER"): ("closed", "Product Lead", "Closed. Users never got it"),
 }
 
 # A person confirms these two files before the next agent uses them.
 CONFIRMED_FILES = ("outcome-contract", "option-assessment")
-# With the engineers, or closed. A later change to the slice does not reopen Gate A.
+# With the engineers, live or closed. A later change to the slice does not reopen Gate A.
 SETTLED = (("engineering-handoff", "PENDING"), ("engineering-handoff", "MERGED"), ("gate-b-decision", "PIVOT"), ("gate-b-decision", "STOP"))
 
 
@@ -659,8 +678,23 @@ def next_cycle_name(slug):
     return f"{base}-{n + 1}"
 
 
+def judge_on(feature_dir):
+    """The day on which the KPIs of a live feature can answer, or None when users do not have it."""
+    path, slice_ = Path(feature_dir) / "engineering-handoff.md", Path(feature_dir) / "product-slice.md"
+    live = iso_date(field(read(path), "Engineers' answer", "Live since")) if path.exists() else None
+    wait = re.search(r"(\d+) (day|week|month)", field(read(slice_), "Rollout", "Judge after") if slice_.exists() else "")
+    return live and live + timedelta(days=int(wait.group(1)) * DAYS[wait.group(2)] if wait else JUDGE_AFTER_DAYS)
+
+
+def after_merge(feature_dir, text):
+    if field(text, "Engineers' answer", "Live since").lower() == "never":
+        return "NEVER"
+    day = judge_on(feature_dir)
+    return "MERGED" if day is None else "LIVE" if TODAY < day else "DUE"
+
+
 def feature_stage(feature_dir):
-    """Derive a feature's stage, closed flag and next step from its files alone."""
+    """Derive a feature's stage, closed flag and next step from its files, and from today's date after a go-live."""
     feature_dir = Path(feature_dir)
     last, decision, text = None, None, ""
     if (feature_dir / "gate-b-review.md").exists():  # the last file of version 2
@@ -676,14 +710,20 @@ def feature_stage(feature_dir):
         key = (last, "DRAFT")
     elif key == ("gate-a-decision", "REWORK") and rework_target(text) == "option":
         key = (last, "REWORK OPTION")
+    elif key == "metrics-baseline" and (parse_front_matter(text) or {}).get("status") == "done":
+        key = (last, "DONE")
+    elif key == "metrics-baseline" and any("too early" in row for row in parse_table(section(text, "Last cycle's targets"))[1]):
+        key = (last, "TOO EARLY")
     gate = feature_dir / "gate-a-decision.md"
     if key not in SETTLED and gate.exists() and content_rules.changed_after_go(feature_dir, read(gate)):
         key = ("gate-a-decision", "CHANGED")
+    if key == ("engineering-handoff", "MERGED"):
+        key = (last, after_merge(feature_dir, text))
     stage, who, step = NEXT_STEP.get(key, ("unknown", "Product Lead", f"Fix {last}.md: its decision line is missing or invalid"))
     nxt = next_cycle_name(feature_dir.name)
-    step = step.replace("{slug}", feature_dir.name).replace("{next}", nxt)
+    step = step.replace("{slug}", feature_dir.name).replace("{next}", nxt).replace("{date}", str(judge_on(feature_dir)))
     closed = stage == "closed"
-    if key in (("gate-b-decision", "PIVOT"), ("engineering-handoff", "MERGED")) and (feature_dir.parent / nxt).is_dir():
+    if decision in ("PIVOT", "MERGED") and (feature_dir.parent / nxt).is_dir():
         closed, stage, step = True, "closed", f"Continued in {nxt}"
     return {"feature": feature_dir.name, "last_file": last, "decision": decision,
             "stage": stage, "closed": closed, "who": who, "next_step": step}

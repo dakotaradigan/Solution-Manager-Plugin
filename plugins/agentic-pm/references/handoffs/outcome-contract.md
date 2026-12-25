@@ -40,7 +40,7 @@ Scored with the `prioritization-scoring` skill. Score = Reach x Value x Confiden
 
 {{The name of the picked item, and why. Reach x what changes: where does that take the KPI, and why do you expect that (E-n)? If it cannot reach the target alone, say what else must ship.}}
 
-{{Only when another score is near the score of the pick, or above it: "Close call: <item>. <why the pick wins, and what would settle it>"}}
+{{Only when another score is near the score of the pick, or above it: "Close call: <item>. <why the pick wins, and what would settle it>". Only when the Product Lead has a reason that no score has: "Product Lead's call: <why> (<name>, <YYYY-MM-DD>)"}}
 
 ## Dependencies and risks
 

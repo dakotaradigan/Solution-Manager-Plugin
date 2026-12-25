@@ -72,8 +72,8 @@
 <path d="M208 1210.0 L230 1210.0 L230 1173.0 L258 1173.0" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <rect x="264" y="1152.0" width="136" height="42" rx="21" fill="#1f2328" stroke="#1f2328" stroke-width="2"/>
 <text x="332" y="1181.0" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">MERGED</text>
-<text x="416" y="1167.0" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Live. New metrics start</text>
-<text x="416" y="1194.0" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">the next cycle</text>
+<text x="416" y="1167.0" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">Live. Closed when the</text>
+<text x="416" y="1194.0" font-size="22" font-weight="400" fill="#1f2328" text-anchor="start">KPI result is known</text>
 <path d="M208 1210.0 L230 1210.0 L230 1247.0 L258 1247.0" fill="none" stroke="#818b98" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
 <rect x="264" y="1226.0" width="136" height="42" rx="21" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
 <text x="332" y="1255.0" font-size="21" font-weight="700" fill="#1f2328" text-anchor="middle">CHANGES</text>

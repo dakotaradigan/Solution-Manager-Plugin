@@ -194,7 +194,7 @@ STEPS = [
      ["acceptance-tests", "nfr-definition"], [], "Delivery evidence"),
     ("person", "Gate B", "gate-b", "HAND-OFF, ANOTHER-ROUND, PIVOT or STOP.", [], [], None),
     ("person", "Engineers", "handoff", "Get the branch and the PR text. They push it.", [], [], None),
-    ("lead", "Analytics", "analytics", "Reads the new numbers for the next cycle.",
+    ("lead", "Analytics", "analytics", "Says if the KPIs moved after the go-live.",
      [], [], "Metrics baseline"),
 ]
 
@@ -282,7 +282,7 @@ DECISIONS = [
         ("STOP", "stop", ["Feature closed. Lessons", "become new sources"]),
     ], "Engineers review it"),
     ("Engineers", "person", "Their answer", "Does it go live?", [
-        ("MERGED", "forward", ["Live. New metrics start", "the next cycle"]),
+        ("MERGED", "forward", ["Live. Closed when the", "KPI result is known"]),
         ("CHANGES", "back", ["Back to Development with", "their comments"]),
     ], None),
 ]

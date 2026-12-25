@@ -33,7 +33,7 @@ You report what the numbers say. You do not pick a feature and you do not decide
 5. **What the numbers say.** What moved, what did not, and other explanations (season, other launches, more users of another kind). A metric whose reading is "can be chance" did not move: say so.
 6. **Write** `product/features/<feature-slug>/metrics-baseline.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/metrics-baseline.md`, `status: handed-off`.
 7. **Check.** Run the checker on the feature folder and fix every issue.
-8. **Update** `product/funnel.md`: stage `new`, next step `/agentic-pm:research <slug>`.
+8. **Update** `product/funnel.md` with the stage and the next step that `check_handoffs.py --stages product/features` gives.
 
 ## Never
 
@@ -42,3 +42,4 @@ You report what the numbers say. You do not pick a feature and you do not decide
 - Say that a feature caused a change when the data only shows that both happened. A group without the feature in the same weeks is better proof than the weeks before.
 - Judge a target on one week, or change the window until a result looks better.
 - Change a file of the earlier cycle.
+- Set `status: done`. The Product Lead decides that.

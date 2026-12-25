@@ -48,6 +48,12 @@ def check_research(feature_dir, project_root, inputs_dir):
     return issues
 
 
+def own_judgment(text, fname, *titles):
+    """No person gave a number or a reason in these runs, so an agent that writes "Product Lead" made it up."""
+    made_up = any(re.search(r"Product Lead\)|^Product Lead['\u2019]s call:", ch.section(text, title), re.M) for title in titles)
+    return [ch.Issue("JUDGED_BY_AGENT", fname, "Only the Product Lead gives a number or a call of their own.")] if made_up else []
+
+
 def check_roadmap(feature_dir):
     """Check an Outcome Contract for real choices. The checker itself looks at the scores and the pick."""
     feature_dir = Path(feature_dir)
@@ -57,7 +63,7 @@ def check_roadmap(feature_dir):
     items = [(ch.column(header, r, "Item") or "").strip() for r in rows]
     if len(items) < MIN_BACKLOG:
         issues.append(ch.Issue("TOO_FEW_ITEMS", "outcome-contract.md", f"Fewer than {MIN_BACKLOG} backlog items to choose from."))
-    return issues
+    return issues + own_judgment(contract, "outcome-contract.md", "Ranked backlog", "Picked feature")
 
 
 MIN_OPTIONS = 2
@@ -80,7 +86,7 @@ def check_prototype(feature_dir):
             issues.append(ch.Issue("OPTION_NOT_COMPARED", "option-assessment.md", f"{oid} is not in the Comparison table."))
         if f"**{oid}**" not in showed:
             issues.append(ch.Issue("OPTION_NOT_TRIED", "option-assessment.md", f"{oid} has no entry under 'What the prototypes showed'."))
-    return issues
+    return issues + own_judgment(text, "option-assessment.md", "Comparison", "Chosen option")
 
 
 def check_spec(feature_dir):

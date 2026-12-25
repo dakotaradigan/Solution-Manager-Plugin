@@ -4,7 +4,7 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.7.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.8.** The plugin ends in a finished branch for engineers and later asks if the KPIs moved. Its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -40,8 +40,8 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:develop` | Engineer: build the slice on a local branch, behind a switch, with tests. |
 | `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give READY or HOLD. |
 | `/agentic-pm:gate-b` | Product Lead: decide HAND-OFF, ANOTHER-ROUND, PIVOT or STOP on the finished build. |
-| `/agentic-pm:handoff` | Engineer: pack the branch, write the PR text, and later record what the engineers said. |
-| `/agentic-pm:analytics` | Product Lead: read your numbers before research, or after engineers went live. Optional. |
+| `/agentic-pm:handoff` | Engineer: pack the branch, write the PR text, and later record what the engineers said and when users got it. |
+| `/agentic-pm:analytics` | Product Lead: read your numbers before research (optional), or see if the KPIs moved after the go-live. |
 | `/agentic-pm:help` | Lanes, agents, gates and commands. |
 
 ## Install
@@ -71,13 +71,22 @@ Put your files in `research/`, or give links to `/agentic-pm:research`.
 
 When only people can close a gap, you get help with that too. Research writes an interview guide, and the prototype step writes a plan for a user test with a pass mark. You do the talks and add the notes.
 
+## Where your judgment counts
+
+The scores give an order. They do not decide. You do, at these points:
+
+- **The KPIs, the reach and the change.** `/agentic-pm:roadmap` says in plain words what the pick stands on, and asks if it fits what you know. Your own number needs no finding. The file marks it "Product Lead", so nobody takes it for data.
+- **Another pick.** Choose an item with a lower score when you have a reason that no score has, such as compliance or strategy. The file keeps your reason, your name and the date.
+- **The cost.** The spec estimates it again and asks for a person who knows the code. Gate A shows the cost, and says so if nobody confirmed it.
+- **The result.** A merge does not close a feature. When the KPIs can answer, `/agentic-pm:start` asks if they moved. Then you say if the work is done or goes on.
+
 ## One roadmap for all features
 
 Run `/agentic-pm:roadmap` without a feature. It puts your open features, and the backlog ideas that nobody started, in one table: now, next, later and not doing. Each row says what the KPI should do, such as "9 to about 6.5 days (target 6)".
 
 - **The score gives the first order.** How many features fit in Now is your number: "Features at the same time" in `product/team-context.md`.
 - **You have the last word.** Say what to move and why. The roadmap keeps your reason, also when the scores change.
-- **It stays current.** The table is made from the features' own files, so nobody has to maintain it.
+- **It stays current.** The table is made from the features' own files, so nobody has to maintain it. A shipped feature stays in it until someone checked its KPIs.
 
 An example: [`evals/expected/roadmap.md`](../../evals/expected/roadmap.md).
 
@@ -139,9 +148,9 @@ cp ../Agentic-PM/sample-data/metrics/trial-funnel.csv metrics/
 An agent can write a page that looks complete and says nothing. So a script checks the content too:
 
 - **No proof, no finding.** Each finding has the exact words or a computed number from its source. The script looks each one up again. Every input is a source, or the pack says why not.
-- **Numbers, not wishes.** A KPI has a baseline, a target and a date. A score says who an item reaches, from which finding, and how far it moves the KPI. It is never more certain than its evidence. When two scores are close, the file has to say so.
+- **Numbers, not wishes.** A KPI has a baseline, a target and a date. A score says who an item reaches, from which finding, and how far it moves the KPI. It is never more certain than its evidence. When two scores are close, the file has to say so. A person can pick against the score, with a reason and a name.
 - **Something to try, something to test.** Each option has a prototype, and notes from a user test or a plan for one. Each criterion says "Given, when, then".
-- **Ready for the go-live.** The spec says which event records each KPI and guardrail, what happens to personal data, who gets the feature first, and which number stops it.
+- **Ready for the go-live.** The spec says which event records each KPI and guardrail, what happens to personal data, who gets the feature first, and which number stops it. It also has a cost, the same one that the score uses.
 - **No result from one good week.** A target is met or missed only when the whole range of the number is on one side of it. Else the answer is "too early".
 - **A GO is for one version.** If the contract, the option or the slice changes after a GO, Gate A opens again.
 

@@ -37,6 +37,7 @@ Answer: MERGED
 
 - Name: Engineer (sample)
 - Date: 2026-12-11
+- Live since: 2026-12-14
 
 ## Comments from engineers
 
@@ -44,5 +45,5 @@ Answer: MERGED
 
 ## Handoff
 
-- On MERGED: the feature closes. Later, `/agentic-pm:analytics` reads the new metrics and starts the next cycle.
+- On MERGED: the feature stays open until its result is known. "Live since" plus "Judge after" in the Product Slice is the day to run `/agentic-pm:analytics`.
 - On CHANGES: development-agent changes what is listed above, on the same branch. Then QA and Gate B again.

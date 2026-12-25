@@ -116,7 +116,7 @@
 <text x="44" y="1876" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
 <text x="92" y="1876" font-size="27" font-weight="700" fill="#f0f6fc" text-anchor="start">Analytics</text>
 <text x="700" y="1875" font-size="21" font-weight="400" fill="#9198a1" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">/agentic-pm:analytics</text>
-<text x="92" y="1910" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Reads the new numbers for the next cycle.</text>
+<text x="92" y="1910" font-size="22" font-weight="400" fill="#f0f6fc" text-anchor="start">Says if the KPIs moved after the go-live.</text>
 <text x="92" y="1956" font-size="22" font-weight="400" fill="#9198a1" text-anchor="start">Writes:</text>
 <text x="172" y="1956" font-size="22" font-weight="600" fill="#f0f6fc" text-anchor="start">Metrics baseline</text>
 <path d="M20 1992 H700" stroke="#3d444d" stroke-width="2"/>

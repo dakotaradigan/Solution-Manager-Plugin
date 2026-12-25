@@ -56,9 +56,16 @@ An item that matters for another goal, such as compliance, scores low here. Do n
 
 0 to 1, and never higher than the best finding that the item cites: 0.25 for a low finding or a guess, 0.5 for a medium one, 0.75 for a high one, and 1 only when a test or data already showed the effect. No evidence means 0.25 at most.
 
+## The Product Lead's own judgment
+
+A person can know what no file says. Only `/agentic-pm:roadmap` and `/agentic-pm:prototype` write this down, after the Product Lead says it:
+
+- **A number.** `60% (Product Lead)`, `4 (KPI-1 -2 days, Product Lead)` or, for Confidence, `0.5 (Product Lead)`. It needs no finding. It counts for more than a guess and less than data, so Confidence is 0.5 at most.
+- **A pick for a reason that no score has,** such as compliance or strategy. `Product Lead's call: <why> (<name>, <YYYY-MM-DD>)`, and the pick needs no close call.
+
 ## Cost and Time to market
 
-Read the team's own bands under "Scoring bands" in `product/team-context.md`. If there are none, use these. Write the raw number after the band when you have it.
+The first bands are a rough guess. The spec estimates them again, and a person who knows the code confirms them before Gate A. Read the team's own bands under "Scoring bands" in `product/team-context.md`. If there are none, use these. Write the raw number after the band when you have it.
 
 | Band | Cost | Time to market |
 |------|------|----------------|

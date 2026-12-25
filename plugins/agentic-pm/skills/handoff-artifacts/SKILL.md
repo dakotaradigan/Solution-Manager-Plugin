@@ -12,7 +12,7 @@ Agents never pass work in chat. Each agent reads one handoff file and writes the
 
 | # | File | Written by | Lane | Read by |
 |---|------|-----------|------|---------|
-| 0 | `metrics-baseline.md` (optional) | analytics-agent | Product Lead | research-agent |
+| 0 | `metrics-baseline.md` (optional for a first cycle) | analytics-agent | Product Lead | research-agent |
 | 1 | `evidence-pack.md` | research-agent | Product Lead | roadmap-agent |
 | 2 | `outcome-contract.md` | roadmap-agent | Product Lead | prototype-agent, qa-agent, analytics-agent (next cycle) |
 | 3 | `option-assessment.md` | prototype-agent | Product Lead | spec-design-agent |
@@ -40,7 +40,7 @@ product/
 
 1. Start from the template. Keep every `##` section, even if the content is "None".
 2. Fill every `{{...}}` placeholder.
-3. Be specific. The checker refuses a KPI without a number and a date, a finding without a proof, an input that nobody read, an option with nothing to try, a criterion that QA cannot test, a KPI that nothing records, and a rollout that nothing stops.
+3. Be specific. The checker refuses a KPI without a number and a date, a finding without a proof, an input that nobody read, an option with nothing to try, a criterion that QA cannot test, a KPI that nothing records, a rollout that nothing stops, and a cost that differs from the score.
 4. Use IDs: SRC-n for sources, E-n for findings, KPI-n and G-n for metrics, O-n for options, S-n for stories.
 5. Trace down the chain. Every backlog item cites E-n. The Option Assessment records `Chosen: O-n` before the spec starts. Every story cites a KPI-n and an E-n. QA reports on every S-n. The next cycle's metrics baseline reports on every KPI-n and G-n.
 6. An agent only starts when its upstream files exist.

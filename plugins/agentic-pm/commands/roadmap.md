@@ -18,9 +18,13 @@ Load the `operating-rules` skill first.
 
 2. **Run the agent.** Launch the `agentic-pm:roadmap-agent` agent with the slug. It writes a proposal with `status: draft`. If `outcome-contract.md` is already there as a draft, skip this step and confirm that draft.
 
-3. **Show the proposal.** Print the KPIs with their targets, the guardrails, the top 3 backlog rows, the pick, where it takes the KPI, and the checker result. Point out each close call and each Reach that is a guess: there the score does not decide, the Product Lead does.
+3. **Show the proposal.** Print the KPIs with their targets, the guardrails, the top 3 backlog rows, the pick, and the checker result. Then say in plain words what the pick stands on: who it reaches, what changes for each of them, where that takes the KPI, and if each number comes from a finding or is a guess. Point out each close call: there the score does not decide, the Product Lead does.
 
-4. **Confirm with the Product Lead.** You ask this, because an agent cannot ask a person. Ask: "Confirm these KPIs and this pick, or tell me what to change?" Put the changes in the file, run the checker again, and set `status: handed-off` only after a yes.
+4. **Confirm with the Product Lead.** You ask this, because an agent cannot ask a person. Ask: "Do the KPIs, the pick and its two estimates (reach and change) fit what you know? Tell me what to change." Then put their answer in the file:
+   - **Another number.** Write "Product Lead" behind it: `60% (Product Lead)`, `4 (KPI-1 -2 days, Product Lead)`, or `0.5 (Product Lead)` for Confidence. It needs no finding, and allows a Confidence of 0.5 at most. Compute the bands and scores again, and sort.
+   - **Another pick, for a reason that no score has,** such as compliance or strategy. Change "Picked feature" and add `Product Lead's call: <their reason> (<name>, <date>)`.
+
+   Run the checker again, and set `status: handed-off` only after a yes.
 
 5. **Next step.** Offer `/agentic-pm:prototype <slug>`.
 
@@ -32,7 +36,7 @@ Load the `operating-rules` skill first.
    ```
    It writes `product/roadmap.md` from the scores in the features' own files. If it says that the room for features is not set, ask: "How many features can your team build at the same time?" Save the answer in `product/team-context.md` as `- Features at the same time: <number>` under "People in each lane", and run it again.
 
-2. **Show it as it is.** Say in one or two lines what stands out: a close call, too many features in Now, or an idea that scores low because it serves another goal.
+2. **Show it as it is.** Say in one or two lines what stands out: a shipped feature whose KPIs nobody checked, a close call, too many features in Now, or an idea that scores low because it serves another goal.
 
 3. **Ask one question:** "Is this the right order? Tell me what to move and why, or what we will not do." For each change, add a line under "Changes by the Product Lead": `- <what>: now, next, later or no. <why> (<name>, <date>)`. Use their reason. Run the script again. Never change the table by hand, and never add a change that nobody asked for.
 

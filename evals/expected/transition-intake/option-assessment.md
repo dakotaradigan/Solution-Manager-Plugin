@@ -24,11 +24,11 @@ status: handed-off
 
 ## Comparison
 
-| Option | Cost | Time to market | Value | Confidence | Score | Main risk |
-|--------|------|----------------|-------|------------|-------|-----------|
-| O-1 | 3 | 2 (3 wk) | 4 | 0.5 | 0.40 | RMs keep emailing. Easy to undo: the form can sit beside email. |
-| O-3 | 1 | 2 (2 wk) | 2 | 0.5 | 0.33 | RMs ignore the template. Easy to undo. |
-| O-2 | 3 | 3 | 3 | 0.5 | 0.25 | The parser misses PDFs and screenshots. Hard to undo when RMs rely on it. |
+| Option | Reach | Value | Confidence | Cost | Time to market | Score | Main risk |
+|--------|-------|-------|------------|------|----------------|-------|-----------|
+| O-1 | 85% (E-2) | 5 (KPI-1 -3 days) | 0.5 | 3 | 2 (3 wk) | 0.43 | RMs keep emailing. Easy to undo: the form can sit beside email. |
+| O-3 | 85% (E-2) | 2 (KPI-1 -0.5 days) | 0.5 | 1 | 2 (2 wk) | 0.28 | RMs ignore the template. Easy to undo. |
+| O-2 | 70% (E-4) | 3 (KPI-1 -1 day) | 0.5 | 3 | 3 | 0.18 | The parser misses PDFs and screenshots. Hard to undo when RMs rely on it. |
 
 ## Chosen option
 

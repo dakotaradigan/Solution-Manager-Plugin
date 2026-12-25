@@ -30,15 +30,17 @@ Metrics that must not get worse.
 
 ## Ranked backlog
 
-Scored with the `prioritization-scoring` skill. Score = Value x Confidence / (Cost + Time to market). Cost, Time to market and Value are bands from 1 to 5. Confidence is from 0 to 1. You may add the raw number after a band, for example `2 (€20k)`.
+Scored with the `prioritization-scoring` skill. Score = Reach x Value x Confidence / (Cost + Time to market). Reach is the share of the users that the KPI counts. Value is a band from 1 to 5, with what changes for each of them. Cost and Time to market are bands from 1 to 5. Confidence is from 0 to 1.
 
-| Rank | Item | Type | Cost | Time to market | Value | Confidence | Score | Evidence |
-|------|------|------|------|----------------|-------|------------|-------|----------|
-| 1 | {{item}} | {{strategic-bet \| roadmap-item \| customer-request \| tech-debt \| analytics-finding}} | {{1-5}} | {{1-5}} | {{1-5}} | {{0-1}} | {{score}} | {{E-1}} |
+| Rank | Item | Type | Reach | Value | Confidence | Cost | Time to market | Score | Evidence |
+|------|------|------|-------|-------|------------|------|----------------|-------|----------|
+| 1 | {{item}} | {{strategic-bet \| roadmap-item \| customer-request \| tech-debt \| analytics-finding}} | {{40% (E-1), 100% (all) or 40% (guess)}} | {{1-5}} (KPI-1 {{+ or - what changes}}) | {{0-1}} | {{1-5}} | {{1-5}} | {{score}} | {{E-1}} |
 
 ## Picked feature
 
-{{The rank-1 item, or the item picked and why it differs from rank 1. How far it moves each KPI, and why you expect that (E-n). If it cannot reach a target alone, say what else must ship.}}
+{{The name of the picked item, and why. Reach x what changes: where does that take the KPI, and why do you expect that (E-n)? If it cannot reach the target alone, say what else must ship.}}
+
+{{Only when another score is near the score of the pick, or above it: "Close call: <item>. <why the pick wins, and what would settle it>"}}
 
 ## Dependencies and risks
 

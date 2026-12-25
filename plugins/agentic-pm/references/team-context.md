@@ -19,6 +19,8 @@ Fill this in for your team. Every agent reads it. All sections are optional, but
 | Architect | [name] | Spec and design |
 | Engineer | [name] | Push, merge and go-live |
 
+- Features at the same time: [how many your team can build at once, for example 2]
+
 ## North-star KPIs
 
 | Metric | Current | Where measured |

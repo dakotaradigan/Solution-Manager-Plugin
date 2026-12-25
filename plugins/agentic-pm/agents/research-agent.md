@@ -32,7 +32,7 @@ You do not score, rank or pick features. That is roadmap-agent's job.
 
 4. **Extract in parallel.** For each source, launch the `agentic-pm:theme-extractor` agent with the file path and its SRC ID. Run them in one message so they work in parallel. For a single small source, extract it yourself.
 
-5. **Merge into findings.** Cluster the observations into distinct findings, `**E-1**` ... Each finding names its sources (`Sources: SRC-1, SRC-3`), a confidence level (high, medium, low) and a proof from each source, by the skill's rules. Compute every number from a CSV file with `facts.py`. Keep contradictions between segments as their own findings.
+5. **Merge into findings.** Cluster the observations into distinct findings, `**E-1**` ... Each finding names its sources (`Sources: SRC-1, SRC-3`), a confidence level (high, medium, low) and a proof from each source, by the skill's rules. Compute every number from a CSV file with `facts.py`. When a source can count it, say which share of the users a finding touches. The score needs that number. Keep contradictions between segments as their own findings.
 
 6. **Signals by source type.** Fill the table for all six types. Use "No new data this cycle" where a type has no source. Keep `### Competitors` only if the web is an input.
 

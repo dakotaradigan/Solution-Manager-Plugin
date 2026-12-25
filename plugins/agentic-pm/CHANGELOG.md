@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.0.0-alpha.6 (2026-12-25)
+
+The score counts how many users an item reaches, and one roadmap shows all features.
+
+### Added
+- **A roadmap for all features.** Run `/agentic-pm:roadmap` without a feature. It puts the open features and the ideas that nobody started in one table: now, next, later and not doing, each with the result that you can expect. `scripts/roadmap.py` makes `product/roadmap.md` from the features' own files. You say what to move and why, and it keeps your reasons. "Features at the same time" in `product/team-context.md` says how many fit in Now.
+- **Reach.** The score is now Reach x Value x Confidence / (Cost + Time to market). Reach is the share of the users that the KPI counts. It needs a finding with that number, or it is marked as a guess, with low confidence.
+- **Close calls.** When another score is at least 75% of the score of the pick, the file must say so, and why the pick wins.
+
+### Changed
+- **Value has a meaning.** A Value band says how much of the way from baseline to target an item goes, for each user that it reaches: `4 (KPI-1 -2 days)`. The checker computes the band.
+- The sample feature is scored again. The wash-sale check and the restriction checks are now low, because they protect compliance and not speed. The file says so.
+
+### Fixed
+- A new feature that starts from another feature's backlog also gets the saved sources. Without them its proofs did not pass.
+
+### Is a feature already in progress?
+Run `/agentic-pm:status` after the update. It says if a score needs the new numbers. A feature with a GO needs nothing.
+
 ## 3.0.0-alpha.5 (2026-12-24)
 
 Research reads the files that teams really have, looks at your competitors, and helps you ask people.

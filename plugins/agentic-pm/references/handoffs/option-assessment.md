@@ -22,15 +22,17 @@ status: {{draft | handed-off}}
 
 ## Comparison
 
-| Option | Cost | Time to market | Value | Confidence | Score | Main risk |
-|--------|------|----------------|-------|------------|-------|-----------|
-| O-1 | {{1-5}} | {{1-5}} | {{1-5}} | {{0-1}} | {{score}} | {{risk}} |
+| Option | Reach | Value | Confidence | Cost | Time to market | Score | Main risk |
+|--------|-------|-------|------------|------|----------------|-------|-----------|
+| O-1 | {{40% (E-1), 100% (all) or 40% (guess)}} | {{1-5}} (KPI-1 {{+ or - what changes}}) | {{0-1}} | {{1-5}} | {{1-5}} | {{score}} | {{risk}} |
 
 ## Chosen option
 
 Chosen: {{O-n}}
 
-{{Why this option. Name the KPIs it moves. If it is not the top score, say why.}}
+{{Why this option. Name the KPIs it moves.}}
+
+{{Only when another score is near the score of the choice, or above it: "Close call: O-n. <why the choice wins, and what would settle it>"}}
 
 ## Handoff
 

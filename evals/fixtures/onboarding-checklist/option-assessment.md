@@ -21,10 +21,10 @@ status: handed-off
 
 ## Comparison
 
-| Option | Cost | Time to market | Value | Confidence | Score | Main risk |
-|--------|------|----------------|-------|------------|-------|-----------|
-| O-1 | 2 | 1 | 4 | 0.75 | 1.00 | Panel feels cluttered on small screens |
-| O-2 | 1 | 1 | 2 | 0.5 | 0.50 | Users skip it |
+| Option | Reach | Value | Confidence | Cost | Time to market | Score | Main risk |
+|--------|-------|-------|------------|------|----------------|-------|-----------|
+| O-1 | 62% (E-1) | 5 (KPI-1 +4.3 points) | 0.75 | 2 | 1 | 0.78 | Panel feels cluttered on small screens |
+| O-2 | 62% (E-1) | 2 (KPI-1 +0.5 points) | 0.5 | 1 | 1 | 0.31 | Users skip it |
 
 ## Chosen option
 

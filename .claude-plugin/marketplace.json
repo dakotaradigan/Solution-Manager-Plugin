@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Agentic product management for Claude Code",
-    "version": "3.0.0-alpha.5"
+    "version": "3.0.0-alpha.6"
   },
   "plugins": [
     {
       "name": "agentic-pm",
       "description": "Agentic product management for any domain. Seven agents in three lanes, handoff artifacts, and two human gates. Run /agentic-pm:start to begin.",
-      "version": "3.0.0-alpha.5",
+      "version": "3.0.0-alpha.6",
       "author": {
         "name": "Dakota Radigan",
         "url": "https://github.com/dakotaradigan"

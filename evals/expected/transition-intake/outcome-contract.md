@@ -32,20 +32,22 @@ Metrics that must not get worse.
 
 ## Ranked backlog
 
-Scored with the `prioritization-scoring` skill. Score = Value x Confidence / (Cost + Time to market). Cost, Time to market and Value are bands from 1 to 5. Confidence is from 0 to 1. You may add the raw number after a band, for example `2 (€20k)`.
+Scored with the `prioritization-scoring` skill. Score = Reach x Value x Confidence / (Cost + Time to market). Reach is the share of the users that the KPI counts. Value is a band from 1 to 5, with what changes for each of them. Cost and Time to market are bands from 1 to 5. Confidence is from 0 to 1.
 
-| Rank | Item | Type | Cost | Time to market | Value | Confidence | Score | Evidence |
-|------|------|------|------|----------------|-------|------------|-------|----------|
-| 1 | Standard intake form with custodian file ingestion | customer-request | 3 | 2 (3 wk) | 4 | 0.75 | 0.60 | E-1, E-2, E-3, E-4 |
-| 2 | Automated household wash-sale check | roadmap-item | 3 | 3 | 4 | 0.75 | 0.50 | E-7 |
-| 3 | Request status tracking for RMs | customer-request | 1 | 1 | 2 | 0.5 | 0.50 | E-8 |
-| 4 | Restriction checks before a proposal is built | customer-request | 3 | 3 | 3 | 0.75 | 0.38 | E-6 |
-| 5 | Interactive proposal with tax vs tracking-error curve | strategic-bet | 4 | 4 | 4 | 0.5 | 0.25 | E-9 |
-| 6 | Move the Excel model to a versioned system | tech-debt | 5 | 4 | 3 | 0.5 | 0.17 | E-10 |
+| Rank | Item | Type | Reach | Value | Confidence | Cost | Time to market | Score | Evidence |
+|------|------|------|-------|-------|------------|------|----------------|-------|----------|
+| 1 | Standard intake form with custodian file ingestion | customer-request | 85% (E-2) | 5 (KPI-1 -3 days) | 0.75 | 3 | 2 (3 wk) | 0.64 | E-1, E-2, E-3, E-4 |
+| 2 | Request status tracking for RMs | customer-request | 100% (all) | 1 | 0.5 | 1 | 1 | 0.25 | E-8 |
+| 3 | Move the Excel model to a versioned system | tech-debt | 100% (all) | 3 (KPI-1 -1 day) | 0.5 | 5 | 4 | 0.17 | E-10 |
+| 4 | Interactive proposal with tax vs tracking-error curve | strategic-bet | 100% (all) | 1 | 0.5 | 4 | 4 | 0.06 | E-9 |
+| 5 | Automated household wash-sale check | roadmap-item | 30% (guess) | 3 (KPI-1 -1 day) | 0.25 | 3 | 3 | 0.04 | E-7 |
+| 6 | Restriction checks before a proposal is built | customer-request | 15% (E-6) | 1 | 0.75 | 3 | 3 | 0.02 | E-6 |
 
 ## Picked feature
 
-Standard intake form with custodian file ingestion (rank 1). A standard request waits 4 of its 9 days for missing information, and requests with no questions already take 6 days (E-2). So complete requests move KPI-2 to 1 day and KPI-1 to about 6. The 48 hours that one RM wants (E-11) also need faster modelling, so they are not a target here.
+Standard intake form with custodian file ingestion (rank 1). 85% of standard requests arrive incomplete, and they take 3 days longer than complete ones (E-2). So the form takes KPI-1 from 9 to about 6.5 days, and KPI-2 to 1 day. The last half day has to come from the file ingestion, because the analysts lose the first day to data cleaning (E-3). The 48 hours that one RM wants (E-11) also need faster modelling, so they are not a target here.
+
+The wash-sale check and the restriction checks score low because they protect compliance, not speed (E-6, E-7). If compliance is a goal this year, give them their own feature and KPI.
 
 ## Dependencies and risks
 

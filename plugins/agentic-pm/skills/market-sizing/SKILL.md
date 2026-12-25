@@ -6,7 +6,7 @@ user-invocable: false
 
 # Market sizing
 
-Gives the Value band a defensible number when a feature opens a new market or segment.
+Gives Reach and Value a defensible number when a feature opens a new market or segment.
 
 ## When to use
 

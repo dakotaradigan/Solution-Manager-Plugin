@@ -30,17 +30,17 @@ Metrics that must not get worse.
 
 ## Ranked backlog
 
-Scored with the `prioritization-scoring` skill. Score = Value x Confidence / (Cost + Time to market). Cost, Time to market and Value are bands from 1 to 5. Confidence is from 0 to 1.
+Scored with the `prioritization-scoring` skill. Score = Reach x Value x Confidence / (Cost + Time to market). Reach is the share of the users that the KPI counts. Value is a band from 1 to 5, with what changes for each of them. Cost and Time to market are bands from 1 to 5. Confidence is from 0 to 1.
 
-| Rank | Item | Type | Cost | Time to market | Value | Confidence | Score | Evidence |
-|------|------|------|------|----------------|-------|------------|-------|----------|
-| 1 | Onboarding checklist | customer-request | 2 | 1 | 4 | 0.75 | 1.00 | E-1, E-2 |
-| 2 | Usage-based trial extension | strategic-bet | 2 | 2 | 3 | 0.5 | 0.38 | E-1 |
-| 3 | CSV import rewrite | tech-debt | 4 | 3 | 3 | 0.5 | 0.21 | E-3 |
+| Rank | Item | Type | Reach | Value | Confidence | Cost | Time to market | Score | Evidence |
+|------|------|------|-------|-------|------------|------|----------------|-------|----------|
+| 1 | Onboarding checklist | customer-request | 62% (E-1) | 5 (KPI-1 +4.3 points) | 0.75 | 2 | 1 | 0.78 | E-1, E-2 |
+| 2 | Usage-based trial extension | strategic-bet | 62% (E-1) | 3 (KPI-1 +1 point) | 0.5 | 2 | 2 | 0.23 | E-1 |
+| 3 | CSV import rewrite | tech-debt | 10% (guess) | 4 (KPI-1 +2 points) | 0.25 | 4 | 3 | 0.01 | E-3 |
 
 ## Picked feature
 
-Onboarding checklist (rank 1). It puts "Invite a teammate" in front of every new user, which moves KPI-2. Trials with an invite convert at 17.7% and the others at 2% (E-1). If 55% invite and the rates stay the same, conversion goes to about 10.6%, so KPI-1 also needs better first steps (E-2).
+Onboarding checklist (rank 1). It puts "Invite a teammate" in front of every new user, which moves KPI-2. Trials with an invite convert at 17.7% and the others at 2% (E-1). If 55% invite and the rates stay the same, the 62% who never invite today convert 4.3 points better. That takes KPI-1 to about 10.7%, so it also needs better first steps (E-2).
 
 ## Dependencies and risks
 

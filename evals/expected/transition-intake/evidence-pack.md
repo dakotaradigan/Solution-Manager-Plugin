@@ -34,26 +34,31 @@ Inputs: `sample-data/research/`
   - Proof: SRC-6 median(days_to_proposal where outcome = lost) = 14
   - Proof: SRC-6 median(days_to_proposal where outcome = won) = 9
   - Proof: SRC-1 "Loses 2-3 prospects per quarter because transition proposals take too long"
-- **E-2** Requests arrive incomplete. A standard request waits a median of 4 working days for missing information, and 57% of all requests need 2 or more rounds of questions. Standard requests with no questions took 6 days to a proposal. Sources: SRC-1, SRC-5, SRC-6. Confidence: high.
+- **E-2** Requests arrive incomplete. A standard request waits a median of 4 working days for missing information, and 85% of them need at least one round of questions. Standard requests with no questions took 6 days to a proposal, the others 9. Sources: SRC-1, SRC-5, SRC-6. Confidence: high.
   - Proof: SRC-6 median(days_to_complete_info where complexity = standard) = 4
-  - Proof: SRC-6 share(question_rounds >= 2) = 57%
+  - Proof: SRC-6 share(question_rounds >= 1 where complexity = standard) = 85%
   - Proof: SRC-6 median(days_to_proposal where complexity = standard and question_rounds = 0) = 6
+  - Proof: SRC-6 median(days_to_proposal where complexity = standard and question_rounds >= 1) = 9
   - Proof: SRC-1 "I submit a request, get asked for the tax ID. Then the cost basis. Then the account type. Why can't we just have a form?"
   - Proof: SRC-5 "Missing information triggers 2-3 rounds of back-and-forth before modeling can start"
 - **E-3** The analysts lose the first day of each transition to data cleaning, and about 10% of positions do not map to the security master. Sources: SRC-2, SRC-5. Confidence: medium.
   - Proof: SRC-2 "I spend the first day just getting the data into a usable format."
   - Proof: SRC-5 "Security mapping to internal master fails for ~10% of positions"
-- **E-4** Two file formats cover half of the requests: Schwab CSV (33%) and Fidelity pipe-delimited (17%). Sources: SRC-5, SRC-6. Confidence: high.
+- **E-4** Two file formats cover half of the requests: Schwab CSV (33%) and Fidelity pipe-delimited (17%). 70% of standard requests come as a data file, and the others as a PDF or a picture. Sources: SRC-5, SRC-6. Confidence: high.
   - Proof: SRC-6 share(custodian = Schwab and file_format = csv) = 33%
   - Proof: SRC-6 share(custodian = Fidelity and file_format = pipe-delimited) = 17%
+  - Proof: SRC-6 share(file_format != pdf and file_format != image where complexity = standard) = 70%
   - Proof: SRC-5 "Schwab CSV, Fidelity pipe-delimited, Pershing DTCC, BNY XML"
 - **E-5** Cost basis is missing in 28% of requests: 9% for Schwab and 50% for Fidelity. Sources: SRC-2, SRC-6. Confidence: high.
   - Proof: SRC-6 share(cost_basis_missing = yes) = 28%
   - Proof: SRC-6 share(cost_basis_missing = yes where custodian = Schwab) = 9%
   - Proof: SRC-6 share(cost_basis_missing = yes where custodian = Fidelity) = 50%
   - Proof: SRC-2 "When cost basis is missing, I have to call the custodian or ask the RM to get it from the client."
-- **E-6** Compliance reviews a proposal after it is built, and 26% are reworked. Sources: SRC-3, SRC-4, SRC-6. Confidence: high.
+- **E-6** Compliance reviews a proposal after it is built, and 26% are reworked (15% of standard requests). In the log, rework does not make a standard request slower: 9 days with and without it. Sources: SRC-3, SRC-4, SRC-6. Confidence: high.
   - Proof: SRC-6 share(compliance_rework = yes) = 26%
+  - Proof: SRC-6 share(compliance_rework = yes where complexity = standard) = 15%
+  - Proof: SRC-6 median(days_to_proposal where complexity = standard and compliance_rework = yes) = 9
+  - Proof: SRC-6 median(days_to_proposal where complexity = standard and compliance_rework = no) = 9
   - Proof: SRC-3 "If there's a restriction violation, we have to rework the whole thing."
   - Proof: SRC-4 "We review the proposal after it's been built."
 - **E-7** Wash-sale checks across the accounts of a household are manual, take about a day, and are a compliance risk. Sources: SRC-2, SRC-3, SRC-4. Confidence: high.

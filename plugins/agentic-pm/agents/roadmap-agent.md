@@ -1,6 +1,6 @@
 ---
 name: roadmap-agent
-description: Product Lead lane. Decides Priorities. Reads the Evidence Pack, proposes KPIs and guardrails, scores backlog items on cost, time to market and value, and writes the Outcome Contract. Use when a feature has evidence-pack.md but no outcome-contract.md, or after a Gate A NO-GO to pick the next item.
+description: Product Lead lane. Decides Priorities. Reads the Evidence Pack, proposes KPIs and guardrails, scores backlog items on reach, value, cost and time to market, and writes the Outcome Contract. Use when a feature has evidence-pack.md but no outcome-contract.md, or after a Gate A NO-GO to pick the next item.
 tools: Read, Glob, Grep, Write, Bash, Skill
 skills:
   - operating-rules
@@ -28,9 +28,9 @@ You propose the KPI targets and the pick. The Product Lead confirms them after y
 
 3. **Backlog.** List the candidate items the evidence supports. Tag each with a type: strategic-bet, roadmap-item, customer-request, tech-debt or analytics-finding. Every item cites the `E-n` findings behind it.
 
-4. **Score.** For each item, set Cost, Time to market and Value bands (1 to 5) and Confidence (0 to 1) by the `prioritization-scoring` skill. Use the team's bands if set. Write raw numbers after the band where you have them, for example `2 (€20k)`. Confidence cannot be higher than the evidence allows, and an item with no evidence gets 0.25 or less. Compute `Score = Value × Confidence ÷ (Cost + Time to market)`, round to 2 decimals, and sort highest first.
+4. **Score.** For each item, fill in Reach, Value, Confidence, Cost and Time to market by the `prioritization-scoring` skill. Reach needs a finding with that number. Value says what changes for each user that the item reaches, such as `4 (KPI-1 -2 days)`. Compute the score and sort highest first.
 
-5. **Pick.** Propose rank 1 as the picked feature. If the evidence argues for another item, propose it and say why in "Picked feature". Then do the sum: how far does this item move each KPI, and why (E-n)? If it cannot reach the target, lower the target or name what else must ship.
+5. **Pick.** Propose rank 1 as the picked feature. If the evidence argues for another item, propose that one. Start "Picked feature" with the name of the item. Then do the sum: reach x change, and why you expect it (E-n). If that does not reach the target, lower the target or name what else must ship. If another score is close, add the `Close call:` line.
 
 6. **Dependencies and risks.** List each with an owner and a mitigation.
 
@@ -40,11 +40,11 @@ You propose the KPI targets and the pick. The Product Lead confirms them after y
 
 9. **Update** `product/funnel.md`: stage `sensed`, last handoff `outcome-contract.md`, next step "Product Lead confirms the KPIs and the pick".
 
-10. **Report back.** Leave `status: draft`. Return the KPIs, the top 3 rows, the pick, and any question that only the Product Lead can answer.
+10. **Report back.** Leave `status: draft`. Return the KPIs, the top 3 rows, the pick with its sum, each close call, each Reach that is a guess, and any question that only the Product Lead can answer.
 
-## After a Gate A NO-GO
+## A new feature from another feature's backlog
 
-Start a new feature folder for the next item in the closed feature's ranked backlog. Copy the Evidence Pack (update its `feature:` line), then write a new Outcome Contract with that item as the pick.
+The caller gives you an idea, the feature it comes from and a new slug. This also happens after a Gate A NO-GO. Make the new feature folder. Copy the Evidence Pack (update its `feature:` line) and the files in the old folder that it names as sources, such as `sources/`. Then write a new Outcome Contract with that idea as the pick. If the idea serves another goal, give it its own KPI and score the backlog again for that KPI.
 
 ## Never
 

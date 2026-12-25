@@ -5,6 +5,7 @@ check_handoffs.py checks the shape of the files and calls check() for their cont
 1. A finding is proven. Its quote is in the source, and its numbers are in the proof.
    Every input is read, or the pack says why not. What a competitor does is a finding.
 2. A KPI is a number with a date, and no Confidence is higher than the evidence allows.
+   A score says who an item reaches and how far it moves a KPI, and a close call is named.
 3. An option has something to try, and a user test or a plan for one. A story has
    something to test.
 4. A GO belongs to the version that the person saw.
@@ -27,6 +28,9 @@ SOURCE_TYPES = MEASURED | {"goals", "market", "customers", "development"}
 MAX_CONFIDENCE = {"low": 0.25, "medium": 0.5, "high": 1.0}
 SOURCES_FOR_HIGH = 3
 MIN_QUOTE_WORDS = 3
+GUESS_MAX_CONFIDENCE = 0.25
+GAP_EDGES = (0.10, 0.25, 0.50, 1.00)  # Value 2, 3, 4 and 5 start here: how much of the way from baseline to target
+CLOSE = 0.75  # one Value band less, from 4 to 3, takes a quarter off a score
 UNTESTED, UNTESTED_MAX_CONFIDENCE = "not tested with users yet", 0.5
 APPROVED = ("outcome-contract", "option-assessment", "product-slice")  # what a GO approves
 
@@ -155,6 +159,72 @@ def check_competitors(pack, wanted, add):
             add("COMPETITOR_NOT_PROVEN", f"{row.get('Competitor')}: Evidence is '{row.get('Evidence', '')}'. Name a finding that has a market source.")
 
 
+def kpi_table(contract):
+    """KPI ID to its row, with the numbers of Baseline and Target. A baseline that nobody measured is None."""
+    first = lambda cell: next(iter(numbers(cell)), None)
+    return {k.get("ID"): {**k, "from": first(k.get("Baseline", "")), "to": first(k.get("Target", ""))} for k in table(contract, "KPIs")}
+
+
+def kpi_move(value_cell):
+    """'4 (KPI-1 -2)' is ('KPI-1', -2.0): what the item changes for each user that it reaches."""
+    move = re.search(r"\((KPI-\d+) ([+−–-]) ?(\d+(?:\.\d+)?)", value_cell)
+    return (move.group(1), float(move.group(3)) * (1 if move.group(2) == "+" else -1)) if move else (None, 0.0)
+
+
+def value_band(kpi, move):
+    """The Value band of a move, or None when the way from baseline to target is not known."""
+    if kpi["from"] is None or kpi["to"] in (None, kpi["from"]):
+        return None
+    share = move / (kpi["to"] - kpi["from"])
+    return 1 + sum(share >= edge - 1e-9 for edge in GAP_EDGES)
+
+
+def close_calls(rows, pick, label):
+    """The other rows whose score is near the score of the pick, or above it."""
+    score = {row.get(label): ch.first_number(row.get("Score")) or 0 for row in rows}
+    return [name for name in score if name != pick and score[name] >= CLOSE * score.get(pick, 0) > 0]
+
+
+def findings(docs):
+    return dict(items(docs.get("evidence-pack", ""), "Findings"))
+
+
+def check_scores(rows, label, pick, reason, kpis, proof, old, add):
+    """Reach comes from a finding, Value is a move of a KPI, and a close call is named."""
+    if rows and "Reach" not in rows[0]:
+        if not old:
+            add("NO_REACH", "The score has no Reach. Say for each row which share of the users it reaches, and which KPI it moves.")
+        return
+    for row in rows:
+        name, cell = row.get(label), row.get("Reach", "")
+        reach, cited = ch.first_number(cell), ch.ids(r"E-\d+", cell)
+        if "guess" in cell:
+            if (ch.first_number(row.get("Confidence")) or 0) > GUESS_MAX_CONFIDENCE:
+                add("REACH_NOT_PROVEN", f"'{name}': Reach is a guess, so its Confidence is {GUESS_MAX_CONFIDENCE} at most.")
+        elif not (reach == 100 and "(all" in cell) and not any(reach in numbers(proof.get(e, "")) for e in cited):
+            add("REACH_NOT_PROVEN", f"'{name}': Reach is '{cell}'. Name the finding that has this number, such as '40% (E-2)'. Else write '100% (all)' or '40% (guess)'.")
+        band, (kid, move) = ch.first_number(row.get("Value")), kpi_move(row.get("Value", ""))
+        if band is None:
+            continue
+        if kid not in kpis:
+            if band != 1:
+                add("VALUE_NOT_A_MOVE", f"'{name}': Value is '{row.get('Value')}'. Say what it changes for each user that it reaches, such as '4 (KPI-1 -2)'.")
+            continue
+        right = value_band(kpis[kid], move)
+        if right and band != right:
+            add("VALUE_NOT_A_MOVE", f"'{name}': {move:+g} on the way from {kpis[kid]['Baseline']} to {kpis[kid]['Target']} is Value {right}, not {band:g}.")
+    unnamed = [name for name in close_calls(rows, pick, label) if name not in "".join(re.findall(r"^Close call:.*", reason, re.M))]
+    if unnamed:
+        add("CLOSE_CALL", f"The score of {' and '.join(unnamed)} is near the score of {pick}, or above it. One band can change the order. Add the line 'Close call: {', '.join(unnamed)}.' and say why {pick} wins.")
+
+
+def picked_item(contract):
+    """The backlog item that 'Picked feature' names first, or None."""
+    text = ch.section(contract, "Picked feature")
+    places = {row["Item"]: text.find(row["Item"]) for row in table(contract, "Ranked backlog") if row.get("Item")}
+    return min((name for name in places if places[name] >= 0), key=lambda name: (places[name], -len(name)), default=None)
+
+
 def check_contract(text, docs, limits, add):
     known = numbers(ch.section(docs.get("evidence-pack", ""), "Findings") + docs.get("metrics-baseline", ""))
     for kpi in table(text, "KPIs"):
@@ -175,11 +245,17 @@ def check_contract(text, docs, limits, add):
         allowed = [limits[e] for e in ch.ids(r"E-\d+", row.get("Evidence", "")) if e in limits]
         if allowed and (ch.first_number(row.get("Confidence")) or 0) > max(allowed):
             add("CONFIDENCE_ABOVE_EVIDENCE", f"'{row.get('Item')}': its evidence allows Confidence {max(allowed):g} at most.")
+    pick, old = picked_item(text), "gate-a-decision" in docs
+    if pick is None and not old:
+        add("PICK_NOT_IN_BACKLOG", "'Picked feature' does not name an item of the ranked backlog.")
+    check_scores(table(text, "Ranked backlog"), "Item", pick, ch.section(text, "Picked feature"), kpi_table(text), findings(docs), old, add)
 
 
-def check_options(text, feature_dir, add):
+def check_options(text, docs, feature_dir, add):
     confidence = {row.get("Option"): ch.first_number(row.get("Confidence")) or 0 for row in table(text, "Comparison")}
     learned = dict(items(text, "What the prototypes showed"))
+    check_scores(table(text, "Comparison"), "Option", ch.chosen_option(text), ch.section(text, "Chosen option"),
+                 kpi_table(docs.get("outcome-contract", "")), findings(docs), "gate-a-decision" in docs, add)
     for oid, body in items(text, "Options"):
         where = re.search(r"Prototype: (\S+?)\.?\s*$", body)
         folder = Path(feature_dir) / where.group(1) if where else None
@@ -244,7 +320,7 @@ def check(feature_dir, docs, issues):
     if "outcome-contract" in docs:
         check_contract(docs["outcome-contract"], docs, limits, add_to("outcome-contract"))
     if "option-assessment" in docs:
-        check_options(docs["option-assessment"], feature_dir, add_to("option-assessment"))
+        check_options(docs["option-assessment"], docs, feature_dir, add_to("option-assessment"))
     if "product-slice" in docs:
         check_slice(docs["product-slice"], add_to("product-slice"))
     gate = docs.get("gate-a-decision", "")

@@ -220,17 +220,21 @@ def check_upstream(name, text, present, issues):
 
 
 def check_score_table(text, title, fname, issues, label_col, ranked):
-    """Check bands, confidence and score math in a scoring table. Return the row count."""
+    """Check reach, bands, confidence and score math in a scoring table. Return the row count."""
     header, rows = parse_table(section(text, title))
     scores = []
     for row in rows:
         label = column(header, row, label_col) or "?"
+        reach = first_number(column(header, row, "Reach") or "100")  # there was no Reach before 3.0.0-alpha.6
         cost = first_number(column(header, row, "Cost"))
         ttm = first_number(column(header, row, "Time to market"))
         value = first_number(column(header, row, "Value"))
         conf = first_number(column(header, row, "Confidence"))
         score = first_number(column(header, row, "Score"))
         bad = False
+        if reach is None or not 0 < reach <= 100:
+            issues.append(Issue("BAD_REACH", fname, f"'{label}': Reach must be a percentage of the users, got {column(header, row, 'Reach')!r}."))
+            bad = True
         for crit, band in (("Cost", cost), ("Time to market", ttm), ("Value", value)):
             if band is None or not BAND_MIN <= band <= BAND_MAX:
                 issues.append(Issue("BAD_BAND", fname, f"'{label}': {crit} must be a band from 1 to 5, got {band}."))
@@ -247,7 +251,7 @@ def check_score_table(text, title, fname, issues, label_col, ranked):
         if evidence_cell is not None and not ids(r"E-\d+", evidence_cell) and conf > NO_EVIDENCE_MAX_CONFIDENCE:
             issues.append(Issue("UNEVIDENCED_CONFIDENCE", fname,
                                 f"'{label}': no evidence cited, so Confidence can be at most {NO_EVIDENCE_MAX_CONFIDENCE}."))
-        expected = value * conf / (cost + ttm)
+        expected = reach / 100 * value * conf / (cost + ttm)
         if abs(expected - score) > SCORE_TOLERANCE:
             issues.append(Issue("SCORE_MISMATCH", fname, f"'{label}': score {score} but formula gives {expected:.2f}."))
         scores.append(score)

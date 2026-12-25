@@ -5,7 +5,8 @@
 
 It checks that Gate B said HAND-OFF and that the branch still is the commit that QA
 verified. Then it writes handoff/<feature-slug>.bundle, one file that holds the branch
-for another computer, and prints the commits, the size, the company skills and the commands for the engineer.
+for another computer, and prints the commits, the size, the score of the production checks, the company skills and
+the commands for the engineer. It refuses a branch with a password or key in its code.
 Exit code 1 means that the branch is not ready to hand over.
 """
 
@@ -18,6 +19,7 @@ import sys
 from pathlib import Path
 
 import check_handoffs as ch
+import production_checks
 
 
 class NotReady(Exception):
@@ -60,13 +62,16 @@ def pack(feature, repo, base=None):
         raise NotReady(f"Gate B has not said HAND-OFF, or the handoff exists. Next: {state['next_step']}")
     evidence = ch.read(feature / "delivery-evidence.md")
     skills = ch.company_skills(evidence)
+    checks = feature / production_checks.FILE
+    score = [ch.field(ch.read(checks), "Build", "Score")] if checks.is_file() else []
+    score += [f"open: {row['ID']} {row['What must be true']}: {row['Proof or reason']} ({row['Owner']})" for row in production_checks.open_checks(ch.read(checks))] if score else []
     if (feature / "test-set").is_dir():
         shutil.copytree(feature / "test-set", feature / "handoff" / "test-set", dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("review.html", "new.csv", "marks.csv", "promptfooconfig.json"))
     branch, commit = (ch.field(evidence, "Build", label).strip("`") for label in ("Branch", "Commit"))
     if branch.lower().startswith("n/a"):
         return {"repository": branch, "branch": branch, "commit": commit, "base": "n/a: no repository", "bundle": "n/a: no repository",
-                "take": f"Take the files in {feature / 'build'}", "commits": [], "size": "", "skills": skills, "warnings": []}
+                "take": f"Take the files in {feature / 'build'}", "commits": [], "size": "", "checks": score, "skills": skills, "warnings": []}
     if repo is None:
         raise NotReady("The build is on a branch. Name its repository.")
 
@@ -80,6 +85,9 @@ def pack(feature, repo, base=None):
     commits = git(repo, "log", "--reverse", "--format=%h %s", f"{start}..{branch}").splitlines()
     if not commits:
         raise NotReady(f"'{branch}' has no commits that {base} does not have.")
+    secrets = production_checks.find_secrets(production_checks.new_code(repo, commit, base.removeprefix("origin/"))[1])
+    if secrets:  # the last moment to stop it: after a push it is public
+        raise NotReady(f"There is a {secrets[0]}. Remove it from the branch and its history, change the key, and run /agentic-pm:qa {slug} again.")
 
     warnings = []
     if git(repo, "branch", "--show-current") == branch and uncommitted(repo, feature):
@@ -101,7 +109,7 @@ def pack(feature, repo, base=None):
         "take": f"git fetch {bundle.name} {branch}:{branch}",
         "push": f"git push -u origin {branch}",
         "open": f'gh pr create --base {target} --head {branch} --title "<title>" --body-file {pr_text}',
-        "commits": commits, "size": git(repo, "diff", "--shortstat", start, branch), "skills": skills, "warnings": warnings,
+        "commits": commits, "size": git(repo, "diff", "--shortstat", start, branch), "checks": score, "skills": skills, "warnings": warnings,
     }
 
 

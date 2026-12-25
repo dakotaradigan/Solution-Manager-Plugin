@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.0.0-beta.1 (2026-12-25)
+
+QA checks a build for production and gives it a score. All parts of 3.0 are now there.
+
+### Added
+- **Production checks.** 18 checks for function, AI quality, security, load, operations, data and release. `/agentic-pm:qa` writes `production-checks.md` with a score, such as "14 of 16 checks pass (87%)".
+- **Honest open items.** A check that nobody could run is open, never passed. Each open check has a reason and a person who takes it. An open check that an agent can fix is a HOLD.
+- **A script behind it.** It looks for keys, passwords and debug output in the new code, and looks up each test that the agent names as a proof. The handoff refuses a branch with a key in it.
+- **A go-live guide in the PR text.** What must be ready, how to turn it on, what to watch, how to undo it, and what to do when something fails.
+
+### Changed
+- `READY` needs the production checks. Gate B shows the score and what is open.
+
+### Is a feature already in progress?
+Run `/agentic-pm:status` after the update.
+
 ## 3.0.0-alpha.10 (2026-12-25)
 
 The build is tested on many cases and gets better in rounds.

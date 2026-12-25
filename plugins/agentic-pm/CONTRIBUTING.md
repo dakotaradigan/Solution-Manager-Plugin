@@ -23,6 +23,7 @@ skills/
   market-sizing/ win-loss-analysis/ codebase-discovery/
   design-decisions/        option tradeoffs and decision records
   test-set/                cases, judging, rounds, and other eval tools
+  production-checks/       the list of checks (the script reads it) and how to prove them
   requirements-generator/ nfr-definition/ canonical-data/ api-contracts/
   event-integration/ migration-path/ operating-model/
 references/
@@ -39,6 +40,7 @@ scripts/                   Python, standard library only
   sources.py               text copies of Office, PDF and web pages, and what nobody can read
   facts.py                 one number from a CSV file, for a proof
   test_set.py              the cases, the rounds, and keep or undo
+  production_checks.py     the checks that a script can do, and the score
   new_round.py             keeps the last round's files as a record
   pack_handoff.py          packs the verified branch for engineers
   block_push.py            the hook

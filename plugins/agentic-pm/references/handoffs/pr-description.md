@@ -26,9 +26,21 @@
 
 - {{Risk or known issue, and where to look in the code}}
 
-## Go live and undo
+## Production checks
 
-- Go live: {{the steps of "Rollout" in the Product Slice: who first, then who, and when to judge}}
-- Undo: {{turn the switch off, and anything else that is needed. Name the number that says when}}
+{{The score from production-checks.md, such as "14 of 16 checks pass (87%)"}}
+
+- [ ] {{ID of each open check, what is missing, and who does it. "None open." if there is none}}
+
+## Go-live guide
+
+1. **Before:** {{the open checks above, and anything else that must be ready}}
+2. **Turn it on:** {{the steps of "Rollout" in the Product Slice: who first, then who, and when to judge}}
+3. **Watch:** {{each KPI and guardrail, where to see it, and the number that stops the rollout}}
+4. **Undo:** {{turn the switch off, and anything else that is needed}}
+
+| What people see | Likely cause | What to do first |
+|-----------------|--------------|------------------|
+| {{from "If something goes wrong" in production-checks.md}} | {{cause}} | {{action}} |
 
 _Built with Agentic-PM. Agents wrote this code. {{Product Lead}} approved the handoff._

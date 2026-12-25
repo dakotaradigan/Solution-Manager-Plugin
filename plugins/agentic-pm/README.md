@@ -4,7 +4,7 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.10.** The plugin ends in a finished branch for engineers and later asks if the KPIs moved. Its agents can follow your company's own skills, and it refuses product work without proof. It tests a build on many cases and improves it in rounds. Production checks come later. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-beta.1.** The plugin ends in a finished branch for engineers and later asks if the KPIs moved. Its agents can follow your company's own skills, and it refuses product work without proof. It tests a build on many cases, improves it in rounds, and checks it for production. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -39,7 +39,7 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 | `/agentic-pm:spec` | Architect: write the Product Slice, ready for Gate A. Also starts from a ready spec or a small change. |
 | `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
 | `/agentic-pm:develop` | Engineer: build the slice on a local branch, behind a switch, with tests. Then improve it in rounds against a test set. |
-| `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give READY or HOLD. |
+| `/agentic-pm:qa` | Engineer: verify every acceptance criterion, do the production checks, give READY or HOLD. |
 | `/agentic-pm:gate-b` | Product Lead: decide HAND-OFF, ANOTHER-ROUND, PIVOT or STOP on the finished build. |
 | `/agentic-pm:handoff` | Engineer: pack the branch, write the PR text, and later record what the engineers said and when users got it. |
 | `/agentic-pm:analytics` | Product Lead: read your numbers before research (optional), or see if the KPIs moved after the go-live. |
@@ -137,6 +137,33 @@ Gate B shows the scores and what still fails. Engineers get the test set with th
 - [evals-skills](https://github.com/ai-evals-course/evals-skills) goes deeper into error analysis and AI judges. Add it with `/agentic-pm:setup`.
 - Datadog and other monitoring tools show failures after the go-live. Each one becomes a new case.
 
+## Production checks
+
+Engineers should only have to review and push. So `/agentic-pm:qa` does 18 checks before they see the build, and gives a score:
+
+```
+14 of 16 checks pass (87%)
+  open  SEC-3  Each new way in checks who is allowed: test it when the endpoints exist (Engineer)
+  open  OPS-3  An alert says when the stop number is reached: the sample has no monitoring tool (Engineer)
+```
+
+| Area | What it checks |
+|------|----------------|
+| Function | Every acceptance criterion and the full test suite |
+| AI quality | The target of the test set, and the cases that must always pass |
+| Security | Keys in the code, new packages, access, bad input, personal data |
+| Load | The expected volume, with made-up data |
+| Operations | Errors that someone can see, the KPI records, an alert |
+| Data | Data changes, forward and back |
+| Release | Off by default, the undo steps, nothing left over |
+
+- **Open is not hidden.** A check that nobody could run is open, never passed. Each open check has a reason and a person who takes it. An open check that an agent can fix is a HOLD.
+- **A script does what a script can do.** It looks for keys and debug output in the new code, and it looks up each test that the agent names as a proof.
+- **Engineers get a go-live guide** in the PR text: what must be ready, how to turn it on, what to watch, how to undo it, and what to do when something fails.
+- **More checks?** Add your security review skill to `qa` with `/agentic-pm:setup`. Its checks count in the score too.
+
+100% means that every check we can do before production passes. It is not a promise: made-up data is not real use. An example: [`production-checks.md`](../../evals/expected/transition-intake/engineer/production-checks.md).
+
 ## Use your company's skills and data
 
 Run `/agentic-pm:setup`. It finds the Claude skills, plugins and data connectors that you have, and proposes where the agents can use them. Say yes, and it saves a short list in `product/team-context.md`:
@@ -200,6 +227,7 @@ An agent can write a page that looks complete and says nothing. So a script chec
 - **Ready for the go-live.** The spec says which event records each KPI and guardrail, what happens to personal data, who gets the feature first, and which number stops it. It also has a cost, the same one that the score uses.
 - **No result from one good week.** A target is met or missed only when the whole range of the number is on one side of it. Else the answer is "too early".
 - **No READY below the target.** If the spec asks for a test set, the score must reach the target, on the commit that QA checked. A case that must always pass cannot fail. If an agent judged the outputs, a person read some of them too.
+- **No pass without a proof.** A production check names the test, or the command and what it showed. "Looks good" is refused, and so is a score that the table does not have.
 - **A GO is for one version.** If the contract, the option or the slice changes after a GO, Gate A opens again.
 
 A script cannot say if an idea is good. Before Gate A, a reviewer agent checks each claim and shows you the ones that do not hold. Then you decide.
@@ -207,6 +235,7 @@ A script cannot say if an idea is good. Before Gate A, a reviewer agent checks e
 ## Safety: agents never push, merge, deploy or decide a gate
 
 - **A block, not only a rule.** The plugin has a [hook](https://code.claude.com/docs/en/hooks) that checks each shell command and file change of its agents. It stops the usual push, pull request, merge, publish and deploy commands, and a change to a gate file. It also covers a helper that one of them starts. And it keeps the held-back test cases away from the agent that builds. It does not change what you, Claude in your main session or other plugins can do.
+- **No key leaves with the branch.** `/agentic-pm:handoff` looks for passwords and keys in the new code, and refuses to pack a branch that has one. It knows the common kinds. Your company's scanner knows more.
 - **It cannot know every script.** Do not give the agents production passwords or keys.
 - **Nothing is live after a merge.** The feature switch is off by default.
 - **Test a command:** `python3 <clone>/plugins/agentic-pm/scripts/block_push.py --test "git push origin main"`

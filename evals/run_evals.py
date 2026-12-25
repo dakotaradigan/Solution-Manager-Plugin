@@ -34,6 +34,7 @@ import check_handoffs as ch  # noqa: E402
 import content_rules  # noqa: E402
 import agent_checks as ac  # noqa: E402
 import roadmap_checks  # noqa: E402
+import production_check_cases  # noqa: E402
 import round_checks  # noqa: E402
 import script_checks  # noqa: E402
 import source_checks  # noqa: E402
@@ -119,6 +120,7 @@ PR_TEXT = "handoff/pr-description.md"
 BASELINE = "metrics-baseline.md"
 SLICE = "product-slice.md"
 QA = "delivery-evidence.md"
+CHECKS = "production-checks.md"
 CONTRACT = "outcome-contract.md"
 OPTIONS = "option-assessment.md"
 PACK = "evidence-pack.md"
@@ -225,6 +227,7 @@ POSITIVE_CASES = [
          ("- Commit: 7c1e9d4a2b", "- Commit: n/a: no repository"),
          ("- Feature switch: onboarding_checklist, off by default", "- Feature switch: n/a: no repository"))))),
     ("QA READY before Gate B", AFTER_QA),
+    ("a build that passed Gate B before the production checks", remove(CHECKS)),
 ]
 
 # Only the Evidence Pack is there, as after /agentic-pm:research.
@@ -318,6 +321,10 @@ NEGATIVE_CASES = [
     ("a handoff without a PR text", remove(PR_TEXT), "NO_PR_TEXT"),
     ("a PR text that is not filled in", edit(PR_TEXT, "3 of 3 pass", "{{n}} of {{n}} pass"), "PLACEHOLDER"),
     ("an agent answers for the engineers", edit(HANDOFF, "- Name: Engineer (sample)", "- Name: development-agent"), "GATE_SIGNED_BY_AGENT"),
+    ("a PR text with an old score", edit(PR_TEXT, "15 of 15 checks pass", "12 of 15 checks pass"), "CHECKS_NOT_IN_PR"),
+    ("a PR text that hides an open check",
+     chain(edit(CHECKS, "15 of 15 checks pass (100%)", "14 of 15 checks pass (93%)"), edit(PR_TEXT, "15 of 15 checks pass (100%)", "14 of 15 checks pass (93%)"),
+           edit(CHECKS, "| pass | test_progress_of_another_user_is_refused |  |", "| open | The security team has not looked at it | Engineer |")), "CHECKS_NOT_IN_PR"),
     ("MERGED with no engineer named", edit(HANDOFF, "- Name: Engineer (sample)", "- Name: pending"), "GATE_UNSIGNED"),
     ("CHANGES without a comment", edit(HANDOFF, "Answer: MERGED", "Answer: CHANGES"), "NO_COMMENTS"),
     # Content: proofs
@@ -571,6 +578,8 @@ def built(stage):
         shutil.copy(eng / "gate-a-decision.md", d / GATE_A)
         shutil.copy(eng / ("delivery-evidence-pending.md" if stage == "pending" else "delivery-evidence.md"), d / QA)
         shutil.copytree(eng / "test-set", d / "test-set")
+        if stage == "ready":
+            shutil.copy(eng / CHECKS, d / CHECKS)
     return apply
 
 
@@ -648,6 +657,17 @@ AGENT_CASES = [
     ("READY and a case that must always pass fails", chain(built("ready"), edit(RESULTS, "C-10,pass", "C-10,fail")), ac.check_qa, "MUST_PASS_FAILS"),
     ("READY below the target", chain(built("ready"), edit(SLICE, "Target: 90%", "Target: 95%")), ac.check_qa, "BELOW_TARGET"),
     ("a score that the results do not have", chain(built("ready"), edit(QA, "26 of 28 known", "28 of 28 known")), ac.check_qa, "SCORE_NOT_STATED"),
+    # Production checks: READY needs all of them, each with a proof, or open with a person who takes it.
+    ("READY without production checks", chain(built("ready"), remove(CHECKS)), ac.check_qa, "NO_PRODUCTION_CHECKS"),
+    ("a check left out", chain(built("ready"), drop_lines(CHECKS, r"\| SEC-3 ")), ac.check_qa, "CHECK_MISSING"),
+    ("a check that passed because it looks good", chain(built("ready"), edit(CHECKS, "| pass | test_switch_off_keeps_the_old_behavior", "| pass | The code looks good")), ac.check_qa, "CHECK_NOT_PROVEN"),
+    ("a pass for a check that nobody could run", chain(built("ready"), edit(CHECKS, "| open | The sample has no monitoring tool.", "| pass | Could not run it: there is no monitoring tool.")), ac.check_qa, "CHECK_NOT_PROVEN"),
+    ("an open check that an agent can fix", chain(built("ready"), edit(CHECKS, "endpoints exist | Engineer |", "endpoints exist | development-agent |")), ac.check_qa, "OPEN_FOR_AGENT"),
+    ("an open check that nobody takes", chain(built("ready"), edit(CHECKS, "endpoints exist | Engineer |", "endpoints exist |  |")), ac.check_qa, "OPEN_WITHOUT_OWNER"),
+    ("a check that is almost done", chain(built("ready"), edit(CHECKS, "| open | The sample has no monitoring", "| partly | The sample has no monitoring")), ac.check_qa, "BAD_CHECK"),
+    ("a score that is too good", chain(built("ready"), edit(CHECKS, "14 of 16 checks pass (87%)", "16 of 16 checks pass (100%)")), ac.check_qa, "WRONG_SCORE"),
+    ("checks of an older build", chain(built("ready"), edit(CHECKS, "- Commit: n/a: reference build", "- Commit: 7c1e9d4a2b")), ac.check_qa, "CHECKS_OF_OTHER_BUILD"),
+    ("nobody knows what to do when it fails", chain(built("ready"), drop_lines(CHECKS, r"\| (A file|Compliance|RMs) ")), ac.check_qa, "NO_PROBLEM_GUIDE"),
     # Analytics: the next cycle's baseline against sample-data/metrics/trial-funnel.csv.
     ("golden metrics baseline passes analytics checks", lambda d: None, analytics_check, None, NEXT_CYCLE),
     ("a number that is not in the data",
@@ -832,7 +852,7 @@ def main():
         for i in issues if not ok else []:
             print(f"      {i.code} {i.file}: {i.message}")
 
-    script_results = script_checks.run() + source_checks.run() + roadmap_checks.run() + round_checks.run()
+    script_results = script_checks.run() + source_checks.run() + roadmap_checks.run() + round_checks.run() + production_check_cases.run()
     for name, problem in script_results:
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))

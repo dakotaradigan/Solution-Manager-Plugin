@@ -5,8 +5,8 @@
 
 Run it after the rework is done and before the new delivery-evidence.md. It works
 after a QA HOLD, a Gate B ANOTHER-ROUND or engineers' CHANGES. It renames
-delivery-evidence.md, gate-b-decision.md, engineering-handoff.md and handoff/ to
-the same free number, for example delivery-evidence-1.md. It deletes nothing.
+delivery-evidence.md, production-checks.md, gate-b-decision.md, engineering-handoff.md
+and handoff/ to the same free number, for example delivery-evidence-1.md. It deletes nothing.
 
 --recheck is for a branch that changed after QA said READY. It keeps the old files
 in the same way, and writes a delivery-evidence.md that waits for QA again.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import check_handoffs as ch
 
-FILES = ["delivery-evidence.md", "gate-b-decision.md", "engineering-handoff.md", "handoff"]
+FILES = ["delivery-evidence.md", "production-checks.md", "gate-b-decision.md", "engineering-handoff.md", "handoff"]
 
 
 def archived(feature, name, n):

@@ -24,6 +24,7 @@ The Product Lead decides if engineers get the build. You present it and write do
    - what users can do now, one line per story,
    - the results: acceptance criteria, test counts, and how to try it (the switch and the command),
    - the test set: the score of the first and the last round beside the target, which cases still fail, what we tried and undid, and how many outputs a person read,
+   - the production checks: the score, and each open one with its reason and owner,
    - the open items: known issues, and anything that nobody could check,
    - the KPIs it should move. They are not measured yet, because nothing is live.
 

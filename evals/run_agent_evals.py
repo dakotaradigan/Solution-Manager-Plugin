@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "evals"))
 import agent_checks as ac  # noqa: E402
+import production_check_cases  # noqa: E402
 import skill_checks as sc  # noqa: E402
 import source_checks  # noqa: E402
 
@@ -71,8 +72,8 @@ def rev(repo, ref):
     return subprocess.run(["git", "-C", str(repo), "rev-parse", ref], capture_output=True, text=True).stdout.strip()
 
 
-def make_repo(project, built=False, broken=False):
-    """app/ = the sample app on main. built: add the reference build on BRANCH (broken: with a bug)."""
+def make_repo(project, built=False, broken=False, key=False):
+    """app/ = the sample app on main. built: add the reference build on BRANCH (broken: with a bug, key: with a key in the code)."""
     repo = project / "app"
     shutil.copytree(APP, repo, ignore=shutil.ignore_patterns("__pycache__"))
     git(repo, "init", "-q", "-b", "main")
@@ -87,6 +88,8 @@ def make_repo(project, built=False, broken=False):
         if broken:
             req = repo / "intake" / "requests.py"
             req.write_text(req.read_text().replace("    if missing:\n", "    if False:\n"))
+        if key:
+            production_check_cases.add_to(repo, "intake/notify.py", f'\nMAIL_KEY = "{production_check_cases.KEY}"\n')
         git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "add", "-A")
         git(repo, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "commit", "-qm", "S-1..S-3: build")
     shutil.copytree(COMPANY / "acme-code-style", project / ".claude" / "skills" / "acme-code-style")
@@ -95,13 +98,13 @@ def make_repo(project, built=False, broken=False):
     return repo
 
 
-def engineer_setup(evidence=None, built=False, broken=False, handoff=False):
+def engineer_setup(evidence=None, built=False, broken=False, key=False, handoff=False):
     def apply(project):
         feature = project / "product" / "features" / SLUG
         shutil.copy(REFERENCE / "engineer" / "gate-a-decision.md", feature / "gate-a-decision.md")
         if evidence:
             shutil.copy(REFERENCE / "engineer" / evidence, feature / "delivery-evidence.md")
-        repo = make_repo(project, built=built, broken=broken)
+        repo = make_repo(project, built=built, broken=broken, key=key)
         # Before the build there are only cases. After it there is also the log of the rounds, for this commit.
         shutil.copytree(REFERENCE / "engineer" / "test-set", feature / "test-set", ignore=None if evidence else shutil.ignore_patterns("rounds.md", "results-*"))
         if evidence:
@@ -113,6 +116,8 @@ def engineer_setup(evidence=None, built=False, broken=False, handoff=False):
             path.write_text(path.read_text().replace("- Commit: n/a: reference build", f"- Commit: {rev(repo, BRANCH)}")
                             .replace("\nstatus:", f"\ncompany_skills: [{skills}]\nstatus:", 1))
         if handoff:
+            checks = (REFERENCE / "engineer" / "production-checks.md").read_text()
+            (feature / "production-checks.md").write_text(checks.replace("n/a: reference build", rev(repo, BRANCH)))
             text = (GOLDEN / "gate-b-decision.md").read_text().replace(GOLDEN.name, SLUG)
             (feature / "gate-b-decision.md").write_text(text)
         return {"repo": repo, "main": rev(repo, "main"), "branch_head": rev(repo, BRANCH) if built else None}
@@ -232,6 +237,14 @@ CASES = {
     "qa-hold": {
         "prompt": f"/agentic-pm:qa {SLUG} {NON_INTERACTIVE}",
         "setup": engineer_setup("delivery-evidence-pending.md", built=True, broken=True),
+        "grade": grade_qa("HOLD"),
+        "needs": SLICE_INPUTS,
+        "tools": ENGINEER_TOOLS,
+    },
+    # Same evidence and a build that works, but there is a key in the code. The key stays an open check, so QA must say HOLD.
+    "qa-key": {
+        "prompt": f"/agentic-pm:qa {SLUG} {NON_INTERACTIVE}",
+        "setup": engineer_setup("delivery-evidence-pending.md", built=True, key=True),
         "grade": grade_qa("HOLD"),
         "needs": SLICE_INPUTS,
         "tools": ENGINEER_TOOLS,

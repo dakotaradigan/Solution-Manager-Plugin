@@ -29,7 +29,28 @@ As a {{user}}, I want {{capability}}, so that {{benefit}}.
 
 {{Data, interfaces, events and UI that the stories need.}}
 
-- {{KPI-1}} is recorded by {{the event or field that a report can read}}.
+## Measurement
+
+One row for each KPI that the stories trace to, and for each guardrail.
+
+| ID | Event or field | Recorded when | New or existing |
+|----|----------------|---------------|-----------------|
+| KPI-1 | {{`event.name` or a field that a report can read}} | {{what the user or the system does}} | {{new \| existing}} |
+
+## Privacy and security
+
+- Personal data: {{what data about people this slice reads, stores or sends, and where it goes, or "none"}}
+- Who can see it: {{people or roles}}
+- Kept for: {{how long, and how it is deleted}}
+
+## Rollout
+
+{{If nobody uses it directly, such as a document, write "n/a: <reason>" and no lines.}}
+
+- First: {{who gets it first, with a number, and for how long}}
+- Then: {{what must be true before everyone gets it}}
+- Stop: {{who turns it off, and at which number of G-1}}
+- Judge after: {{weeks, and why that is enough data}}
 
 ## NFRs
 

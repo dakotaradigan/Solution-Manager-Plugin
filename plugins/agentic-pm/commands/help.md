@@ -10,7 +10,7 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.6
+Agentic-PM 3.0.0-alpha.7
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.

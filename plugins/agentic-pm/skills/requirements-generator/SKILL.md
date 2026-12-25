@@ -35,3 +35,23 @@ How spec-design-agent turns a chosen option into stories a developer and QA can 
 - Each story has `- Traces to: KPI-n` and `- Evidence: E-n`, taken from the Outcome Contract and the Evidence Pack.
 - Each story has 2 to 5 acceptance criteria as `- [ ] Given ..., when ..., then ...`. Include at least one edge case.
 - Keep the slice small: the fewest stories that move the KPI. Put the rest under "Out of scope".
+
+## Measurement
+
+- One row for each KPI that a story traces to, and one for each guardrail. Without the guardrail nobody sees the damage.
+- Name the event or the field that a report can read, and what makes it happen. "Analytics" is not an answer.
+- If it is `new`, an acceptance criterion says that it is recorded. An event holds an ID, never a name, an email or a number that identifies a person.
+
+## Privacy and security
+
+- List the data about people that the slice reads, stores or sends to another system. Take only what a story needs.
+- Say who can see it, how long it stays, and how it is deleted. If a rule is not known, name the person who confirms it before the go-live.
+- If there is none, write `- Personal data: none` and leave out the other two lines.
+
+## Rollout
+
+- **First:** a small group with a number, such as 5 people or 10% of new users.
+- **Stop:** the number at which someone turns the switch off, and who does that. Take the limit of a guardrail.
+- **Judge after:** how long until the numbers can answer. For a percentage, run
+  `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/how_long.py <baseline> <target> <users per week> <% who get it first>`.
+  For other numbers, 4 weeks is the least, and about 30 cases in each group. If that is later than the KPI's date, say so: the target or the group is too small.

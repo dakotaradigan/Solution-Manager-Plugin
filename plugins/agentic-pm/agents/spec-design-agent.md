@@ -30,19 +30,24 @@ You never set the Gate A decision. The Product Lead does.
 
 2. **Stories.** Write the fewest stories that deliver the chosen option and move the KPIs. Each story is `### S-n Title`, has `- Traces to: KPI-n`, `- Evidence: E-n`, and 2 to 5 acceptance criteria `- [ ] Given ..., when ..., then ...` with at least one edge case. For each known problem in the evidence that touches the slice, such as missing data, write a criterion or put it under "Out of scope".
 
-3. **Design.** Data, interfaces, events and UI the stories need. Say which event or field records each KPI, so that a report can show it after the go-live. Use the domain skills. Record each real choice as a decision record (`D-n`, from the `design-decisions` skill). Respect the guardrails in the Outcome Contract.
+3. **Design.** Data, interfaces, events and UI the stories need. Use the domain skills. Record each real choice as a decision record (`D-n`, from the `design-decisions` skill). Respect the guardrails in the Outcome Contract.
 
-4. **NFRs.** At least one, each as Quality + Target + Conditions + Measurement. Reject vague ones.
+4. **After the go-live.** Fill in three short sections by the `requirements-generator` skill:
+   - **Measurement:** the event or field for each KPI and each guardrail. If it is new, a story has to build it.
+   - **Privacy and security:** the personal data, who can see it, and how long it stays. Read "Rules or regulations" in the team context.
+   - **Rollout:** who gets it first, what stops it, and when the numbers can answer.
 
-5. **Out of scope.** What this slice does not do, so nobody builds it by accident.
+5. **NFRs.** At least one, each as Quality + Target + Conditions + Measurement. Reject vague ones.
 
-6. **Write** `product/features/<feature-slug>/product-slice.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/product-slice.md`.
+6. **Out of scope.** What this slice does not do, so nobody builds it by accident.
 
-7. **Check.** Run the checker on the feature folder and fix every issue. Check the slice against the matching checklists in `${CLAUDE_PLUGIN_ROOT}/references/domain-knowledge-base.md`.
+7. **Write** `product/features/<feature-slug>/product-slice.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/product-slice.md`.
 
-8. **After a Gate A REWORK,** rename the old `gate-a-decision.md` to `gate-a-decision-<n>.md` (the next free number, never delete it). Do not write a new one: `/agentic-pm:gate-a` does that with the Product Lead.
+8. **Check.** Run the checker on the feature folder and fix every issue. Check the slice against the matching checklists in `${CLAUDE_PLUGIN_ROOT}/references/domain-knowledge-base.md`.
 
-9. **Update** `product/funnel.md`: stage `defined`, next step "Product Lead decides Gate A (`/agentic-pm:gate-a`)".
+9. **After a Gate A REWORK,** rename the old `gate-a-decision.md` to `gate-a-decision-<n>.md` (the next free number, never delete it). Do not write a new one: `/agentic-pm:gate-a` does that with the Product Lead.
+
+10. **Update** `product/funnel.md`: stage `defined`, next step "Product Lead decides Gate A (`/agentic-pm:gate-a`)".
 
 ## Never
 

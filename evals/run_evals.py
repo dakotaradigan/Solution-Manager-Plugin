@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -154,6 +155,7 @@ def rework(target):
 # Before 3.0.0-alpha.6 a score had no Reach.
 OLD_SCORE = chain(edit(CONTRACT, "| Type | Reach |", "| Type | Audience |"), edit(CONTRACT, "| 0.78 | E-1, E-2 |", "| 1.25 | E-1, E-2 |"),
                   edit(CONTRACT, "| 0.23 | E-1 |", "| 0.38 | E-1 |"), edit(CONTRACT, "| 0.01 | E-3 |", "| 0.14 | E-3 |"))
+OLD_SLICE = chain(*(drop_section(SLICE, title) for title in ch.NEW_IN_SLICE), edit(SLICE, "sent once for each step.", "records KPI-2. `subscription.started` records KPI-1."))
 # The second item scores 0.62 beside 0.78.
 CLOSER = ("| 3 (KPI-1 +1 point) | 0.5 | 2 | 2 | 0.23 |", "| 4 (KPI-1 +2 points) | 0.75 | 2 | 1 | 0.62 |")
 
@@ -180,6 +182,9 @@ POSITIVE_CASES = [
     ("a score from before Reach, after a GO", chain(OLD_SCORE, approve)),
     ("a close call that the file names",
      chain(edit(CONTRACT, *CLOSER), edit(CONTRACT, "\n## Dependencies", "\nClose call: Usage-based trial extension. It needs a new billing rule first.\n\n## Dependencies"), approve)),
+    ("a slice from before the rollout, after a GO", chain(OLD_SLICE, approve)),
+    ("a slice with no personal data", chain(edit(SLICE, "- Personal data: the email address", "- Personal data: none. Not the email address"), drop_lines(SLICE, r"- (Who can see it|Kept for):"), approve)),
+    ("a slice that nobody uses directly", chain(edit(SLICE, "- First: 50% of new trials for 6 weeks.", "n/a: it is a report for one team."), drop_lines(SLICE, r"- (Then|Stop|Judge after):"), approve)),
     ("a baseline that nobody measured", chain(edit(CONTRACT, "| 38% | 55% |", "| unknown | 55% |"), approve)),
     ("options that nobody tested yet", chain(edit(OPTIONS, "Notes: prototypes/o2-tour/test-notes.md", "Not tested with users yet."), approve)),
     ("a person named Claude signs Gate A",
@@ -328,7 +333,14 @@ NEGATIVE_CASES = [
      edit(OPTIONS, "Notes: prototypes/o1-side-panel/test-notes.md", "Not tested with users yet."), "UNTESTED_CONFIDENCE"),
     ("a story that is not a story", edit(SLICE, "As a new trial user, I want a short list", "Show a short list"), "STORY_FORMAT"),
     ("a criterion that QA cannot test", edit(SLICE, "Given all 4 steps are done, when the user reloads, then the panel is hidden", "It works"), "BAD_CRITERION"),
-    ("a design that does not record a KPI", edit(SLICE, "records KPI-2", "is for analytics"), "KPI_NOT_MEASURED"),
+    ("a KPI that nothing records", drop_lines(SLICE, r"\| KPI-2 \| `onboarding"), "KPI_NOT_MEASURED"),
+    ("a guardrail that nothing records", drop_lines(SLICE, r"\| G-1 \| Tickets"), "KPI_NOT_MEASURED"),
+    ("a new slice without a rollout", chain(BEFORE_BUILD, remove(GATE_A), OLD_SLICE), "MISSING_SECTION"),
+    ("personal data that anybody can see", drop_lines(SLICE, r"- Who can see it:"), "NO_PRIVACY"),
+    ("personal data that stays for ever", edit(SLICE, "- Kept for: 30 days when nobody accepts the invite, as the Accounts API does today.", "- Kept for:"), "NO_PRIVACY"),
+    ("a rollout to some users", edit(SLICE, "- First: 50% of new trials for 6 weeks.", "- First: some users."), "NO_ROLLOUT"),
+    ("a rollout that nothing stops", edit(SLICE, "turns the switch off when G-1 goes above 4.", "keeps an eye on it."), "NO_ROLLOUT"),
+    ("a rollout that nobody can judge", drop_lines(SLICE, r"- Judge after:"), "NO_ROLLOUT"),
     ("an NFR with no measurement", edit(SLICE, ", measured by front-end timing", ""), "NFR_FORMAT"),
     ("an empty design section", empty_section(SLICE, "Design"), "DESIGN_EMPTY"),
     # A GO is for one version
@@ -343,15 +355,29 @@ NEGATIVE_CASES = [
     ("no front matter", edit("evidence-pack.md", "---\nartifact: evidence-pack", "artifact: evidence-pack"), "MISSING_FRONT_MATTER"),
 ]
 
+# Before 3.0.0-alpha.7 the targets had no Range, and the slice had no Measurement, Privacy and security, or Rollout.
+OLD_BASELINE = lambda d: (d / BASELINE).write_text(re.sub(r"^(\| (?:ID \| Base|---.*|KPI-|G-1).*)\|[^|]*(\|[^|]*\|)$", r"\1\2", (d / BASELINE).read_text(), flags=re.M))
+
 # The metrics baseline of the next cycle. (name, mutation, expected issue code or None for "must pass")
 BASELINE_CASES = [
-    ("no data yet for a metric", edit(BASELINE, "| 11% | 10.2% | no |", "| 11% | no data yet | unknown |"), None),
-    ("a target where lower is better", edit(BASELINE, "| KPI-1 | 8% | 11% | 10.2% | no |", "| KPI-1 | 72 h | 48 h | 40 h | yes |"), None),
-    ("a limit in words", edit(BASELINE, "| Not above 4 | 3.1 | yes |", "| Not above today's rate | 3.1 | yes |"), None),
-    ("KPI marked met below target", edit(BASELINE, "| 10.2% | no |", "| 10.2% | yes |"), "MET_MISMATCH"),
-    ("guardrail marked broken while it held", edit(BASELINE, "| 3.1 | yes |", "| 3.1 | no |"), "MET_MISMATCH"),
-    ("Met is not yes, no or unknown", edit(BASELINE, "| 10.2% | no |", "| 10.2% | almost |"), "BAD_MET"),
-    ("Met unknown despite data", edit(BASELINE, "| 10.2% | no |", "| 10.2% | unknown |"), "BAD_MET"),
+    ("no data yet for a metric", edit(BASELINE, "| 11% | 10.1% | 9.5% to 10.8% | no |", "| 11% | no data yet | none | unknown |"), None),
+    ("a target where lower is better", edit(BASELINE, "| KPI-1 | 8% | 11% | 10.1% | 9.5% to 10.8% | no |", "| KPI-1 | 72 h | 48 h | 40 h | 36 h to 44 h | yes |"), None),
+    ("money with commas", edit(BASELINE, "| KPI-1 | 8% | 11% | 10.1% | 9.5% to 10.8% | no |", "| KPI-1 | €900 | €1,000 | €1,200 | €1,100 to €1,300 | yes |"), None),
+    ("a range that holds the target", edit(BASELINE, "| 9.5% to 10.8% | no |", "| 9.2% to 11.4% | too early |"), None),
+    ("two weeks of data", edit(BASELINE, "| 9.5% to 10.8% | no |", "| too early | too early |"), None),
+    ("a baseline from before the ranges, with its research done",
+     chain(OLD_BASELINE, lambda d: (d / PACK).write_text((GOLDEN / PACK).read_text().replace("feature: onboarding-checklist", "feature: onboarding-checklist-2")
+                                                         .replace("| SRC-4 | development |", "| SRC-9 | product-metrics | metrics-baseline.md | 2027-03-31 |\n| SRC-4 | development |")),
+           lambda d: shutil.copytree(GOLDEN / "sources", d / "sources")), None),
+    ("a new baseline without ranges", OLD_BASELINE, "NO_RANGE"),
+    ("a target called met while its range says too early", edit(BASELINE, "| 55.8% to 57.9% | yes |", "| 54.1% to 59.5% | yes |"), "MET_MISMATCH"),
+    ("a target called missed after two weeks", edit(BASELINE, "| 9.5% to 10.8% | no |", "| too early | no |"), "MET_MISMATCH"),
+    ("a number outside its own range", edit(BASELINE, "| 9.5% to 10.8% | no |", "| 7.5% to 8.8% | no |"), "BAD_RANGE"),
+    ("a limit in words", edit(BASELINE, "| Not above 4 | 3.1 |", "| Not above today's rate | 3.1 |"), None),
+    ("KPI marked met below target", edit(BASELINE, "| 9.5% to 10.8% | no |", "| 9.5% to 10.8% | yes |"), "MET_MISMATCH"),
+    ("guardrail marked broken while it held", edit(BASELINE, "| 2.7 to 3.5 | yes |", "| 2.7 to 3.5 | no |"), "MET_MISMATCH"),
+    ("Met is not yes, no or unknown", edit(BASELINE, "| 9.5% to 10.8% | no |", "| 9.5% to 10.8% | almost |"), "BAD_MET"),
+    ("Met unknown despite data", edit(BASELINE, "| 9.5% to 10.8% | no |", "| 9.5% to 10.8% | unknown |"), "BAD_MET"),
     ("a KPI of the last cycle left out", drop_lines(BASELINE, r"\| KPI-2 \|"), "KPI_NOT_REVIEWED"),
     ("a guardrail of the last cycle left out", drop_lines(BASELINE, r"\| G-1 \|"), "KPI_NOT_REVIEWED"),
     ("no metrics", empty_section(BASELINE, "Metrics"), "NO_METRICS"),
@@ -442,7 +468,7 @@ def develop_check(d):
     return ac.check_develop(d, build_dir=d / "engineer" / "intake-app")
 
 
-GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct", "KPI-2": "invite_by_day3_pct", "G-1": "day1_tickets_per_100"}
+GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct/trials_started", "KPI-2": "invite_by_day3_pct/trials_started", "G-1": "day1_tickets_per_100/trials_started"}
 
 
 def analytics_check(d):
@@ -497,9 +523,10 @@ AGENT_CASES = [
     # Analytics: the next cycle's baseline against sample-data/metrics/trial-funnel.csv.
     ("golden metrics baseline passes analytics checks", lambda d: None, analytics_check, None, NEXT_CYCLE),
     ("a number that is not in the data",
-     edit(BASELINE, "| 11% | 10.2% | no |", "| 11% | 10.9% | no |"), analytics_check, "ACTUAL_MISMATCH", NEXT_CYCLE),
+     edit(BASELINE, "| 11% | 10.1% |", "| 11% | 10.7% |"), analytics_check, "ACTUAL_MISMATCH", NEXT_CYCLE),
+    ("a range that is narrower than the data", edit(BASELINE, "| 9.5% to 10.8% |", "| 10% to 10.2% |"), analytics_check, "ACTUAL_MISMATCH", NEXT_CYCLE),
     ("a target that is easier than the contract",
-     edit(BASELINE, "| 8% | 11% | 10.2% | no |", "| 8% | 10% | 10.2% | yes |"), analytics_check, "TARGET_CHANGED", NEXT_CYCLE),
+     edit(BASELINE, "| 8% | 11% | 10.1% | 9.5% to 10.8% | no |", "| 8% | 9% | 10.1% | 9.5% to 10.8% | yes |"), analytics_check, "TARGET_CHANGED", NEXT_CYCLE),
 ]
 
 
@@ -529,23 +556,45 @@ UX_CASES = [
     ("a help text with an old version", edit("commands/help.md", "Agentic-PM 3.", "Agentic-PM 1."), "VERSION_MISMATCH"),
 ]
 
-# Spreadsheet exports for kpi_window.py. (name, CSV text, exit code, conv baseline and actual or None)
+def export(*conv, before=(8, 8.2, 7.8, 8), count="", header="week,conv,rev,n"):
+    """A CSV with one row per week: the weeks before the release on 2026-03-02, then the weeks after it."""
+    days = [date(2026, 3, 2) + timedelta(weeks=i - len(before)) for i in range(len(before) + len(conv))]
+    return "\n".join([header, *(f'{d},{v}%,"$1,200",{count or 400}' for d, v in zip(days, (*before, *conv)))]) + "\n"
+
+
+# Spreadsheet exports for kpi_window.py. (name, CSV text, metric, exit code, {field: value} or None)
 KPI_CASES = [
-    ("an Excel export with a BOM, percent and money", '\ufeffweek,conv,rev\n2026-01-05,8.1%,"$1,200"\n2026-01-12,9%,"$1,300"\n', 0, (8.1, 9.0)),
-    ("dates that are not YYYY-MM-DD", "week,conv,rev\n10/05/2026,8,1\n12/01/2026,9,1\n", 2, None),
-    ("a cell that is not a number", "week,conv,rev\n2026-01-05,n/a,1\n2026-01-12,9,1\n", 2, None),
-    ("a decimal comma", 'week,conv,rev\n2026-01-05,"8,1",1\n2026-01-12,9,1\n', 2, None),
+    ("an Excel export with a BOM, percent and money", "\ufeff" + export(9, 9.2, 8.8, 9), "conv", 0, {"before": 8.0, "now": 9.0, "reading": "up"}),
+    ("one good week is too early", export(11), "conv", 0, {"now": 11.0, "range": None, "reading": "too early: 1 of 4 periods"}),
+    ("weeks that go up and down", export(6, 12, 7, 11), "conv", 0, {"now": 9.0, "reading": "can be chance"}),
+    ("a small count makes the range wide", export(9, 9, 9, 9, count=50), "conv/n", 0, {"range": [5.67, 12.33], "reading": "can be chance"}),
+    ("a large count makes the range narrow", export(9, 9, 9, 9, count=50000), "conv/n", 0, {"range": [8.89, 9.11], "reading": "up"}),
+    ("nothing before the release", export(9, 9, 9, 9, before=()), "conv", 0, {"before": None, "reading": "not enough periods before to compare"}),
+    ("dates that are not YYYY-MM-DD", "week,conv,rev\n10/05/2026,8,1\n12/01/2026,9,1\n", "conv", 2, None),
+    ("a cell that is not a number", "week,conv,rev\n2026-01-05,n/a,1\n2026-03-12,9,1\n", "conv", 2, None),
+    ("a decimal comma", 'week,conv,rev\n2026-01-05,"8,1",1\n2026-03-12,9,1\n', "conv", 2, None),
+    ("a count column that does not exist", export(9), "conv/users", 2, None),
 ]
 
 
-def run_kpi_case(text):
+def run_kpi_case(text, metric, code, wanted):
+    """None, or what is wrong."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "export.csv"
         path.write_text(text, encoding="utf-8")
         out = subprocess.run([sys.executable, str(PLUGIN / "scripts" / "kpi_window.py"), str(path), "--date-col", "week",
-                              "--release", "2026-01-12", "--metrics", "conv,rev", "--json"], capture_output=True, text=True)
-    conv = json.loads(out.stdout)["conv"] if out.returncode == 0 else None
-    return out.returncode, (conv["baseline"], conv["actual"]) if conv else None
+                              "--release", "2026-03-02", "--metrics", metric, "--json"], capture_output=True, text=True)
+    if out.returncode != code:
+        return f"exit {out.returncode}: {out.stderr}"
+    got = json.loads(out.stdout)["conv"] if wanted else {}
+    return None if all(got[k] == v for k, v in (wanted or {}).items()) else str(got)
+
+
+def how_long_check():
+    """8% to 11% needs 1,179 users in each group. A small group takes longer, a large change still takes 4 weeks."""
+    say = lambda *args: subprocess.run([sys.executable, str(PLUGIN / "scripts" / "how_long.py"), *args], capture_output=True, text=True)
+    good = [("8 11 410", "6 weeks"), ("8 11 410 10", "29 weeks"), ("38% 55% 410", "4 weeks"), ("8 11 410 100", "4 weeks")]
+    return all(say(*args.split()).stdout.startswith(weeks) for args, weeks in good) and "1,179" in say("8", "11", "410").stdout and all(say(*a.split()).returncode for a in ("8 8 410", "8 11", "8 11 no"))
 
 
 def run_agent_case(mutate, check, base=REFERENCE):
@@ -634,10 +683,10 @@ def main():
         label = name if expected is None else f"{name} -> {expected}"
         print(f"{'PASS' if ok else 'FAIL'}  agent: {label}" + ("" if ok else f" (got {sorted(codes)})"))
 
-    for name, text, code, numbers in KPI_CASES:
-        ok = run_kpi_case(text) == (code, numbers)
-        failures += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  metrics: {name}" + ("" if ok else f" (got {run_kpi_case(text)})"))
+    kpi_results = [(name, run_kpi_case(*case)) for name, *case in KPI_CASES] + [("how long a rollout must run", None if how_long_check() else "wrong answer")]
+    for name, problem in kpi_results:
+        failures += bool(problem)
+        print(f"{'FAIL' if problem else 'PASS'}  metrics: {name}" + (f" (got {problem})" if problem else ""))
 
     plugin_cases = [("skills", skills_check, *c) for c in SKILL_CASES] + [("ux", ux.check_ux, *c) for c in UX_CASES]
     for kind, check, name, mutate, expected in plugin_cases:
@@ -654,7 +703,7 @@ def main():
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))
 
-    total = 4 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(KPI_CASES) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES) + len(COMPANY_CASES)
+    total = 4 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(kpi_results) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES) + len(COMPANY_CASES)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

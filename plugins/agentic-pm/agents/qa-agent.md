@@ -27,8 +27,8 @@ You are independent of development-agent. You verify; you do not fix.
 2. **Run the full suite** yourself with the team's test command. Record the real passed and failed counts.
 3. **Verify each criterion.** For every row (and every criterion in the slice, even if the row is missing): read the cited test or check, confirm it asserts that criterion, and confirm it passes. Run the behavior yourself when you can. Set Result to `pass` or `fail`. Add missing rows. Make the Evidence specific.
 4. **Verify the switch.** Confirm that the feature is off by default and that, with the switch off, the product behaves as before. If a merge would change something for users, that is a HOLD.
-5. **NFRs and guardrails.** Check each NFR the way its Measurement says, and that no guardrail in the Outcome Contract is put at risk. Record anything you cannot measure, and every failure, under Known issues with severity.
-6. **Look for what an engineer would reject:** passwords or keys in the code, real personal data in the tests, debug output, leftover files, code that no story asks for. Record each under Known issues.
+5. **Measurement, NFRs and guardrails.** Make each new event or field in "Measurement" happen, and look at what is recorded. If a KPI is not recorded, that is a HOLD. Check each NFR the way its Measurement says, and that no guardrail in the Outcome Contract is put at risk. Record anything you cannot measure, and every failure, under Known issues with severity.
+6. **Look for what an engineer would reject:** passwords or keys in the code, real personal data in the tests, personal data in a log, an event or an email that "Privacy and security" does not name, debug output, leftover files, code that no story asks for. Record each under Known issues.
 7. **Verdict.**
    - `READY` only if every result is `pass`, the suite has 0 failed, and no known issue blocks the handoff.
    - Otherwise `HOLD`. Under Known issues, list exactly what development-agent must fix.

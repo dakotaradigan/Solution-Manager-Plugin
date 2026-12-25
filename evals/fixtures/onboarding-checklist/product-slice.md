@@ -32,13 +32,34 @@ As a new trial user, I want to invite a teammate from the checklist, so that my 
 - Traces to: KPI-1, KPI-2
 - Evidence: E-1
 - Acceptance criteria:
-  - [ ] Given the checklist is open, when the user enters an email and sends, then an invite is sent and the step is marked done.
+  - [ ] Given the checklist is open, when the user enters an email and sends, then an invite is sent, the step is marked done and `onboarding.step_completed` is recorded.
 
 ## Design
 
 - Data: `onboarding_progress` (user_id, step_id, completed_at).
 - Interface: reuse the Accounts invite API, `POST /invites`.
-- Events: `onboarding.step_completed` with the step name records KPI-2. The existing `subscription.started` billing event records KPI-1.
+- Events: `onboarding.step_completed` with the step name, sent once for each step.
+
+## Measurement
+
+| ID | Event or field | Recorded when | New or existing |
+|----|----------------|---------------|-----------------|
+| KPI-1 | `subscription.started` | A trial becomes a paid account | existing |
+| KPI-2 | `onboarding.step_completed` with step `invite` | A user sends the first invite from the checklist or the team page | new |
+| G-1 | Tickets with the tag `day-1` in the support tool | Support opens a ticket for a trial on its first day | existing |
+
+## Privacy and security
+
+- Personal data: the email address of the invited teammate. The Accounts API stores it, and the event does not hold it.
+- Who can see it: the owner of the trial and support.
+- Kept for: 30 days when nobody accepts the invite, as the Accounts API does today.
+
+## Rollout
+
+- First: 50% of new trials for 6 weeks.
+- Then: all new trials, when KPI-2 is above 38% in the first group and G-1 holds.
+- Stop: the Product Lead turns the switch off when G-1 goes above 4.
+- Judge after: 6 weeks. 8% to 11% needs about 1,180 trials in each group, and each group gets about 205 a week.
 
 ## NFRs
 

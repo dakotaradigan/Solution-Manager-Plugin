@@ -61,6 +61,9 @@ PR_TEXT = "handoff/pr-description.md"
 STEP_OF = {"metrics-baseline": "analytics", "evidence-pack": "research", "outcome-contract": "roadmap",
            "option-assessment": "prototype", "product-slice": "spec", "delivery-evidence": "develop"}
 
+# A slice that passed Gate A before 3.0.0-alpha.7 does not have these sections.
+NEW_IN_SLICE = ("Measurement", "Privacy and security", "Rollout")
+
 SCORE_TOLERANCE = 0.01
 NO_EVIDENCE_MAX_CONFIDENCE = 0.25
 FEATURE_SLUG = None  # set per check_feature call
@@ -180,7 +183,7 @@ def rework_target(text):
 # ---------------------------------------------------------------- checks
 
 
-def check_structure(name, text, issues):
+def check_structure(name, text, approved, issues):
     fname = f"{name}.md"
     fm = parse_front_matter(text)
     if fm is None:
@@ -189,7 +192,7 @@ def check_structure(name, text, issues):
     if fm.get("artifact") != name:
         issues.append(Issue("WRONG_ARTIFACT", fname, f"Front matter says artifact '{fm.get('artifact')}'."))
     for title in headings(load_template(name)):
-        if title not in headings(text):
+        if title not in headings(text) and not (approved and title in NEW_IN_SLICE):
             issues.append(Issue("MISSING_SECTION", fname, f"Section '## {title}' is missing."))
     if "{{" in text:
         issues.append(Issue("PLACEHOLDER", fname, "Template placeholders '{{...}}' are not filled in."))
@@ -333,7 +336,7 @@ def check_signatures(docs, issues):
 
 def check_traces(docs, issues):
     if "metrics-baseline" in docs:
-        check_baseline(docs["metrics-baseline"], issues)
+        check_baseline(docs["metrics-baseline"], docs, issues)
         if "evidence-pack" in docs and "metrics-baseline.md" not in section(docs["evidence-pack"], "Sources"):
             issues.append(Issue("BASELINE_NOT_USED", "evidence-pack.md", "metrics-baseline.md exists but is not a source."))
     evidence = ids(r"\*\*(E-\d+)\*\*", section(docs.get("evidence-pack", ""), "Findings"))
@@ -442,34 +445,55 @@ GUARD_MAX = re.compile(r"(not above|at most|max(?:imum)?|no more than|<=|≤|bel
 GUARD_MIN = re.compile(r"(not below|at least|min(?:imum)?|no less than|>=|≥|above|over)\s*(-?\d+(?:\.\d+)?)", re.I)
 
 
-def check_baseline(text, issues):
-    """Metrics are named, and Met agrees with the numbers of the last cycle's targets."""
+def amount(cell):
+    """The number that a cell starts with, also with a currency sign and thousands commas. None if there is none."""
+    match = re.match(r"\s*[€$£]?\s*(-?\d[\d,]*(?:\.\d+)?)", cell or "")
+    return float(match.group(1).replace(",", "")) if match else None
+
+
+def target_check(baseline, target_text):
+    """A function that says if a number is on the good side of the target, or None for a target in words."""
+    base, target = amount(baseline), amount(target_text)
+    hi, lo = GUARD_MAX.search(target_text), GUARD_MIN.search(target_text)
+    if hi or lo:
+        limit = float((hi or lo).group(2))
+        return (lambda x: x <= limit) if hi else (lambda x: x >= limit)
+    if target is None:
+        return None
+    return (lambda x: x >= target) if base is None or target >= base else (lambda x: x <= target)
+
+
+def check_baseline(text, docs, issues):
+    """Metrics are named, and Met agrees with the whole range of each number, not only with its middle."""
     fname = "metrics-baseline.md"
     if not parse_table(section(text, "Metrics"))[1]:
         issues.append(Issue("NO_METRICS", fname, "The metrics baseline has no metrics."))
     header, rows = parse_table(section(text, "Last cycle's targets"))
+    ranged = "Range" in header
+    if rows and not ranged and "evidence-pack" not in docs:  # there was no Range before 3.0.0-alpha.7
+        issues.append(Issue("NO_RANGE", fname, "The targets have no Range column. Write the range that kpi_window.py gives, or 'too early'."))
     for row in rows:
         met = (column(header, row, "Met") or "").strip().lower()
-        now = first_number(column(header, row, "Now"))
-        if met not in ("yes", "no", "unknown") or (met == "unknown" and now is not None):
-            issues.append(Issue("BAD_MET", fname, f"{row[0]}: Met is '{met or 'blank'}'. Use yes or no, or unknown when there is no value."))
+        now, target_text = amount(column(header, row, "Now")), column(header, row, "Target") or ""
+        if met not in ("yes", "no", "unknown", "too early") or (met == "unknown") != (now is None):
+            issues.append(Issue("BAD_MET", fname, f"{row[0]}: Met is '{met or 'blank'}'. Use yes, no or too early, or unknown when there is no value."))
             continue
-        target_text = column(header, row, "Target") or ""
-        base, target = first_number(column(header, row, "Baseline")), first_number(target_text)
-        hi, lo = GUARD_MAX.search(target_text), GUARD_MIN.search(target_text)
-        if now is None:
+        good = target_check(column(header, row, "Baseline"), target_text)
+        if now is None or good is None:  # a target in words: a person judges it
             continue
-        if hi:
-            expected = now <= float(hi.group(2))
-        elif lo:
-            expected = now >= float(lo.group(2))
-        elif target is not None:
-            expected = now >= target if base is None or target >= base else now <= target
-        else:
-            continue  # a target in words: a person judges it
-        if expected != (met == "yes"):
-            issues.append(Issue("MET_MISMATCH", fname,
-                                f"{row[0]}: {now:g} now against '{target_text.strip()}' means Met is {'yes' if expected else 'no'}, not {met}."))
+        ends = [now]
+        if ranged:
+            ends = [amount(end) for end in (column(header, row, "Range") or "").split(" to ")]
+            if len(ends) != 2 or None in ends:
+                ends = None
+            elif not ends[0] <= now <= ends[1]:
+                issues.append(Issue("BAD_RANGE", fname, f"{row[0]}: {now:g} is not in its range, {column(header, row, 'Range')}."))
+                continue
+        sides = {good(end) for end in ends} if ends else {True, False}
+        expected = "too early" if len(sides) == 2 else "yes" if sides == {True} else "no"
+        if expected != met:
+            why = f"{column(header, row, 'Range')} against '{target_text.strip()}'" if ranged else f"{now:g} now against '{target_text.strip()}'"
+            issues.append(Issue("MET_MISMATCH", fname, f"{row[0]}: {why} means Met is {expected}, not {met}."))
 
 
 def check_last_cycle(feature_dir, docs, issues):
@@ -576,7 +600,7 @@ def check_feature(feature_dir):
     if not docs:
         return [Issue("NO_ARTIFACTS", str(feature_dir), "No handoff files found.")]
     for name, text in docs.items():
-        check_structure(name, text, issues)
+        check_structure(name, text, "gate-a-decision" in docs, issues)
         check_upstream(name, text, docs, issues)
     if "outcome-contract" in docs:
         check_contract(docs["outcome-contract"], issues)

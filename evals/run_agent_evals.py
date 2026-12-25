@@ -145,7 +145,7 @@ def research_setup(project):
     return {}
 
 
-GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct", "KPI-2": "invite_by_day3_pct", "G-1": "day1_tickets_per_100"}
+GOLDEN_COLUMNS = {"KPI-1": "trial_to_paid_pct/trials_started", "KPI-2": "invite_by_day3_pct/trials_started", "G-1": "day1_tickets_per_100/trials_started"}
 
 
 def analytics_setup(project):

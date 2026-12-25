@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.0.0-alpha.7 (2026-12-25)
+
+The spec says what happens after the go-live, and the metrics say how sure they are.
+
+### Added
+- **Three short sections in the Product Slice.** Measurement: the event or field that records each KPI and each guardrail. Privacy and security: the personal data, who can see it, and how long it stays. Rollout: who gets the feature first, what stops it, and when the numbers can answer. Gate A shows the rollout and the personal data. The PR text takes its go-live steps from there.
+- **How long to wait.** `scripts/how_long.py` computes how many weeks a rollout needs. Example: to see 8% become 11% with 410 trials a week, half of them in the first group, you need 6 weeks.
+- QA makes each new event happen and looks at what is recorded. A KPI that is not recorded is a HOLD.
+
+### Changed
+- **Honest ranges.** `scripts/kpi_window.py` gives the range of each number, and says "up", "down", "can be chance" or "too early". It compares the mean of up to 12 periods. Before, one week could decide if a target was met.
+- **Met can be "too early".** It is "yes" or "no" only when the whole range is on one side of the target.
+
+### Is a feature already in progress?
+Run `/agentic-pm:status` after the update. It says if a spec needs the new sections. A feature with a GO needs nothing.
+
 ## 3.0.0-alpha.6 (2026-12-25)
 
 The score counts how many users an item reaches, and one roadmap shows all features.

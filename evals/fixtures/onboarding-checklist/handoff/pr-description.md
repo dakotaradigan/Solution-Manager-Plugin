@@ -24,7 +24,7 @@ New trial users see a 4-step checklist in a side panel and can invite a teammate
 
 ## Go live and undo
 
-- Go live: turn `onboarding_checklist` on for 50% of new trials, then for all.
-- Undo: turn the switch off. The table `onboarding_progress` can stay.
+- Go live: turn `onboarding_checklist` on for 50% of new trials. After 6 weeks, turn it on for all if invites are above 38%.
+- Undo: turn the switch off when day-1 tickets go above 4 per 100 trials. The table `onboarding_progress` can stay.
 
 _Built with Agentic-PM. Agents wrote this code. Product Lead (sample) approved the handoff._

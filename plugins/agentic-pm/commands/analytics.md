@@ -25,6 +25,6 @@ Writes the metrics baseline that a feature or a new cycle starts from.
 
 4. **Run the agent.** Launch the `agentic-pm:analytics-agent` agent with the slug, the data paths and the go-live date if there is one.
 
-5. **Show the result.** Print the metrics table, last cycle's targets with met or not met, what the numbers say, and the checker result.
+5. **Show the result.** Print the metrics table, last cycle's targets with their ranges and met, not met or too early, what the numbers say, and the checker result. For `too early`, say when to run this again. Do not call it a success or a failure.
 
 6. **Next step.** Offer `/agentic-pm:research <slug>`.

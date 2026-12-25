@@ -7,7 +7,8 @@ check_handoffs.py checks the shape of the files and calls check() for their cont
 2. A KPI is a number with a date, and no Confidence is higher than the evidence allows.
    A score says who an item reaches and how far it moves a KPI, and a close call is named.
 3. An option has something to try, and a user test or a plan for one. A story has
-   something to test.
+   something to test. The slice says how each KPI is recorded, what happens to personal
+   data, who gets the feature first and what stops it.
 4. A GO belongs to the version that the person saw.
 
 A script cannot judge if an idea is good. The Product Lead does that.
@@ -32,6 +33,13 @@ GUESS_MAX_CONFIDENCE = 0.25
 GAP_EDGES = (0.10, 0.25, 0.50, 1.00)  # Value 2, 3, 4 and 5 start here: how much of the way from baseline to target
 CLOSE = 0.75  # one Value band less, from 4 to 3, takes a quarter off a score
 UNTESTED, UNTESTED_MAX_CONFIDENCE = "not tested with users yet", 0.5
+# What a slice says before the build: the label, what its line must hold, and what is wrong without it.
+PRIVACY = (("Personal data", r"\S", "says what data about people the slice reads, stores or sends, or 'none'."),
+           ("Who can see it", r"\S", "names the people or the roles."),
+           ("Kept for", r"\S", "says how long, and how it is deleted."))
+ROLLOUT = (("First", r"\d", "says who gets it first, with a number."),
+           ("Stop", r"\b(G|KPI)-\d+.*\d", "names a guardrail or a KPI, and the number that turns the feature off."),
+           ("Judge after", r"\d", "says after how many weeks or users the numbers can answer. how_long.py computes it."))
 APPROVED = ("outcome-contract", "option-assessment", "product-slice")  # what a GO approves
 
 # A number, but not the digits of a date or of a name such as E-2, H1 or v3.
@@ -274,7 +282,7 @@ def check_options(text, docs, feature_dir, add):
         add("NO_TEST_PLAN", f"No user has tried {chosen.group(1)}. prototypes/test-plan.md needs the people, the tasks, and a line '- Pass:' with a number.")
 
 
-def check_slice(text, add):
+def check_slice(text, docs, add):
     stories, design = ch.section(text, "Stories"), ch.section(text, "Design")
     for story in re.split(r"^### ", stories, flags=re.M)[1:]:
         sid = story.split(maxsplit=1)[0]
@@ -285,8 +293,22 @@ def check_slice(text, add):
                 add("BAD_CRITERION", f"{sid}: '{criterion[:50]}' does not say 'Given ..., when ..., then ...', so QA cannot test it.")
     if len(design.strip().splitlines()) < 2:
         add("DESIGN_EMPTY", "The Design section is empty or one line.")
-    for kpi in sorted(ch.ids(r"KPI-\d+", " ".join(re.findall(r"Traces to:(.*)", stories))) - ch.ids(r"KPI-\d+", design)):
-        add("KPI_NOT_MEASURED", f"Design does not say which event or field records {kpi}, so nobody can see if it moved.")
+    recorded, wanted = ch.section(text, "Measurement"), ch.ids(r"KPI-\d+", " ".join(re.findall(r"Traces to:(.*)", stories)))
+    if recorded:
+        wanted |= {row.get("ID") for row in table(docs.get("outcome-contract", ""), "Guardrails")}
+    known = {row.get("ID") for row in table(text, "Measurement") if row.get("Event or field")} if recorded else ch.ids(r"KPI-\d+", design)
+    for kpi in sorted(wanted - known):
+        add("KPI_NOT_MEASURED", f"Measurement does not say which event or field records {kpi}, so nobody can see if it moved.")
+    for title, code, needed in (("Privacy and security", "NO_PRIVACY", PRIVACY), ("Rollout", "NO_ROLLOUT", ROLLOUT)):
+        body = ch.section(text, title)
+        if not body or re.search(r"^n/a: \S", body, re.M):  # a missing section has its own message
+            continue
+        for label, pattern, what in needed:
+            line = ch.field(text, title, label)
+            if not re.search(pattern, line):
+                add(code, f"'- {label}:' in {title} {what}")
+            if label == "Personal data" and line.lower().startswith("none"):
+                break
     if not ch.bullets(text, "NFRs"):
         add("NO_NFRS", "The Product Slice has no NFRs.")
     for nfr in ch.bullets(text, "NFRs"):
@@ -322,7 +344,7 @@ def check(feature_dir, docs, issues):
     if "option-assessment" in docs:
         check_options(docs["option-assessment"], docs, feature_dir, add_to("option-assessment"))
     if "product-slice" in docs:
-        check_slice(docs["product-slice"], add_to("product-slice"))
+        check_slice(docs["product-slice"], docs, add_to("product-slice"))
     gate = docs.get("gate-a-decision", "")
     if changed_after_go(feature_dir, gate):
         add_to("gate-a-decision")("CHANGED_AFTER_GO", "The contract, the option or the slice changed after GO. The Product Lead decides again.")

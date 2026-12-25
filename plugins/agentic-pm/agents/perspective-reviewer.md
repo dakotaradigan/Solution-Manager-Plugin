@@ -11,7 +11,7 @@ Reviews a Product Slice from one stakeholder's point of view, as a pre-read for 
 ## Input
 
 - The stakeholder role to review from (passed by the review command in the Agent prompt, e.g., "Your role is: CTO")
-- Paths to `product-slice.md`, `option-assessment.md` and `outcome-contract.md`
+- Paths to `product-slice.md`, `option-assessment.md` and `outcome-contract.md` (a slice with the section `## Short path` has only its sources)
 - The feature slug
 
 ## Process

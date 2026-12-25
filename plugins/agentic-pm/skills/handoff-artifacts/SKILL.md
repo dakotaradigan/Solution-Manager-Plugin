@@ -22,6 +22,8 @@ Agents never pass work in chat. Each agent reads one handoff file and writes the
 | 7 | `gate-b-decision.md` | human (Product Lead) | Product Lead | `/agentic-pm:handoff`, or development-agent (next round), or research-agent (next cycle) |
 | 8 | `engineering-handoff.md` and `handoff/` | `/agentic-pm:handoff`, then an engineer's answer | Engineer | engineers, or development-agent (next round) |
 
+**Short path:** a slice with the section `## Short path` starts from a ready spec or a small change. Files 1 to 3 do not exist. The slice holds the KPIs, the guardrails and the proof (E-n) itself. Where a step says to read one of these files, read the slice.
+
 ## Where files go
 
 In the user's project:
@@ -32,7 +34,8 @@ product/
   roadmap.md                              now, next and later; made by scripts/roadmap.py
   features/<feature-slug>/<handoff files>
                           interview-guide.md   who to talk to, and what to ask
-                          sources/             text copies of PDF, Office and web pages
+                          sources/             text copies of PDF, Office and web pages, and requests in words
+                          summary.md           one page to share; made by /agentic-pm:status <feature>
                           prototypes/          one folder for each option, and test-plan.md
 ```
 
@@ -43,7 +46,7 @@ product/
 3. Be specific. The checker refuses a KPI without a number and a date, a finding without a proof, an input that nobody read, an option with nothing to try, a criterion that QA cannot test, a KPI that nothing records, a rollout that nothing stops, and a cost that differs from the score.
 4. Use IDs: SRC-n for sources, E-n for findings, KPI-n and G-n for metrics, O-n for options, S-n for stories.
 5. Trace down the chain. Every backlog item cites E-n. The Option Assessment records `Chosen: O-n` before the spec starts. Every story cites a KPI-n and an E-n. QA reports on every S-n. The next cycle's metrics baseline reports on every KPI-n and G-n.
-6. An agent only starts when its upstream files exist.
+6. An agent only starts when its upstream files exist, or when the slice is on the short path.
 7. No code before `gate-a-decision.md` says `Decision: GO`. Agents read gate files and never write them. Only a person sets the decision. Only engineers give the answer in `engineering-handoff.md`.
 8. A score has a Reach with its finding, a Value with the KPI that it moves, and bands from 1 to 5: see the `prioritization-scoring` skill. A raw number may follow a band, for example `2 (€20k)`.
 9. After writing a file, run the checker and fix every issue before handoff:

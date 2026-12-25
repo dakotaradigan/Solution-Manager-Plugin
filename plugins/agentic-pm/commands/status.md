@@ -1,13 +1,14 @@
 ---
 name: agentic-pm:status
-description: Show every feature, its stage and its next step, and check each feature's files for gaps, broken traces and skipped gates.
+description: Show every feature, its stage and its next step, and check each feature's files for gaps, broken traces and skipped gates. With a feature, writes one page about it to share.
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Skill
 user-invocable: true
+argument-hint: "[feature-slug]"
 ---
 
 # Status
 
-A view of the whole funnel, plus a health check on every handoff.
+A view of the whole funnel, plus a health check on every handoff. With a feature: one page about it, to share.
 
 ## Steps
 
@@ -38,3 +39,12 @@ A view of the whole funnel, plus a health check on every handoff.
    End with the number of closed features.
 
 6. **Offer one next step**, the one closest to a gate.
+
+## One page to share
+
+With a slug in the arguments, do this instead. The reader is a manager, a sales team or a customer team. They do not know this plugin.
+
+1. Read the feature's files and its row in `--stages`. For a next cycle, such as `<slug>-2`, also read the files of the cycle before it.
+2. Write `product/features/<slug>/summary.md` from `${CLAUDE_PLUGIN_ROOT}/references/summary.md`. Write it new each time.
+3. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py --summary product/features/<slug>` and fix every issue.
+4. Show the page as it is. Say that they can copy it, and that a new run makes it current.

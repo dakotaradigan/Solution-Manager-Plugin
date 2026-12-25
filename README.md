@@ -41,6 +41,8 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 2. Run `/agentic-pm:start`. It sets up a `product/` folder and asks what you want to work on.
 3. Say yes to the next step. Each step ends with one, so you never need to remember a command.
 
+A spec that is ready, or a small change? Tell `/agentic-pm:start`, and it takes the [short path](plugins/agentic-pm/README.md#short-path-a-small-change-or-a-spec-that-is-ready). To tell others about a feature, run `/agentic-pm:status <feature>` for one page to share.
+
 You confirm the KPIs, the option, the cost and both gates. At the end, your engineers get a finished branch with tests and the text for the PR. Stop at any time: `/agentic-pm:start` finds your place again from the files.
 
 Your company has its own Claude skills, or data in Datadog, Jira or Notion? Run `/agentic-pm:setup`, and the agents [use them](plugins/agentic-pm/README.md#use-your-companys-skills-and-data).

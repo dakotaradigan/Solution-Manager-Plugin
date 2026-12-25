@@ -10,7 +10,8 @@ check_handoffs.py checks the shape of the files and calls check() for their cont
 3. An option has something to try, and a user test or a plan for one. A story has
    something to test. The slice says how each KPI is recorded, what happens to personal
    data, who gets the feature first, what stops it and what it costs.
-4. A GO belongs to the version that the person saw.
+   Without research, the slice says who decided that, and quotes the spec or the request.
+4. A GO belongs to the version that the person saw. A summary has only numbers of the files.
 
 A script cannot judge if an idea is good. The Product Lead does that.
 """
@@ -43,6 +44,7 @@ PRIVACY = (("Personal data", r"\S", "says what data about people the slice reads
 ROLLOUT = (("First", r"\d", "says who gets it first, with a number."),
            ("Stop", r"\b(G|KPI)-\d+.*\d", "names a guardrail or a KPI, and the number that turns the feature off."),
            ("Judge after", r"\d", "says after how many weeks or users the numbers can answer. how_long.py computes it."))
+SUMMARY_MAX_WORDS = 350
 APPROVED = ("outcome-contract", "option-assessment", "product-slice")  # what a GO approves
 
 # A number, but not the digits of a date or of a name such as E-2, H1 or v3.
@@ -200,6 +202,15 @@ def findings(docs):
     return dict(items(docs.get("evidence-pack", ""), "Findings"))
 
 
+def own_call(text, add):
+    """True if the text has a line "Product Lead's call: <why> (<name>, <date>)". Only a person can make it."""
+    call = re.search(r"^Product Lead['\u2019]s call:(.*)", text, re.M)
+    signed = call and re.search(r"\w.*\((.+), \d{4}-\d\d-\d\d\)\.?\s*$", call.group(1))
+    if call and (not signed or ch.is_agent_name(signed.group(1))):
+        add("CALL_NOT_SIGNED", "Write 'Product Lead's call: <why> (<name>, <YYYY-MM-DD>)'. Only a person can make this call.")
+    return bool(call)
+
+
 def check_scores(rows, label, pick, reason, kpis, proof, old, add):
     """Reach comes from a finding, Value is a move of a KPI, and a close call is named."""
     if rows and "Reach" not in rows[0]:
@@ -227,11 +238,7 @@ def check_scores(rows, label, pick, reason, kpis, proof, old, add):
         right = value_band(kpis[kid], move)
         if right and band != right:
             add("VALUE_NOT_A_MOVE", f"'{name}': {move:+g} on the way from {kpis[kid]['Baseline']} to {kpis[kid]['Target']} is Value {right}, not {band:g}.")
-    call = re.search(r"^Product Lead['\u2019]s call:(.*)", reason, re.M)
-    if call:  # a reason that no score has, such as compliance or strategy
-        signed = re.search(r"\w.*\((.+), \d{4}-\d\d-\d\d\)\.?\s*$", call.group(1))
-        if not signed or ch.is_agent_name(signed.group(1)):
-            add("CALL_NOT_SIGNED", "Write 'Product Lead's call: <why> (<name>, <YYYY-MM-DD>)'. Only a person can make this call.")
+    if own_call(reason, add):  # a reason that no score has, such as compliance or strategy
         return
     unnamed = [name for name in close_calls(rows, pick, label) if name not in "".join(re.findall(r"^Close call:.*", reason, re.M))]
     if unnamed:
@@ -245,8 +252,8 @@ def picked_item(contract):
     return min((name for name in places if places[name] >= 0), key=lambda name: (places[name], -len(name)), default=None)
 
 
-def check_contract(text, docs, limits, add):
-    known = numbers(ch.section(docs.get("evidence-pack", ""), "Findings") + docs.get("metrics-baseline", ""))
+def check_kpis(text, known, add):
+    """A KPI is a number with a date, and today's number is one of the known numbers."""
     for kpi in table(text, "KPIs"):
         baseline = kpi.get("Baseline", "")
         for cell in ("Baseline", "Target"):
@@ -261,6 +268,10 @@ def check_contract(text, docs, limits, add):
     for row in table(text, "Guardrails"):
         if not numbers(row.get("Limit", "")):
             add("VAGUE_KPI", f"{row.get('ID')}: Limit is '{row.get('Limit')}'. Give a number.")
+
+
+def check_contract(text, docs, limits, add):
+    check_kpis(text, numbers(ch.section(docs.get("evidence-pack", ""), "Findings") + docs.get("metrics-baseline", "")), add)
     for row in table(text, "Ranked backlog"):
         allowed = [limits[e] for e in ch.ids(r"E-\d+", row.get("Evidence", "")) if e in limits]
         if allowed and JUDGED in row.get("Confidence", ""):
@@ -296,6 +307,31 @@ def check_options(text, docs, feature_dir, add):
         add("NO_TEST_PLAN", f"No user has tried {chosen.group(1)}. prototypes/test-plan.md needs the people, the tasks, and a line '- Pass:' with a number.")
 
 
+def check_short_path(text, docs, feature_dir, add):
+    """A slice without research says who decided that and why, and each of its needs is in the exact words of a source."""
+    reason = ch.section(text, ch.SHORT)
+    if not reason:
+        return
+    there = [f"{name}.md" for name in ch.SKIPPED if name in docs]
+    if there:
+        add("SHORT_PATH_MIXED", f"This feature has {' and '.join(there)}, so it is not on the short path. Use these files and delete the section '{ch.SHORT}'.")
+        return
+    if not own_call(reason, add):
+        add("CALL_NOT_SIGNED", "The short path needs the line 'Product Lead's call: <why this needs no research> (<name>, <YYYY-MM-DD>)'.")
+    known = numbers(docs.get("metrics-baseline", ""))
+    for eid, body in items(text, ch.SHORT):
+        proofs = re.findall(r"^\s+- Proof: `(.+?)` (.+?)\s*$", body, re.M)
+        if not proofs:
+            add("NO_PROOF", f"{eid} needs the line '  - Proof: `<file>` \"exact words\"' under it.")
+        for location, proof in proofs:
+            known += numbers(proof)
+            path = find_file(location, feature_dir)
+            problem = proof_problem(proof, path) if path else f"there is no file '{location}'"
+            if problem:
+                add("PROOF_WRONG", f"{eid}: {problem}.")
+    check_kpis(text, known, add)
+
+
 def check_slice(text, docs, add):
     stories, design = ch.section(text, "Stories"), ch.section(text, "Design")
     for story in re.split(r"^### ", stories, flags=re.M)[1:]:
@@ -309,7 +345,7 @@ def check_slice(text, docs, add):
         add("DESIGN_EMPTY", "The Design section is empty or one line.")
     recorded, wanted = ch.section(text, "Measurement"), ch.ids(r"KPI-\d+", " ".join(re.findall(r"Traces to:(.*)", stories)))
     if recorded:
-        wanted |= {row.get("ID") for row in table(docs.get("outcome-contract", ""), "Guardrails")}
+        wanted |= {row.get("ID") for row in table(ch.kpi_source(docs), "Guardrails")}
     known = {row.get("ID") for row in table(text, "Measurement") if row.get("Event or field")} if recorded else ch.ids(r"KPI-\d+", design)
     for kpi in sorted(wanted - known):
         add("KPI_NOT_MEASURED", f"Measurement does not say which event or field records {kpi}, so nobody can see if it moved.")
@@ -349,6 +385,27 @@ def check_cost(text, assessment, add):
                                 f"Change these two bands and the score of {chosen} in option-assessment.md.")
 
 
+def check_summary(feature_dir):
+    """summary.md is for people who do not know the plugin: one page, no IDs, and only numbers that the files have."""
+    issues, path, earlier = [], Path(feature_dir) / "summary.md", ch.last_cycle(feature_dir)
+    add = lambda code, message: issues.append(ch.Issue(code, path.name, message))
+    if not path.exists():
+        add("NO_SUMMARY", "There is no summary.md. /agentic-pm:status <feature> writes it.")
+        return issues
+    text, files = ch.read(path), [*ch.load(feature_dir).values(), *(ch.load(earlier).values() if earlier else ())]
+    if "{{" in text or "<!--" in text:
+        add("PLACEHOLDER", "Fill in every '{{...}}' and delete the comment with the rules.")
+    strange = sorted(set(numbers(text)) - set(numbers("\n".join(files))))
+    if strange:
+        add("SUMMARY_NUMBER", f"No file of this feature has {', '.join(f'{n:.10g}' for n in strange)}. Use the number from the files, or write the summary again if they changed.")
+    codes = sorted(ch.ids(r"\b(?:KPI|SRC|[A-Z])-\d+\b", text))
+    if codes:
+        add("SUMMARY_IDS", f"Say in words what {', '.join(codes)} means. The reader does not know these files.")
+    if len(text.split()) > SUMMARY_MAX_WORDS:
+        add("SUMMARY_TOO_LONG", f"The summary has {len(text.split())} words. One page is {SUMMARY_MAX_WORDS} at most.")
+    return issues
+
+
 def version(feature_dir):
     """A fingerprint of the files that a GO approves. A ticked box or a changed front matter does not count."""
     texts = [ch.read(p) if p.exists() else "" for p in (Path(feature_dir) / f"{name}.md" for name in APPROVED)]
@@ -378,6 +435,7 @@ def check(feature_dir, docs, issues):
         check_options(docs["option-assessment"], docs, feature_dir, add_to("option-assessment"))
     if "product-slice" in docs:
         check_slice(docs["product-slice"], docs, add_to("product-slice"))
+        check_short_path(docs["product-slice"], docs, feature_dir, add_to("product-slice"))
     gate = docs.get("gate-a-decision", "")
     if changed_after_go(feature_dir, gate):
         add_to("gate-a-decision")("CHANGED_AFTER_GO", "The contract, the option or the slice changed after GO. The Product Lead decides again.")

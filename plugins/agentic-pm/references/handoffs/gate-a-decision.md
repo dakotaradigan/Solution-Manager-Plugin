@@ -17,7 +17,7 @@ Decision: {{PENDING | GO | NO-GO | REWORK}}
 
 ## Chosen option
 
-{{O-n and its short name. Must match "Chosen:" in the Option Assessment.}}
+{{O-n and its short name. Must match "Chosen:" in the Option Assessment. On the short path: "None. Short path"}}
 
 ## Rationale
 

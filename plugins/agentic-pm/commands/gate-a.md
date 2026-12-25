@@ -22,7 +22,7 @@ The Product Lead's go / no-go on the finished Product Slice. You prepare the dec
 
 5. **Present the decision.** Show, in this order:
    - the Outcome (from the Outcome Contract) and the KPIs the slice traces to,
-   - the chosen option, its score, and where it takes the KPI (reach x change) beside the target,
+   - the chosen option, its score, and where it takes the KPI (reach x change) beside the target. On the short path instead: that nobody did research or compared options, why, and who decided that,
    - the cost: what it takes to build and run, how long, and who confirmed it. If nobody did, say that first,
    - the stories (ID, title, KPI) and the NFRs,
    - the rollout: who gets it first, what stops it, and when the numbers can answer; and the personal data in the slice,
@@ -36,12 +36,12 @@ The Product Lead's go / no-go on the finished Product Slice. You prepare the dec
    - `Name:` the name they gave, `Date:` today,
    - `Approved version:` the output of `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py --version product/features/<slug>`,
    - Conditions and Rationale in their words (add the slice summary under Rationale),
-   - for REWORK, ask whether the slice or the option needs work, and make `- Rework: slice` or `- Rework: option` the first line under Conditions.
+   - for REWORK, ask whether the slice or the option needs work, and make `- Rework: slice` or `- Rework: option` the first line under Conditions. On the short path it is always the slice.
    Run the checker. Fix any format issue without changing their decision.
 
 7. **Route.**
-   - **GO:** next is `/agentic-pm:develop <slug>` (Engineer lane). If a build is already `READY`, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/new_round.py product/features/<slug> --recheck` instead and offer `/agentic-pm:qa <slug>`, so QA checks it against the new slice.
+   - **GO:** next is `/agentic-pm:develop <slug>` (Engineer lane). Say that `/agentic-pm:status <slug>` writes one page about this decision for other people. If a build is already `READY`, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/new_round.py product/features/<slug> --recheck` instead and offer `/agentic-pm:qa <slug>`, so QA checks it against the new slice.
    - **REWORK:** offer `/agentic-pm:spec <slug>` (slice) or `/agentic-pm:prototype <slug>` (option). Leave `gate-a-decision.md` where it is. The agent reads its Conditions, does the rework, and then archives it.
-   - **NO-GO:** the feature is closed. Suggest `/agentic-pm:roadmap` to pick the next backlog item.
+   - **NO-GO:** the feature is closed. Suggest `/agentic-pm:roadmap` to pick the next backlog item. On the short path, if the reason is missing proof, offer `/agentic-pm:research <new-slug>` with the same source.
 
 8. **Update** `product/funnel.md` to match the files.

@@ -10,7 +10,7 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.8
+Agentic-PM 3.0.0-alpha.9
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
@@ -29,9 +29,14 @@ THE STEPS, IN ORDER                                        WRITES
   ◆  An engineer pushes, reviews, merges and goes live
   ◆  Did the KPIs move? /agentic-pm:start asks when they can answer
 
+SHORT PATH
+  A spec that is ready, or a small change that you decided? Start at step 4:
+  /agentic-pm:spec <name> <file, link or the change in words>
+
 ANY TIME
   /agentic-pm:start    The next step for each feature
   /agentic-pm:status   All features, and a check of every file
+  /agentic-pm:status <feature>   One page about it, to share
   /agentic-pm:roadmap  Without a feature: now, next and later for all of them
   /agentic-pm:setup    Use your company's own skills and data
 

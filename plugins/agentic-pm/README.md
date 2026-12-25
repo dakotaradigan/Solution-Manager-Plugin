@@ -4,13 +4,14 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.8.** The plugin ends in a finished branch for engineers and later asks if the KPIs moved. Its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.9.** The plugin ends in a finished branch for engineers and later asks if the KPIs moved. Its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
     R["Research agent"] -- "Evidence Pack" --> RM["Roadmap agent"]
+    SP(["Ready spec or small change"]) -. "short path" .-> S
     RM -- "Outcome Contract" --> P["Prototype agent"]
     P -- "Option Assessment" --> S["Spec & design agent"]
     S -- "Product Slice" --> GA{{"Gate A"}}
@@ -31,11 +32,11 @@ More diagrams: [diagrams/README.md](../../diagrams/README.md).
 |---------|--------------|
 | `/agentic-pm:start` | Start here. Finds the next step for each feature. |
 | `/agentic-pm:setup` | Let the agents use your company's own skills and data. |
-| `/agentic-pm:status` | Funnel view plus a check of every handoff file. |
+| `/agentic-pm:status` | Funnel view plus a check of every handoff file. With a feature: one page about it, to share. |
 | `/agentic-pm:research` | Product Lead: build a feature's Evidence Pack from your files and the web. |
 | `/agentic-pm:roadmap` | Product Lead: KPIs, a scored backlog and the Outcome Contract. Without a feature: now, next and later for all of them. |
 | `/agentic-pm:prototype` | Product Lead: prototype and score options, record the chosen one. |
-| `/agentic-pm:spec` | Architect: write the Product Slice, ready for Gate A. |
+| `/agentic-pm:spec` | Architect: write the Product Slice, ready for Gate A. Also starts from a ready spec or a small change. |
 | `/agentic-pm:gate-a` | Product Lead: decide GO, NO-GO or REWORK on the slice. |
 | `/agentic-pm:develop` | Engineer: build the slice on a local branch, behind a switch, with tests. |
 | `/agentic-pm:qa` | Engineer: verify every acceptance criterion, give READY or HOLD. |
@@ -70,6 +71,25 @@ Put your files in `research/`, or give links to `/agentic-pm:research`.
 - **Nothing is skipped in silence.** If a file cannot be read, such as a recording, the result names it and says why.
 
 When only people can close a gap, you get help with that too. Research writes an interview guide, and the prototype step writes a plan for a user test with a pass mark. You do the talks and add the notes.
+
+## Short path: a small change, or a spec that is ready
+
+Not all work needs research, a scored backlog and three options. Start at the spec:
+
+```
+/agentic-pm:spec invite-reminder Send one reminder when nobody accepted an invite after 2 days
+/agentic-pm:spec new-export docs/export-spec.docx
+```
+
+You say why it can skip these steps, what should get better, and what must not get worse. The spec quotes your words or your document for each need, and lists what it had to assume. From there all is the same: Gate A, the build, QA and Gate B. Gate A says first that nobody did research, and who decided that.
+
+An example: [`evals/expected/invite-reminder/`](../../evals/expected/invite-reminder/product-slice.md).
+
+## One page to share
+
+Run `/agentic-pm:status <feature>`. It writes one page for people who do not know the plugin, such as your manager or the sales team: what users get, why, the expected result, the cost, who decided what, and what nobody knows yet. The checker refuses a number that is not in the feature's files, so the page cannot promise more than the spec does. Copy it to your own tool.
+
+An example: [`evals/expected/summary.md`](../../evals/expected/summary.md).
 
 ## Where your judgment counts
 

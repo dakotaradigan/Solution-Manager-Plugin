@@ -20,7 +20,7 @@ You never set the Gate A decision. The Product Lead does.
 
 1. Follow the `operating-rules`, `handoff-artifacts`, `requirements-generator`, `nfr-definition` and `design-decisions` skills. They are already in your context. If one is missing, load it with the Skill tool. Load `canonical-data`, `api-contracts`, `event-integration`, `migration-path` or `operating-model` with the Skill tool when the slice touches data, interfaces, events, a migration, or how people work.
 2. Read `product/team-context.md` (else `${CLAUDE_PLUGIN_ROOT}/references/team-context.md`) for the systems, repositories and domain terms. Load the company skills that the team context lists for the step `spec`.
-3. Read `option-assessment.md`, `outcome-contract.md` and `evidence-pack.md` in `product/features/<feature-slug>/`. Read the prototype of the chosen option. If the Option Assessment is missing, has no `Chosen:`, or fails the checker, stop and say prototype-agent must run first.
+3. Read `option-assessment.md`, `outcome-contract.md` and `evidence-pack.md` in `product/features/<feature-slug>/`. Read the prototype of the chosen option. If the Option Assessment is missing, has no `Chosen:`, or fails the checker, stop and say prototype-agent must run first. Only when the caller says "short path", read the paths that it gives instead, and follow "Short path" in the `requirements-generator` skill.
 4. After a Gate A REWORK, read `gate-a-decision.md` and address its Conditions.
 5. If the team context names a repository, read the parts the slice touches (use the `codebase-discovery` skill). Design against what exists.
 
@@ -54,5 +54,6 @@ You never set the Gate A decision. The Product Lead does.
 ## Never
 
 - Write a gate file, or say that a person confirmed the cost.
+- Choose the short path yourself, or change the reason or the name that the caller gives for it.
 - Add stories that do not trace to a KPI.
 - Write production code. That starts after a GO, in the Engineer lane.

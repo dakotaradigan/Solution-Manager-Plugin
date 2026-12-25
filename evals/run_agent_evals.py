@@ -156,6 +156,15 @@ def analytics_setup(project):
     return {"feature": project / "product" / "features" / f"{GOLDEN.name}-2"}
 
 
+def summary_setup(project):
+    shutil.copytree(GOLDEN, project / "product" / "features" / GOLDEN.name)
+    return {"feature": project / "product" / "features" / GOLDEN.name}
+
+
+def grade_summary(_project, state):
+    return ac.ch.check_feature(state["feature"]) + ac.ch.content_rules.check_summary(state["feature"])
+
+
 def grade_analytics(project, state):
     return ac.check_analytics(state["feature"], GOLDEN / "outcome-contract.md", project / "metrics" / "trial-funnel.csv",
                               "week_start", "2026-12-14", GOLDEN_COLUMNS)
@@ -183,6 +192,20 @@ CASES = {
         "prompt": f"/agentic-pm:spec {SLUG} {NON_INTERACTIVE} Do not decide Gate A.",
         "grade": lambda proj: ac.check_spec(proj / "product" / "features" / SLUG),
         "needs": ["evidence-pack.md", "outcome-contract.md", "option-assessment.md", "prototypes"],
+    },
+    "spec-short": {
+        "prompt": "/agentic-pm:spec invite-reminder Send one reminder email when nobody accepted an invite after 2 days. "
+                  "Today 44% of the invites are accepted, and we want 55% by 2027-04-30. Not above 1% of the reminders may end in an unsubscribe. "
+                  "It needs no research, because five customers asked for it. Dana Reyes, Product Lead. This is an unattended eval run: "
+                  "do not wait for answers, and leave the cost as not confirmed. Do not decide Gate A.",
+        "grade": lambda proj: ac.check_spec(proj / "product" / "features" / "invite-reminder"),
+        "needs": [],
+    },
+    "summary": {
+        "prompt": f"/agentic-pm:status {GOLDEN.name}",
+        "setup": summary_setup,
+        "grade": grade_summary,
+        "needs": [],
     },
     "develop": {
         "prompt": f"/agentic-pm:develop {SLUG} {NON_INTERACTIVE} Build in the app/ repository.",

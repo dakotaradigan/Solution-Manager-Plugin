@@ -15,7 +15,7 @@ Every Agentic-PM command and agent follows these rules. They are the plugin's co
   - Product Lead: research-agent (Sources), roadmap-agent (Priorities), prototype-agent (Option), analytics-agent (Baseline).
   - Architect: spec-design-agent (Spec + design).
   - Engineer: development-agent (prepares the Build), qa-agent (QA verdict).
-- **Handoff chain**: Evidence Pack → Outcome Contract → Option Assessment → Product Slice → **Gate A** → Delivery evidence → **Gate B** → Engineering handoff. It can start with a Metrics baseline. Details: the `handoff-artifacts` skill.
+- **Handoff chain**: Evidence Pack → Outcome Contract → Option Assessment → Product Slice → **Gate A** → Delivery evidence → **Gate B** → Engineering handoff. It can start with a Metrics baseline. A ready spec or a small change can start at the Product Slice, when the Product Lead says why. Details: the `handoff-artifacts` skill.
 - **Gate A** approves the finished Product Slice before any code. **Gate B** decides if engineers get the finished build. Details: `${CLAUDE_PLUGIN_ROOT}/references/gates.md`.
 - **Scoring**: cost, time to market, value. Details: the `prioritization-scoring` skill.
 
@@ -39,7 +39,7 @@ Every Agentic-PM command and agent follows these rules. They are the plugin's co
 
 1. Agents pass work only through handoff files, never through chat.
 2. Each agent states the one thing it decides, and decides nothing else.
-3. An agent starts only when its upstream files exist.
+3. An agent starts only when its upstream files exist, or when the slice is on the short path.
 4. No code before `gate-a-decision.md` says `Decision: GO`.
 5. **Agents never decide a gate.** Only the gate commands write a gate file, after a person answers. A hook stops an agent that tries. A GO belongs to one version of the files: when the contract, the option or the slice changes, Gate A opens again.
 6. **Agents never push, merge or deploy.** They build and test on a local branch, with made-up data and without production passwords or keys. After Gate B an engineer pushes the branch, reviews it and goes live. A hook blocks these commands for the agents.

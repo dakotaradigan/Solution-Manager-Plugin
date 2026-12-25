@@ -91,4 +91,4 @@ Each step has one command. The command starts an agent, and the agent loads the 
 
 ## License
 
-MIT
+[MIT](LICENSE)

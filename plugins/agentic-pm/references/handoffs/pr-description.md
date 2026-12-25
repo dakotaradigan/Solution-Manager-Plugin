@@ -27,7 +27,7 @@
 
 ## Go live and undo
 
-- Go live: {{steps}}
-- Undo: {{turn the switch off, and anything else that is needed}}
+- Go live: {{the steps of "Rollout" in the Product Slice: who first, then who, and when to judge}}
+- Undo: {{turn the switch off, and anything else that is needed. Name the number that says when}}
 
 _Built with Agentic-PM. Agents wrote this code. {{Product Lead}} approved the handoff._

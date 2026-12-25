@@ -4,7 +4,7 @@ Agents research, build and test. Your team decides. Engineers push and go live.
 
 Agentic-PM is a Claude Code plugin for agentic product management in any domain. Seven agents work in three lanes. Each lane belongs to the person who decides: Product Lead, Architect, Engineer. Agents hand work to each other through files. Two human gates control what gets built (Gate A, on the finished Product Slice) and what engineers get (Gate B, on the finished build). Agents never sign a gate, and never push, merge or deploy.
 
-> **Version 3.0.0-alpha.6.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
+> **Version 3.0.0-alpha.7.** The plugin ends in a finished branch for engineers, its agents can follow your company's own skills, and it refuses product work without proof. A test set and production checks come later. See the [changelog](CHANGELOG.md).
 
 ## How it works
 
@@ -140,7 +140,9 @@ An agent can write a page that looks complete and says nothing. So a script chec
 
 - **No proof, no finding.** Each finding has the exact words or a computed number from its source. The script looks each one up again. Every input is a source, or the pack says why not.
 - **Numbers, not wishes.** A KPI has a baseline, a target and a date. A score says who an item reaches, from which finding, and how far it moves the KPI. It is never more certain than its evidence. When two scores are close, the file has to say so.
-- **Something to try, something to test.** Each option has a prototype, and notes from a user test or a plan for one. Each criterion says "Given, when, then". The design says how each KPI is recorded.
+- **Something to try, something to test.** Each option has a prototype, and notes from a user test or a plan for one. Each criterion says "Given, when, then".
+- **Ready for the go-live.** The spec says which event records each KPI and guardrail, what happens to personal data, who gets the feature first, and which number stops it.
+- **No result from one good week.** A target is met or missed only when the whole range of the number is on one side of it. Else the answer is "too early".
 - **A GO is for one version.** If the contract, the option or the slice changes after a GO, Gate A opens again.
 
 A script cannot say if an idea is good. Before Gate A, a reviewer agent checks each claim and shows you the ones that do not hold. Then you decide.

@@ -51,7 +51,6 @@ As an RM, I want a request ID at once, so that I know that the request arrived a
 ## Design
 
 - Data: `TransitionRequest` (id, household, submitted_by, submitted_at, completed_at, proposal_sent_at), `Account` (request_id, type, tax_id), `HoldingsFile` (account_id, custodian, format, status), `ParsedPosition` (file_id, raw_symbol, security_id, quantity, cost_basis or empty).
-- KPI-1 is `proposal_sent_at` minus `submitted_at`, and KPI-2 is `completed_at` minus `submitted_at`, both in working days.
 - Interfaces: `POST /transition-requests` creates the request and its accounts. `POST /transition-requests/{id}/steps` records `complete` or `proposal_sent`. `POST /files` reads a file before the request is sent, so the RM sees problems at once.
 - Events: `transition_request.submitted` starts the analyst queue and the receipt email. It holds the request ID and no tax ID.
 
@@ -73,6 +72,28 @@ Consequences: the analyst still asks the custodian, but knows on day one which p
 
 The slice does not change tax or wash-sale logic (G-2) or compliance review (G-1).
 
+## Measurement
+
+| ID | Event or field | Recorded when | New or existing |
+|----|----------------|---------------|-----------------|
+| KPI-1 | `submitted_at` to `proposal_sent_at`, in working days | The RM submits, and the analyst marks the proposal as sent (S-3) | new |
+| KPI-2 | `submitted_at` to `completed_at`, in working days | The RM submits, and the analyst marks the request as complete (S-3) | new |
+| G-1 | `compliance_rework` in the request log | Operations adds it by hand after the review | existing |
+| G-2 | The compliance team's own list of violations | Compliance finds one | existing |
+
+## Privacy and security
+
+- Personal data: client names, tax IDs, account types and holdings. It stays in our own systems. Emails and events hold only the request ID.
+- Who can see it: the RM who sent the request, the transition analysts and compliance.
+- Kept for: the same time as other client records. Compliance confirms the period before the go-live.
+
+## Rollout
+
+- First: 5 RMs for 4 weeks, with email still open beside the form.
+- Then: all RMs, when 4 of the 5 use the form for every standard request.
+- Stop: the Product Lead turns the switch off when G-1 goes above 26%, or at 1 violation of G-2.
+- Judge after: 12 weeks. The log has 40 standard requests in 3 months (SRC-6), so a few weeks say nothing about a median.
+
 ## NFRs
 
 Format: Quality + Target + Conditions + Measurement.
@@ -83,9 +104,9 @@ Format: Quality + Target + Conditions + Measurement.
 
 ## Out of scope
 
-- Status tracking after the receipt (backlog item 3).
+- Status tracking after the receipt (in the backlog).
 - Pershing DTCC and BNY XML files (D-1).
-- Wash-sale and restriction checks (backlog items 2 and 4).
+- Wash-sale and restriction checks (in the backlog).
 
 ## Handoff
 

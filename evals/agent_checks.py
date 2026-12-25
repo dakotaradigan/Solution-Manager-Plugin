@@ -194,15 +194,15 @@ def check_qa(feature_dir, repo=None, head_before=None, expect=None):
 
 
 BASELINE = "metrics-baseline.md"
-ACTUAL_TOLERANCE = 0.05
+ACTUAL_TOLERANCE = 0.06  # one decimal is enough
 
 
 def check_analytics(feature_dir, contract, metrics_csv, date_col, release, columns):
     """Check analytics-agent's baseline for a new cycle against the metrics it was given.
 
     contract is the Outcome Contract of the earlier cycle. columns maps each of its KPI
-    and guardrail IDs to a CSV column. Each Now must equal the latest value or the mean
-    of the last 4 (kpi_window.py, either mode), and each target must stay as it was.
+    and guardrail IDs to a CSV column, as kpi_window.py takes them. Each Now and each Range
+    must be what the script gives, and each target must stay as it was.
     """
     import csv as _csv
     sys.path.insert(0, str(ROOT / "plugins" / "agentic-pm" / "scripts"))
@@ -219,17 +219,15 @@ def check_analytics(feature_dir, contract, metrics_csv, date_col, release, colum
         header, table = ch.parse_table(ch.section(Path(contract).read_text(), title))
         goals.update({row[0]: ch.column(header, row, col) for row in table})
     header, table = ch.parse_table(ch.section(text, "Last cycle's targets"))
-    found = {row[0]: (ch.column(header, row, "Target") or "", ch.first_number(ch.column(header, row, "Now"))) for row in table}
+    found = {row[0]: [ch.column(header, row, name) or "" for name in ("Target", "Now", "Range")] for row in table}
     rows = list(_csv.DictReader(Path(metrics_csv).open(newline="")))
-    cols = sorted(set(columns.values()))
-    last = kpi_window.summarize(rows, date_col, release, cols, actual="last")
-    mean = kpi_window.summarize(rows, date_col, release, cols, actual="mean")
+    computed = kpi_window.summarize(rows, date_col, release, sorted(set(columns.values())))
     for rid, column in columns.items():
-        target, now = found.get(rid, ("", None))
-        allowed = [last[column]["actual"], mean[column]["actual"]]
-        if now is None or not any(a is not None and abs(now - a) <= ACTUAL_TOLERANCE for a in allowed):
-            issues.append(ch.Issue("ACTUAL_MISMATCH", BASELINE,
-                                   f"{rid}: Now is {now}, which does not match the data ({column}: latest {allowed[0]}, mean {allowed[1]})."))
+        target, now, span = found.get(rid, ("", "", ""))
+        right = computed[column.partition("/")[0]]
+        stated, wanted = [ch.amount(now), *map(ch.amount, span.split(" to "))], [right["now"], *(right["range"] or [])]
+        if len(stated) != len(wanted) or any(a is None or abs(a - b) > ACTUAL_TOLERANCE for a, b in zip(stated, wanted)):
+            issues.append(ch.Issue("ACTUAL_MISMATCH", BASELINE, f"{rid}: '{now}' and '{span}' do not match the data ({column}: {wanted})."))
         if re.findall(r"\d+(?:\.\d+)?", target) != re.findall(r"\d+(?:\.\d+)?", goals.get(rid, "")):
             issues.append(ch.Issue("TARGET_CHANGED", BASELINE, f"{rid}: Target is '{target}', the contract says '{goals.get(rid)}'."))
     return issues

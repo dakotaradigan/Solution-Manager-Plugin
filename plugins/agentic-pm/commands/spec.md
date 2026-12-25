@@ -20,6 +20,6 @@ Writes the Product Slice: Epic, stories traced to KPIs and evidence, acceptance 
 
 4. **Run the agent.** Launch the `agentic-pm:spec-design-agent` agent with the slug.
 
-5. **Show the result.** Print the Epic, the story list (ID, title, KPI), the design decisions, and the checker result.
+5. **Show the result.** Print the Epic, the story list (ID, title, KPI), the design decisions, the rollout (who first, what stops it, when to judge), and the checker result.
 
 6. **Next step.** Offer `/agentic-pm:gate-a <slug>` for the Product Lead.

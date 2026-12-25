@@ -33,13 +33,15 @@ references/
 hooks/hooks.json           stops our agents and their helpers from pushing, merging, deploying or deciding a gate
 scripts/                   Python, standard library only
   check_handoffs.py        handoff checker, and the only place that says what comes next
-  content_rules.py         what the product files must say: inputs, proofs, numbers, testable stories
+  content_rules.py         what the product files must say: inputs, proofs, scores, testable stories, rollout
   sources.py               text copies of Office, PDF and web pages, and what nobody can read
   facts.py                 one number from a CSV file, for a proof
   new_round.py             keeps the last round's files as a record
   pack_handoff.py          packs the verified branch for engineers
   block_push.py            the hook
-  kpi_window.py            before and now numbers from a CSV
+  kpi_window.py            before and now numbers from a CSV, with a range
+  how_long.py              how long a rollout must run, before the numbers can answer
+  roadmap.py               now, next and later for all features
 ```
 
 ## Evals

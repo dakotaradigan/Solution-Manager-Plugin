@@ -24,6 +24,7 @@ The Product Lead's go / no-go on the finished Product Slice. You prepare the dec
    - the Outcome (from the Outcome Contract) and the KPIs the slice traces to,
    - the chosen option, its score, and where it takes the KPI (reach x change) beside the target,
    - the stories (ID, title, KPI) and the NFRs,
+   - the rollout: who gets it first, what stops it, and when the numbers can answer; and the personal data in the slice,
    - the main risks and open questions,
    - the claims that do not hold, each KPI with no baseline, and each option that nobody tested with users,
    - the pre-read summary, if any.

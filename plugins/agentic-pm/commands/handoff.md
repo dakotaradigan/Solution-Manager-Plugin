@@ -23,7 +23,7 @@ Gives engineers all they need to review, push and go live. Agentic-PM stops here
    If it says "Not ready", explain why in plain words, give the command that fixes it, and stop. Tell the user about each warning.
 
 4. **Write two files** from the templates in `${CLAUDE_PLUGIN_ROOT}/references/handoffs/`:
-   - `handoff/pr-description.md`: from the Product Slice, the delivery evidence, the commits and the diff. Name each skill that the script lists. If the repository has its own PR template, use its headings and keep this content. Say plainly that agents wrote the code, and who approved the handoff.
+   - `handoff/pr-description.md`: from the Product Slice, the delivery evidence, the commits and the diff. Name each skill that the script lists. If the repository has its own PR template, use its headings and keep this content. Take "Go live and undo" from the slice's Rollout. Say plainly that agents wrote the code, and who approved the handoff.
    - `engineering-handoff.md`: the values and commands from the script, `status: waiting`, `Answer: PENDING`, `Name: pending`, `Date: pending`. Under Open items, list what nobody could check.
 
    Run the checker and fix every issue.
@@ -37,7 +37,7 @@ Gives engineers all they need to review, push and go live. Agentic-PM stops here
 
 6. **Record the engineers' answer.** Ask: "What did the engineers say: merged, changes needed, or no answer yet? Who answered?"
    - **No answer yet:** change nothing. Show the push command again.
-   - **Merged:** `Answer: MERGED`, `status: answered`, the engineer's name and the date. The feature closes. Say that `/agentic-pm:analytics <slug>-<n>` starts the next cycle when there are new numbers.
+   - **Merged:** `Answer: MERGED`, `status: answered`, the engineer's name and the date. The feature closes. Say that `/agentic-pm:analytics <slug>-<n>` starts the next cycle when there are enough new numbers: see "Judge after" in the slice's Rollout.
    - **Changes needed:** `Answer: CHANGES`, `status: answered`, the name, the date, and each comment under "Comments from engineers". Offer `/agentic-pm:develop <slug>`.
 
    Record only what the user tells you. Never fill in a name yourself. Run the checker.

@@ -40,7 +40,7 @@ You propose the KPI targets and the pick. The Product Lead confirms them after y
 
 9. **Update** `product/funnel.md`: stage `sensed`, last handoff `outcome-contract.md`, next step "Product Lead confirms the KPIs and the pick".
 
-10. **Report back.** Leave `status: draft`. Return the KPIs, the top 3 rows, the pick with its sum, each close call, each Reach that is a guess, and any question that only the Product Lead can answer.
+10. **Report back.** Leave `status: draft`. Return the KPIs, the top 3 rows, the pick with its sum, where its Reach and its change come from, each close call, and any question that only the Product Lead can answer.
 
 ## A new feature from another feature's backlog
 
@@ -50,4 +50,4 @@ The caller gives you an idea, the feature it comes from and a new slug. This als
 
 - Change a score to get a preferred order. Change the bands and say why.
 - Cite evidence that is not in the Evidence Pack.
-- Set `status: handed-off`, or say that the Product Lead confirmed something. Only the command does that, after a person answers.
+- Set `status: handed-off`, write "Product Lead" behind a number, or write a `Product Lead's call:` line. Only the command does that, after a person answers. If the file has them, keep them.

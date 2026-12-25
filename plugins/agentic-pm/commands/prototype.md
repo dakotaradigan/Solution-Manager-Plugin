@@ -22,6 +22,6 @@ Turns an Outcome Contract's picked feature into compared, prototyped options and
 
 5. **Show the proposal.** Print the comparison table, the proposed option, each close call, the prototype folders (with how to open each), and the checker result.
 
-6. **Confirm with the Product Lead.** You ask this, because an agent cannot ask a person. Ask them to try the prototypes first. Then ask: "Go with O-n, choose another option, or test with users first?" For a test, show the people, the tasks and the pass mark from `prototypes/test-plan.md`, and stop. The user runs this command again with the notes. Else put the answer in the file (`Chosen:` and why), run the checker again, and set `status: handed-off` only after an answer.
+6. **Confirm with the Product Lead.** You ask this, because an agent cannot ask a person. Ask them to try the prototypes first. Then ask: "Go with O-n, choose another option, or test with users first?" For a test, show the people, the tasks and the pass mark from `prototypes/test-plan.md`, and stop. The user runs this command again with the notes. Else put the answer in the file (`Chosen:` and why). If they choose another option for a reason that no score has, add `Product Lead's call: <their reason> (<name>, <date>)`. If they change an estimate, write "Product Lead" behind it, as in `/agentic-pm:roadmap`. Run the checker again, and set `status: handed-off` only after an answer.
 
 7. **Next step.** Offer `/agentic-pm:spec <slug>`.

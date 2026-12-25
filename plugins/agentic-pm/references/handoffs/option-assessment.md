@@ -32,7 +32,7 @@ Chosen: {{O-n}}
 
 {{Why this option. Name the KPIs it moves.}}
 
-{{Only when another score is near the score of the choice, or above it: "Close call: O-n. <why the choice wins, and what would settle it>"}}
+{{Only when another score is near the score of the choice, or above it: "Close call: O-n. <why the choice wins, and what would settle it>". Only when the Product Lead has a reason that no score has: "Product Lead's call: <why> (<name>, <YYYY-MM-DD>)"}}
 
 ## Handoff
 

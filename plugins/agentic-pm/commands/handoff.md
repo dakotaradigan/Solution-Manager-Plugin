@@ -1,6 +1,6 @@
 ---
 name: agentic-pm:handoff
-description: Give the finished branch to engineers after Gate B says HAND-OFF. Packs the branch, writes the PR text and the commands, and later records the engineers' answer (MERGED or CHANGES). Never pushes.
+description: Give the finished branch to engineers after Gate B says HAND-OFF. Packs the branch, writes the PR text and the commands, and later records the engineers' answer and the day when users got it. Never pushes.
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Skill
 user-invocable: true
 argument-hint: "[feature-slug]"
@@ -14,7 +14,7 @@ Gives engineers all they need to review, push and go live. Agentic-PM stops here
 
 1. **Load the rules.** Load the `operating-rules` and `handoff-artifacts` skills.
 
-2. **Pick the feature.** Use the slug from the arguments. Else list open features at stage `handoff` or `with-engineers` (`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py --stages product/features`) and ask which one. At stage `with-engineers`, go to step 6. At any other stage, show its next step and stop.
+2. **Pick the feature.** Use the slug from the arguments. Else list open features at stage `handoff`, `with-engineers` or `live` (`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_handoffs.py --stages product/features`) and ask which one. At stage `with-engineers`, or at `live` when the go-live date changed or the switch is off again, go to step 6. At any other stage, show its next step and stop.
 
 3. **Pack the branch.** Find the repository in `product/team-context.md`, then run:
    ```
@@ -31,13 +31,13 @@ Gives engineers all they need to review, push and go live. Agentic-PM stops here
 5. **Show the result.** Give the branch, the commits, the test counts, the open items and the two file paths. Then say who does what next:
    - An engineer on this computer pushes the branch with the command in the file.
    - An engineer on another computer needs the `handoff/` folder. It holds the branch in one file, and the PR text.
-   - After they answer, run `/agentic-pm:handoff <slug>` again.
+   - After they answer, and again when users have it, run `/agentic-pm:handoff <slug>`.
 
    Do not push, also not when the user asks: give them the command to run. Then stop.
 
-6. **Record the engineers' answer.** Ask: "What did the engineers say: merged, changes needed, or no answer yet? Who answered?"
+6. **Record the engineers' answer.** If the file already says `Answer: MERGED`, ask only: "Do users have it now? Since when?" Else ask: "What did the engineers say: merged, changes needed, or no answer yet? Who answered? If it is merged, do users have it, and since when?"
    - **No answer yet:** change nothing. Show the push command again.
-   - **Merged:** `Answer: MERGED`, `status: answered`, the engineer's name and the date. The feature closes. Say that `/agentic-pm:analytics <slug>-<n>` starts the next cycle when there are enough new numbers: see "Judge after" in the slice's Rollout.
+   - **Merged:** `Answer: MERGED`, `status: answered`, the engineer's name and the date. `Live since:` is the day when users got it, `pending` while the switch is off, or `never` if nobody will turn it on. With a day, say when the KPIs can answer (the checker's next step has the date), and that `/agentic-pm:start` asks for the result from then on.
    - **Changes needed:** `Answer: CHANGES`, `status: answered`, the name, the date, and each comment under "Comments from engineers". Offer `/agentic-pm:develop <slug>`.
 
    Record only what the user tells you. Never fill in a name yourself. Run the checker.

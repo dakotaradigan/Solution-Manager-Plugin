@@ -38,6 +38,8 @@ import source_checks  # noqa: E402
 import skill_checks as sc  # noqa: E402
 import ux_checks as ux  # noqa: E402
 
+ch.TODAY = date(2027, 1, 10)  # the golden feature went live on 2026-12-14, and its KPIs can answer on 2027-01-25
+
 PLUGIN = ROOT / "plugins" / "agentic-pm"
 GOLDEN = ROOT / "evals" / "fixtures" / "onboarding-checklist"
 NEXT_CYCLE = ROOT / "evals" / "fixtures" / "onboarding-checklist-2"
@@ -159,8 +161,30 @@ OLD_SLICE = chain(*(drop_section(SLICE, title) for title in ch.NEW_IN_SLICE), ed
 # The second item scores 0.62 beside 0.78.
 CLOSER = ("| 3 (KPI-1 +1 point) | 0.5 | 2 | 2 | 0.23 |", "| 4 (KPI-1 +2 points) | 0.75 | 2 | 1 | 0.62 |")
 
+IMPORT_ROW = "| 10% (guess) | 4 (KPI-1 +2 points) | 0.25 | 4 | 3 | 0.01 |"  # the last item of the backlog
+
+
+def own_pick(line):
+    """The Product Lead picks the last item. No score is near it."""
+    return edit(CONTRACT, "Onboarding checklist (rank 1). It puts", f"CSV import rewrite.\n\n{line}\n\nThe checklist puts")
+
+
+def costs(cost, time, score):
+    """The spec finds another cost, and the row of the chosen option follows it."""
+    return chain(edit(SLICE, "Cost 2, time to market 1.", f"Cost {cost}, time to market {time}."),
+                 edit(OPTIONS, "| 0.75 | 2 | 1 | 0.78 |", f"| 0.75 | {cost} | {time} | {score} |"), approve)
+
+
 # Valid states that must pass with zero issues.
 POSITIVE_CASES = [
+    ("a pick for the Product Lead's own reason", chain(own_pick("Product Lead's call: our largest customer leaves without it (Dana Reyes, 2026-11-10)."), approve)),
+    ("numbers that the Product Lead gave",
+     chain(edit(CONTRACT, IMPORT_ROW, "| 30% (Product Lead) | 4 (KPI-1 +2 points, Product Lead) | 0.5 (Product Lead) | 4 | 3 | 0.09 |"), approve)),
+    ("the Product Lead's confidence without a finding", chain(edit(CONTRACT, "| 0.5 | 2 | 2 | 0.23 | E-1 |", "| 0.5 (Product Lead) | 2 | 2 | 0.23 | none |"), approve)),
+    ("a cost that nobody confirmed yet", chain(edit(SLICE, "- Confirmed by: Engineer (sample), 2026-11-20", "- Confirmed by: nobody yet"), approve)),
+    ("a higher cost, also in the score", costs(3, 1, 0.58)),
+    ("merged, and the switch is still off", edit(HANDOFF, "- Live since: 2026-12-14", "- Live since: pending")),
+    ("merged with a version that did not ask for the go-live", drop_lines(HANDOFF, r"- Live since:")),
     ("a REWORK that says what goes back", rework("slice")),
     ("slice waiting for Gate A", chain(BEFORE_BUILD, remove(GATE_A))),
     ("Gate A pending on a finished slice",
@@ -326,6 +350,18 @@ NEGATIVE_CASES = [
     ("a value for a KPI that does not exist", edit(OPTIONS, "| 5 (KPI-1 +4.3 points) |", "| 5 (KPI-7 +4.3 points) |"), "VALUE_NOT_A_MOVE"),
     ("a close call that nobody mentions", edit(CONTRACT, *CLOSER), "CLOSE_CALL"),
     ("a pick with a lower score, without a word about it", edit(OPTIONS, "Chosen: O-1", "Chosen: O-2"), "CLOSE_CALL"),
+    ("the Product Lead's own pick without a name", own_pick("Product Lead's call: our largest customer leaves without it."), "CALL_NOT_SIGNED"),
+    ("an agent that makes the Product Lead's call", own_pick("Product Lead's call: it looks better (roadmap-agent, 2026-11-10)."), "CALL_NOT_SIGNED"),
+    ("a pick with a lower score and no reason", own_pick("It looks better."), "CLOSE_CALL"),
+    ("the Product Lead's own reach with the confidence of data", edit(CONTRACT, "| 62% (E-1) | 5 (KPI-1 +4.3 points) | 0.75 |", "| 62% (Product Lead) | 5 (KPI-1 +4.3 points) | 0.75 |"), "REACH_NOT_PROVEN"),
+    ("the Product Lead's own confidence above 0.5", edit(CONTRACT, IMPORT_ROW, "| 10% (E-9) | 4 (KPI-1 +2 points) | 0.9 (Product Lead) | 4 | 3 | 0.05 |"), "CONFIDENCE_ABOVE_EVIDENCE"),
+    # Content: the cost
+    ("a cost without bands", edit(SLICE, "Cost 2, time to market 1.", "Not much."), "NO_COST"),
+    ("a cost that does not say who confirmed it", drop_lines(SLICE, r"- Confirmed by:"), "NO_COST"),
+    ("a cost that an agent confirmed", edit(SLICE, "- Confirmed by: Engineer (sample)", "- Confirmed by: spec-design-agent"), "NO_COST"),
+    ("a cost that the score does not know", edit(SLICE, "Cost 2, time to market 1.", "Cost 4, time to market 1."), "COST_CHANGED"),
+    ("a cost that opens the choice again", costs(5, 4, 0.26), "CLOSE_CALL"),
+    ("a go-live date in words", edit(HANDOFF, "- Live since: 2026-12-14", "- Live since: before Christmas"), "BAD_DATE"),
     # Content: options and stories
     ("an option with only a README", remove("prototypes/o2-tour/index.html", "prototypes/o2-tour/test-notes.md"), "PROTOTYPE_MISSING"),
     ("a user test with no notes", edit(OPTIONS, "Notes: prototypes/o2-tour/test-notes.md", ""), "TEST_NOT_RECORDED"),
@@ -355,7 +391,7 @@ NEGATIVE_CASES = [
     ("no front matter", edit("evidence-pack.md", "---\nartifact: evidence-pack", "artifact: evidence-pack"), "MISSING_FRONT_MATTER"),
 ]
 
-# Before 3.0.0-alpha.7 the targets had no Range, and the slice had no Measurement, Privacy and security, or Rollout.
+# Before 3.0.0-alpha.7 the targets had no Range, and the slice had no Measurement, Privacy and security, or Rollout. Cost is new in 3.0.0-alpha.8.
 OLD_BASELINE = lambda d: (d / BASELINE).write_text(re.sub(r"^(\| (?:ID \| Base|---.*|KPI-|G-1).*)\|[^|]*(\|[^|]*\|)$", r"\1\2", (d / BASELINE).read_text(), flags=re.M))
 
 # The metrics baseline of the next cycle. (name, mutation, expected issue code or None for "must pass")
@@ -416,7 +452,11 @@ COMPANY_CASES = [
 
 # (name, mutation, extra folder to create beside it or None, expected stage, expected closed, text the next step must have)
 STAGE_CASES = [
-    ("engineers merged it", lambda d: None, None, "closed", True, "/agentic-pm:analytics onboarding-checklist-2"),
+    ("live, and too early to judge", lambda d: None, None, "live", False, "on 2027-01-25", "/agentic-pm:analytics onboarding-checklist-2"),
+    ("live, and the KPIs can answer now", edit(HANDOFF, "Live since: 2026-12-14", "Live since: 2026-11-29"), None, "live", False, "Did the KPIs move?", "/agentic-pm:analytics onboarding-checklist-2"),
+    ("live, and the slice does not say how long to wait", chain(OLD_SLICE, edit(HANDOFF, "Live since: 2026-12-14", "Live since: 2026-12-20")), None, "live", False, "on 2027-01-17"),
+    ("merged, and the switch is still off", edit(HANDOFF, "Live since: 2026-12-14", "Live since: pending"), None, "with-engineers", False, "/agentic-pm:handoff onboarding-checklist"),
+    ("merged, and nobody will turn it on", edit(HANDOFF, "Live since: 2026-12-14", "Live since: never"), None, "closed", True),
     ("merged, and the next cycle is open", lambda d: None, "onboarding-checklist-2", "closed", True, "Continued in"),
     ("waiting for the engineers", WAITING, None, "with-engineers", False, "/agentic-pm:handoff onboarding-checklist"),
     ("engineers ask for changes", CHANGES, None, "building", False, "/agentic-pm:develop onboarding-checklist"),
@@ -436,7 +476,7 @@ STAGE_CASES = [
      None, "framed", False, "/agentic-pm:prototype onboarding-checklist to confirm"),
     ("slice changed after GO", chain(BEFORE_BUILD, edit(SLICE, "4 steps", "5 steps")), None, "gate-a", False, "decide again"),
     ("slice changed after QA", chain(AFTER_QA, edit(SLICE, "4 steps", "5 steps")), None, "gate-a", False, "decide again"),
-    ("slice changed after the merge", edit(SLICE, "4 steps", "5 steps"), None, "closed", True),
+    ("slice changed after the merge", edit(SLICE, "4 steps", "5 steps"), None, "live", False),
     ("Gate A PENDING", chain(BEFORE_BUILD, edit(GATE_A, "Decision: GO", "Decision: PENDING")), None, "gate-a", False),
     ("slice waiting for Gate A", chain(BEFORE_BUILD, remove(GATE_A)), None, "defined", False),
     ("QA HOLD", HOLD, None, "building", False, "/agentic-pm:develop onboarding-checklist"),
@@ -445,14 +485,22 @@ STAGE_CASES = [
 ]
 
 
-def run_stage_case(mutate, extra):
+# The folder with the result of the golden feature.
+RESULT_STAGE_CASES = [
+    ("the result is known, and the work goes on", lambda d: None, None, "new", False, "/agentic-pm:research onboarding-checklist-2"),
+    ("the result is known, and the work is done", edit(BASELINE, "status: handed-off", "status: done"), None, "closed", True),
+    ("too early to judge one KPI", edit(BASELINE, "| 9.5% to 10.8% | no |", "| 9.2% to 11.4% | too early |"), None, "new", False, "/agentic-pm:analytics onboarding-checklist-2 again"),
+]
+
+
+def run_stage_case(mutate, extra, base=GOLDEN):
     with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp) / GOLDEN.name
-        shutil.copytree(GOLDEN, work)
+        work = Path(tmp) / base.name
+        shutil.copytree(base, work)
         mutate(work)
         if extra:
             (Path(tmp) / extra).mkdir()
-        return {r["feature"]: r for r in ch.stages(tmp)}[GOLDEN.name]
+        return {r["feature"]: r for r in ch.stages(tmp)}[base.name]
 
 
 def built(stage):
@@ -493,8 +541,10 @@ AGENT_CASES = [
     ("pick is not a backlog item",
      chain(edit(CONTRACT, "Standard intake form with custodian file ingestion (rank 1).", "A new mobile app."), remove(OPTIONS, SLICE)), ac.check_roadmap, "PICK_NOT_IN_BACKLOG"),
     ("only one backlog item", drop_lines(CONTRACT, r"\| [2-6] \| "), ac.check_roadmap, "TOO_FEW_ITEMS"),
+    ("an agent that signs its own number", edit(CONTRACT, "(guess)", "(Product Lead)"), ac.check_roadmap, "JUDGED_BY_AGENT"),
     ("reference Option Assessment passes prototype checks", lambda d: None, ac.check_prototype, None),
     ("reference Product Slice passes spec checks", lambda d: None, ac.check_spec, None),
+    ("an agent that makes the Product Lead's call", edit(OPTIONS, "\n## Handoff", "\nProduct Lead's call: it fits our strategy (Dana Reyes, 2026-03-03).\n\n## Handoff"), ac.check_prototype, "JUDGED_BY_AGENT"),
     ("an option left out of the comparison", drop_lines(OPTIONS, r"\| O-3 \|"), ac.check_prototype, "OPTION_NOT_COMPARED"),
     ("an option nobody tried", drop_lines(OPTIONS, r"- \*\*O-2\*\* In the walkthrough"), ac.check_prototype, "OPTION_NOT_TRIED"),
     ("an option without a user test and without a plan for one", remove("prototypes/test-plan.md"), ac.check_prototype, "NO_TEST_PLAN"),
@@ -663,9 +713,9 @@ def main():
         failures += not ok
         print(f"{'PASS' if ok else 'FAIL'}  company skills: {name}" + (f" -> {expected}" if expected else "") + ("" if ok else f" (got {sorted(codes)})"))
 
-    for name, mutate, extra, stage, closed, *step in STAGE_CASES:
+    for base, name, mutate, extra, stage, closed, *step in [(GOLDEN, *c) for c in STAGE_CASES] + [(NEXT_CYCLE, *c) for c in RESULT_STAGE_CASES]:
         try:
-            got = run_stage_case(mutate, extra)
+            got = run_stage_case(mutate, extra, base)
             ok = got["stage"] == stage and got["closed"] == closed and all(s in got["next_step"] for s in step)
             detail = f"(got {got['stage']}, closed={got['closed']}, next: {got['next_step']})"
         except Exception as exc:
@@ -703,7 +753,7 @@ def main():
         failures += bool(problem)
         print(f"{'FAIL' if problem else 'PASS'}  scripts: {name}" + (f" ({problem})" if problem else ""))
 
-    total = 4 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(kpi_results) + len(AGENT_CASES) + len(STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES) + len(COMPANY_CASES)
+    total = 4 + len(script_results) + len(BASELINE_CASES) + len(plugin_cases) + len(kpi_results) + len(AGENT_CASES) + len(STAGE_CASES) + len(RESULT_STAGE_CASES) + len(POSITIVE_CASES) + len(NEGATIVE_CASES) + len(COMPANY_CASES)
     print(f"\n{total - failures}/{total} eval cases passed")
     return 1 if failures else 0
 

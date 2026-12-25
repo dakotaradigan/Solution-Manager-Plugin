@@ -94,6 +94,11 @@ The slice does not change tax or wash-sale logic (G-2) or compliance review (G-1
 - Stop: the Product Lead turns the switch off when G-1 goes above 26%, or at 1 violation of G-2.
 - Judge after: 12 weeks. The log has 40 standard requests in 3 months (SRC-6), so a few weeks say nothing about a median.
 
+## Cost
+
+- Estimate: one engineer for 3 weeks and an analyst for 3 days, about €30k. Storage for the files is about €50 a month. Cost 3, time to market 2.
+- Confirmed by: Architect (sample), 2026-03-05
+
 ## NFRs
 
 Format: Quality + Target + Conditions + Measurement.

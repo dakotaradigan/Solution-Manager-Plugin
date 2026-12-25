@@ -32,7 +32,7 @@ A view of the whole funnel, plus a health check on every handoff.
    ```
 
    Then, only if there are any:
-   - **Waiting on a person:** each gate, each build that is with engineers, and the feature.
+   - **Waiting on a person:** each gate, each build that is with engineers, each live feature whose KPIs can answer now, and the feature.
    - **Issues:** the feature, the file, and the problem in plain words. Give the code in brackets. Say which command fixes it.
 
    End with the number of closed features.

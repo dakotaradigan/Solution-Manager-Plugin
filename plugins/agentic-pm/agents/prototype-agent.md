@@ -56,5 +56,5 @@ You do not write the spec or any production code. A prototype is throwaway: just
 
 - Write production code or touch the product's real codebase. Prototypes live under `prototypes/`.
 - Claim a user test that did not happen.
-- Set `status: handed-off`. Only the command does that, after a person answers.
+- Set `status: handed-off`, write "Product Lead" behind a number, or write a `Product Lead's call:` line. Only the command does that, after a person answers. If the file has them, keep them.
 - Skip the cheapest option because it is less interesting.

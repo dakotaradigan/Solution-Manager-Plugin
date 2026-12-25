@@ -26,7 +26,7 @@ Two human decisions control the funnel. Agents prepare the input. A person decid
 ## Engineer decisions (not gates, but human)
 
 - **Push, review, merge and go live:** an engineer does this, their own way. No agent pushes, opens a PR, merges or deploys. The feature switch is off by default, so a merge changes nothing for users until an engineer turns it on.
-- **Answer:** `engineering-handoff.md` records what they said. `MERGED` closes the feature. `CHANGES` starts a new round with their comments.
+- **Answer:** `engineering-handoff.md` records what they said. `MERGED` keeps the feature open until its result is known. `CHANGES` starts a new round with their comments.
 
 ## Rounds
 
@@ -34,4 +34,6 @@ HOLD, ANOTHER-ROUND and CHANGES all lead to a new round on the same branch. deve
 
 ## After a go-live
 
-New numbers start the next cycle, not a gate. `/agentic-pm:analytics` compares them with the last cycle's targets in `metrics-baseline.md`, and research-agent uses that file as a source.
+A merge is not the end. The engineering handoff records the day when users got the feature. "Judge after" in the Product Slice says how long the numbers need. From that day, `/agentic-pm:start` asks if the KPIs moved, until someone looks.
+
+`/agentic-pm:analytics` compares the new numbers with the targets in `metrics-baseline.md`, in the folder of the next cycle. Then the Product Lead says if the work is done or goes on. If it goes on, research-agent uses that file as a source.

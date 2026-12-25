@@ -52,6 +52,11 @@ One row for each KPI that the stories trace to, and for each guardrail.
 - Stop: {{who turns it off, and at which number of G-1}}
 - Judge after: {{weeks, and why that is enough data}}
 
+## Cost
+
+- Estimate: {{what it takes to build and run, and how long}}. Cost {{1-5}}, time to market {{1-5}}.
+- Confirmed by: {{the person who knows the code, and the date, or "nobody yet"}}
+
 ## NFRs
 
 Format: Quality + Target + Conditions + Measurement.

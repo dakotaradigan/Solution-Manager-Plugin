@@ -5,7 +5,7 @@ written_by: analytics-agent
 lane: product-lead
 upstream: []
 company_skills: []
-status: {{draft | handed-off}}
+status: {{draft | handed-off | done}}
 ---
 
 # Metrics baseline: {{feature name}}
@@ -46,3 +46,4 @@ One row for every KPI and guardrail of the previous feature that engineers took 
 ## Handoff
 
 - Next agent: research-agent. The Evidence Pack lists this file as a product-metrics source.
+- `status: done` closes the feature here. Only `/agentic-pm:analytics` sets it, after the Product Lead says that no more work is needed.

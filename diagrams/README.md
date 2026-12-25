@@ -110,12 +110,14 @@ stateDiagram-v2
     handoff --> with_engineers: branch packed, PR text written
     state answer <<choice>>
     with_engineers --> answer: engineers push, review and go live
-    answer --> closed: MERGED
+    answer --> live: MERGED, and users have it
     answer --> building: CHANGES
+    live --> closed: the KPIs can answer, and the work is done
+    live --> sensed: the work goes on, next cycle folder
     closed --> [*]
 ```
 
-Only a person moves a gate out of PENDING. Agents never write a gate file, and never push, merge or deploy. After MERGED, new metrics can start the next cycle folder.
+Only a person moves a gate out of PENDING. Agents never write a gate file, and never push, merge or deploy. A live feature closes when the Product Lead has seen its result.
 
 ## 4. Traceability: what the checker enforces
 

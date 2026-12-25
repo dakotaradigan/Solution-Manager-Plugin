@@ -23,10 +23,11 @@ The Product Lead's go / no-go on the finished Product Slice. You prepare the dec
 5. **Present the decision.** Show, in this order:
    - the Outcome (from the Outcome Contract) and the KPIs the slice traces to,
    - the chosen option, its score, and where it takes the KPI (reach x change) beside the target,
+   - the cost: what it takes to build and run, how long, and who confirmed it. If nobody did, say that first,
    - the stories (ID, title, KPI) and the NFRs,
    - the rollout: who gets it first, what stops it, and when the numbers can answer; and the personal data in the slice,
    - the main risks and open questions,
-   - the claims that do not hold, each KPI with no baseline, and each option that nobody tested with users,
+   - the claims that do not hold, each KPI with no baseline, each number that is a guess or the Product Lead's own, and each option that nobody tested with users,
    - the pre-read summary, if any.
    Then ask: "Gate A: GO, NO-GO or REWORK? Please also give your name and any conditions."
 

@@ -37,6 +37,7 @@ Answer: {{PENDING | MERGED | CHANGES}}
 
 - Name: {{engineer's name, or "pending"}}
 - Date: {{YYYY-MM-DD, or "pending"}}
+- Live since: {{the day when users got it, YYYY-MM-DD. "pending" while the switch is off, "never" if nobody will turn it on}}
 
 ## Comments from engineers
 
@@ -44,5 +45,5 @@ Answer: {{PENDING | MERGED | CHANGES}}
 
 ## Handoff
 
-- On MERGED: the feature closes. Later, `/agentic-pm:analytics` reads the new metrics and starts the next cycle.
+- On MERGED: the feature stays open until its result is known. "Live since" plus "Judge after" in the Product Slice is the day to run `/agentic-pm:analytics`.
 - On CHANGES: development-agent changes what is listed above, on the same branch. Then QA and Gate B again.

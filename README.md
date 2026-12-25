@@ -11,7 +11,7 @@ Time runs down the page. Each step hands a file to the next one.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="diagrams/images/workflow-over-time-dark.svg">
-    <img src="diagrams/images/workflow-over-time-light.svg" width="560" alt="One feature over time. Research, Roadmap and Prototype run in the Product Lead lane. Spec &amp; design runs in the Architect lane. The Product Lead decides Gate A. After GO, Development and QA run in the Engineer lane. The Product Lead decides Gate B. After HAND-OFF, engineers push the branch, review it and go live. Analytics reads the new metrics, and the next cycle starts at Research.">
+    <img src="diagrams/images/workflow-over-time-light.svg" width="560" alt="One feature over time. Research, Roadmap and Prototype run in the Product Lead lane. Spec &amp; design runs in the Architect lane. The Product Lead decides Gate A. After GO, Development and QA run in the Engineer lane. The Product Lead decides Gate B. After HAND-OFF, engineers push the branch, review it and go live. Analytics says if the KPIs moved. Then the feature is done, or the next cycle starts at Research.">
   </picture>
 </p>
 
@@ -22,7 +22,7 @@ Time runs down the page. Each step hands a file to the next one.
 - A PR description, the test results, the known issues, and the exact commands to push it.
 - The same branch in one file, if the engineer works on another computer.
 
-Engineers push, review, merge and go live their own way. If they ask for changes, their comments start a new round.
+Engineers push, review, merge and go live their own way. If they ask for changes, their comments start a new round. After the go-live, `/agentic-pm:start` asks if the KPIs moved, on the day when they can answer.
 
 ## Install
 
@@ -41,7 +41,7 @@ Then start Claude Code in your project folder. If it is already open, run `/relo
 2. Run `/agentic-pm:start`. It sets up a `product/` folder and asks what you want to work on.
 3. Say yes to the next step. Each step ends with one, so you never need to remember a command.
 
-You confirm the KPIs, the option and both gates. At the end, your engineers get a finished branch with tests and the text for the PR. Stop at any time: `/agentic-pm:start` finds your place again from the files.
+You confirm the KPIs, the option, the cost and both gates. At the end, your engineers get a finished branch with tests and the text for the PR. Stop at any time: `/agentic-pm:start` finds your place again from the files.
 
 Your company has its own Claude skills, or data in Datadog, Jira or Notion? Run `/agentic-pm:setup`, and the agents [use them](plugins/agentic-pm/README.md#use-your-companys-skills-and-data).
 
@@ -63,7 +63,7 @@ Each step has one command. The command starts an agent, and the agent loads the 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="diagrams/images/steps-and-skills-dark.svg">
-    <img src="diagrams/images/steps-and-skills-light.svg" width="560" alt="The seven steps in order, with the command, the skills and the output of each. 1 Research writes the Evidence Pack. 2 Roadmap writes the Outcome Contract. 3 Prototype writes the Option Assessment. 4 Spec &amp; design writes the Product Slice. Then Gate A. 5 Development writes code and tests on a local branch. 6 QA writes the delivery evidence. Then Gate B, and the handoff to engineers. 7 Analytics writes the metrics baseline for the next cycle.">
+    <img src="diagrams/images/steps-and-skills-light.svg" width="560" alt="The seven steps in order, with the command, the skills and the output of each. 1 Research writes the Evidence Pack. 2 Roadmap writes the Outcome Contract. 3 Prototype writes the Option Assessment. 4 Spec &amp; design writes the Product Slice. Then Gate A. 5 Development writes code and tests on a local branch. 6 QA writes the delivery evidence. Then Gate B, and the handoff to engineers. 7 Analytics says if the KPIs moved, in the metrics baseline.">
   </picture>
 </p>
 
@@ -72,7 +72,7 @@ Each step has one command. The command starts an agent, and the agent loads the 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="diagrams/images/decisions-dark.svg">
-    <img src="diagrams/images/decisions-light.svg" width="560" alt="Gate A, Product Lead: GO starts Development, REWORK goes back to Spec &amp; design or Prototype, NO-GO closes the feature. QA verdict: READY moves on to Gate B, HOLD goes back to Development. Gate B, Product Lead: HAND-OFF gives the branch to engineers, ANOTHER-ROUND goes back to Development, PIVOT starts the next cycle at Research, STOP closes the feature. Engineers: MERGED starts the next cycle with new metrics, CHANGES goes back to Development.">
+    <img src="diagrams/images/decisions-light.svg" width="560" alt="Gate A, Product Lead: GO starts Development, REWORK goes back to Spec &amp; design or Prototype, NO-GO closes the feature. QA verdict: READY moves on to Gate B, HOLD goes back to Development. Gate B, Product Lead: HAND-OFF gives the branch to engineers, ANOTHER-ROUND goes back to Development, PIVOT starts the next cycle at Research, STOP closes the feature. Engineers: MERGED means live, and the feature closes when its result is known. CHANGES goes back to Development.">
   </picture>
 </p>
 

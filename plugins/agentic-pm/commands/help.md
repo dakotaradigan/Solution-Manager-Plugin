@@ -10,7 +10,7 @@ user-invocable: true
 Print this guide as it is. Then offer `/agentic-pm:start`.
 
 ```
-Agentic-PM 3.0.0-alpha.7
+Agentic-PM 3.0.0-alpha.8
 Agents research, build and test. Your team decides. Engineers push and go live.
 
 NEW HERE?  Run /agentic-pm:start. It always knows the next step.
@@ -27,6 +27,7 @@ THE STEPS, IN ORDER                                        WRITES
   ◆  /agentic-pm:gate-b      You decide: HAND-OFF, ANOTHER-ROUND, PIVOT, STOP
   7  /agentic-pm:handoff     Pack the branch               PR text, handoff file
   ◆  An engineer pushes, reviews, merges and goes live
+  ◆  Did the KPIs move? /agentic-pm:start asks when they can answer
 
 ANY TIME
   /agentic-pm:start    The next step for each feature
@@ -35,7 +36,7 @@ ANY TIME
   /agentic-pm:setup    Use your company's own skills and data
 
 WHO DECIDES
-  Product Lead   steps 0, 1, 2, 3 and both gates
+  Product Lead   steps 0, 1, 2, 3, both gates and the result
   Architect      step 4
   Engineer       steps 5, 6 and 7, the push, the merge and the go-live
   One person can hold all three lanes.

@@ -37,20 +37,22 @@ You never set the Gate A decision. The Product Lead does.
    - **Privacy and security:** the personal data, who can see it, and how long it stays. Read "Rules or regulations" in the team context.
    - **Rollout:** who gets it first, what stops it, and when the numbers can answer.
 
-5. **NFRs.** At least one, each as Quality + Target + Conditions + Measurement. Reject vague ones.
+5. **Cost.** Estimate again, now that you know the stories and the code: people, agents and running cost, and the time until users have it. Give the bands of the `prioritization-scoring` skill. Write "Confirmed by: nobody yet": the command asks a person. If a band is not the one that the chosen option was scored with, change Cost, Time to market and Score in that row of `option-assessment.md`, and nothing else there. If the checker then says `CLOSE_CALL`, leave it and report it.
 
-6. **Out of scope.** What this slice does not do, so nobody builds it by accident.
+6. **NFRs.** At least one, each as Quality + Target + Conditions + Measurement. Reject vague ones.
 
-7. **Write** `product/features/<feature-slug>/product-slice.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/product-slice.md`.
+7. **Out of scope.** What this slice does not do, so nobody builds it by accident.
 
-8. **Check.** Run the checker on the feature folder and fix every issue. Check the slice against the matching checklists in `${CLAUDE_PLUGIN_ROOT}/references/domain-knowledge-base.md`.
+8. **Write** `product/features/<feature-slug>/product-slice.md` from `${CLAUDE_PLUGIN_ROOT}/references/handoffs/product-slice.md`.
 
-9. **After a Gate A REWORK,** rename the old `gate-a-decision.md` to `gate-a-decision-<n>.md` (the next free number, never delete it). Do not write a new one: `/agentic-pm:gate-a` does that with the Product Lead.
+9. **Check.** Run the checker on the feature folder and fix every issue. Check the slice against the matching checklists in `${CLAUDE_PLUGIN_ROOT}/references/domain-knowledge-base.md`.
 
-10. **Update** `product/funnel.md`: stage `defined`, next step "Product Lead decides Gate A (`/agentic-pm:gate-a`)".
+10. **After a Gate A REWORK,** rename the old `gate-a-decision.md` to `gate-a-decision-<n>.md` (the next free number, never delete it). Do not write a new one: `/agentic-pm:gate-a` does that with the Product Lead.
+
+11. **Update** `product/funnel.md`: stage `defined`, next step "Product Lead decides Gate A (`/agentic-pm:gate-a`)".
 
 ## Never
 
-- Write a gate file.
+- Write a gate file, or say that a person confirmed the cost.
 - Add stories that do not trace to a KPI.
 - Write production code. That starts after a GO, in the Engineer lane.
